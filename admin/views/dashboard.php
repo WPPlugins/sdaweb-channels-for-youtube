@@ -48,6 +48,78 @@ $channels      = SDAWCHFO_Channel_Manager::get_channels();
         </div>
     </div>
 
+    <?php if ( empty( $api_key ) || empty( $channels ) ) : ?>
+        <div class="sdawchfo-card sdawchfo-getting-started-card">
+            <div class="sdawchfo-card-header sdawchfo-toggle sdawchfo-open" data-target="sdawchfo-getting-started">
+                <span class="dashicons dashicons-welcome-learn-more sdawchfo-card-icon"></span>
+                <h2><?php esc_html_e( 'Getting Started', 'sdaweb-channels-for-youtube' ); ?></h2>
+                <span class="dashicons dashicons-arrow-down-alt2 sdawchfo-toggle-icon"></span>
+            </div>
+            <div class="sdawchfo-card-body sdawchfo-visible" id="sdawchfo-getting-started">
+                <p class="sdawchfo-intro"><?php esc_html_e( 'Follow these steps to start displaying YouTube videos on your site:', 'sdaweb-channels-for-youtube' ); ?></p>
+                <div class="sdawchfo-steps">
+                    <div class="sdawchfo-step">
+                        <div class="sdawchfo-step-number <?php echo esc_attr( ! empty( $api_key ) ? 'sdawchfo-step-done' : '' ); ?>">1</div>
+                        <div class="sdawchfo-step-body">
+                            <h4><?php esc_html_e( 'Add your YouTube API key', 'sdaweb-channels-for-youtube' ); ?></h4>
+                            <?php if ( empty( $api_key ) ) : ?>
+                                <p>
+                                    <?php
+                                    printf(
+                                        wp_kses(
+                                            __( 'Go to <a href="%s">Settings</a> and enter your YouTube Data API v3 key. The Settings page includes a complete step-by-step guide for getting a free API key from Google.', 'sdaweb-channels-for-youtube' ),
+                                            array( 'a' => array( 'href' => array() ) )
+                                        ),
+                                        esc_url( admin_url( 'admin.php?page=sdawchfo-settings' ) )
+                                    );
+                                    ?>
+                                </p>
+                            <?php else : ?>
+                                <p class="sdawchfo-step-complete"><?php esc_html_e( 'Done! API key is configured.', 'sdaweb-channels-for-youtube' ); ?></p>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+                    <div class="sdawchfo-step">
+                        <div class="sdawchfo-step-number <?php echo esc_attr( ! empty( $channels ) ? 'sdawchfo-step-done' : '' ); ?>">2</div>
+                        <div class="sdawchfo-step-body">
+                            <h4><?php esc_html_e( 'Add your first channel', 'sdaweb-channels-for-youtube' ); ?></h4>
+                            <?php if ( empty( $channels ) ) : ?>
+                                <p>
+                                    <?php
+                                    printf(
+                                        wp_kses(
+                                            __( 'Go to <a href="%s">Channels</a> and paste a YouTube channel URL, handle (@username), or channel ID. The plugin will find the channel and start caching its videos.', 'sdaweb-channels-for-youtube' ),
+                                            array( 'a' => array( 'href' => array() ) )
+                                        ),
+                                        esc_url( admin_url( 'admin.php?page=sdawchfo-channels' ) )
+                                    );
+                                    ?>
+                                </p>
+                            <?php else : ?>
+                                <p class="sdawchfo-step-complete">
+                                    <?php
+                                    printf(
+                                        /* translators: %d: number of channels */
+                                        esc_html( _n( 'Done! You have %d channel.', 'Done! You have %d channels.', $channel_count, 'sdaweb-channels-for-youtube' ) ),
+                                        $channel_count
+                                    );
+                                    ?>
+                                </p>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+                    <div class="sdawchfo-step">
+                        <div class="sdawchfo-step-number">3</div>
+                        <div class="sdawchfo-step-body">
+                            <h4><?php esc_html_e( 'Display videos on your site', 'sdaweb-channels-for-youtube' ); ?></h4>
+                            <p><?php esc_html_e( 'Use the Shortcode Builder below to generate a shortcode, then paste it into any page or post. You can also use the YouTube Channel block in the Gutenberg editor.', 'sdaweb-channels-for-youtube' ); ?></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    <?php endif; ?>
+
     <?php if ( ! empty( $channels ) ) : ?>
         <h2><?php esc_html_e( 'Channel Status', 'sdaweb-channels-for-youtube' ); ?></h2>
         <table class="widefat sdawchfo-status-table">

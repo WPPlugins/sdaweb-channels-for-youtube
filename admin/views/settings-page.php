@@ -746,7 +746,7 @@ if ( ! defined( 'ABSPATH' ) ) {
                     <tr><td><code>columns</code></td><td><code>3</code></td><td><?php esc_html_e( 'Number of grid columns (1–4)', 'sdaweb-channels-for-youtube' ); ?></td></tr>
                     <tr><td><code>layout</code></td><td><code>grid</code></td><td><?php esc_html_e( 'Layout mode: grid, tabs, or slider', 'sdaweb-channels-for-youtube' ); ?></td></tr>
                     <tr><td><code>sort</code></td><td><code>recent</code></td><td><?php esc_html_e( 'Sort order: recent or popular', 'sdaweb-channels-for-youtube' ); ?></td></tr>
-                    <tr><td><code>player</code></td><td><code>lightbox</code></td><td><?php esc_html_e( 'Video player: lightbox (overlay), inline (play in card), or link (open on YouTube)', 'sdaweb-channels-for-youtube' ); ?></td></tr>
+                    <tr><td><code>player</code></td><td><code>auto</code></td><td><?php esc_html_e( 'Video player: auto (lightbox on desktop, inline on mobile), lightbox (always overlay), inline (play in card), or link (open on YouTube)', 'sdaweb-channels-for-youtube' ); ?></td></tr>
                     <tr><td><code>pagination</code></td><td><code>none</code></td><td><?php esc_html_e( 'Pagination: none or loadmore', 'sdaweb-channels-for-youtube' ); ?></td></tr>
                     <tr><td><code>per_page</code></td><td><code>12</code></td><td><?php esc_html_e( 'Videos per Load More batch (only with pagination="loadmore")', 'sdaweb-channels-for-youtube' ); ?></td></tr>
                     <tr><td><code>show_stats</code></td><td><code>true</code></td><td><?php esc_html_e( 'Show view count and publish date on video cards', 'sdaweb-channels-for-youtube' ); ?></td></tr>

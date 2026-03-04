@@ -4,7 +4,7 @@ Tags: youtube, video, channel, live stream, embed
 Requires at least: 5.8
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.4.7
+Stable tag: 1.4.8
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -204,6 +204,15 @@ Vivaldi's mobile browser (both iOS and Android) includes a built-in tracker and 
 
 == Changelog ==
 
+= 1.4.8 =
+* Fixed shortcode reference: player attribute default now correctly shows "auto" instead of "lightbox"
+* Updated player attribute description to include all four modes (auto, lightbox, inline, link)
+* Added Getting Started guide on the Dashboard for new users with step-by-step setup instructions
+* Improved admin documentation and inline help text
+
+= 1.4.7 =
+* Maintenance release with minor internal improvements
+
 = 1.4.6 =
 * Fixed landscape mobile: auto player now uses inline playback instead of broken lightbox on phones in landscape
 * Fixed expand-to-lightbox button always visible on landscape mobile (no hover needed)
@@ -307,6 +316,12 @@ Vivaldi's mobile browser (both iOS and Android) includes a built-in tracker and 
 * Initial release
 
 == Upgrade Notice ==
+
+= 1.4.8 =
+Fixes incorrect player default in admin shortcode reference. Adds Getting Started guide for new users on the Dashboard.
+
+= 1.4.7 =
+Maintenance release with minor internal improvements.
 
 = 1.4.6 =
 Fixes landscape mobile: play and lightbox buttons now work correctly on phones in landscape orientation.
