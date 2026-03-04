@@ -1,0 +1,1339 @@
+/* YouTube Channels — Frontend Styles */
+
+/* ========================================
+   Grid Layout
+   ======================================== */
+.ytc-grid {
+    display: grid;
+    grid-template-columns: repeat(var(--ytc-columns, 3), 1fr);
+    gap: 24px;
+    margin: 20px 0;
+}
+
+/* ========================================
+   Video Card
+   ======================================== */
+.ytc-video-card {
+    background: var(--ytc-card-bg, #fff);
+    border-radius: 8px;
+    overflow: hidden;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ytc-video-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+}
+
+/* Thumbnail */
+.ytc-thumbnail-wrap {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: #e5e5e5;
+}
+
+.ytc-thumbnail-wrap a {
+    position: absolute;
+    inset: 0;
+    display: block;
+    text-decoration: none;
+}
+
+.ytc-thumbnail {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: opacity 0.3s ease;
+}
+
+.ytc-thumbnail[src*="svg"] {
+    opacity: 0;
+}
+
+.ytc-thumbnail.ytc-loaded {
+    opacity: 1;
+}
+
+/* Play button overlay — frosted glass circle */
+.ytc-play-btn {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.3);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0.85;
+    transition: opacity 0.2s ease, background 0.2s ease;
+    pointer-events: none;
+}
+
+.ytc-thumbnail-wrap:hover .ytc-play-btn {
+    opacity: 1;
+    background: rgba(255, 255, 255, 0.5);
+}
+
+.ytc-play-btn svg {
+    width: 18px;
+    height: 18px;
+    margin-left: 2px;
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.3));
+}
+
+/* Duration badge */
+.ytc-duration {
+    position: absolute;
+    bottom: 8px;
+    right: 8px;
+    background: rgba(0, 0, 0, 0.8);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 2px 6px;
+    border-radius: 3px;
+    line-height: 1.4;
+}
+
+/* Live badge */
+.ytc-live-badge {
+    position: absolute;
+    bottom: 8px;
+    left: 8px;
+    background: #e53e3e;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 3px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.ytc-live-badge::before {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #fff;
+    animation: ytcPulse 1.5s ease-in-out infinite;
+}
+
+@keyframes ytcPulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+}
+
+.ytc-live-viewers {
+    font-weight: 500;
+}
+
+/* Upcoming badge */
+.ytc-upcoming-badge {
+    position: absolute;
+    bottom: 8px;
+    left: 8px;
+    background: #3182ce;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 3px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.ytc-upcoming-badge svg.ytc-upcoming-icon {
+    width: 14px !important;
+    height: 14px !important;
+    max-width: 14px !important;
+    max-height: 14px !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    flex-shrink: 0;
+    vertical-align: middle;
+    display: inline-block;
+}
+
+/* Scheduled time */
+.ytc-scheduled-time {
+    color: #3182ce;
+    font-weight: 500;
+}
+
+/* Live duration */
+.ytc-live-since {
+    color: #e53e3e;
+    font-weight: 500;
+}
+
+/* Empty state for live shortcode */
+.ytc-no-live {
+    text-align: center;
+    color: #888;
+    padding: 40px 20px;
+    border: 2px dashed #ddd;
+    border-radius: 8px;
+    margin: 20px 0;
+}
+
+/* Short badge */
+.ytc-short-badge {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    background: rgba(0, 0, 0, 0.7);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 3px;
+}
+
+/* Video info area */
+.ytc-video-info {
+    padding: 12px;
+}
+
+.ytc-video-title {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+    margin: 0 0 6px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.ytc-video-title a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.ytc-video-title a:hover {
+    color: #6366f1;
+}
+
+/* Channel badge on video card */
+.ytc-video-channel {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 4px;
+    font-size: 13px;
+    color: #606060;
+}
+
+.ytc-video-channel-avatar {
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+/* Video meta (views, date) */
+.ytc-video-meta {
+    font-size: 12px;
+    color: #606060;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.ytc-video-meta span::after {
+    content: "\00b7";
+    margin-left: 8px;
+}
+
+.ytc-video-meta span:last-child::after {
+    content: none;
+}
+
+/* Description */
+.ytc-video-desc {
+    font-size: 12px;
+    color: #808080;
+    margin: 6px 0 0;
+    line-height: 1.5;
+}
+
+.ytc-no-videos {
+    text-align: center;
+    color: #888;
+    padding: 40px 20px;
+}
+
+/* ========================================
+   Channel Header
+   ======================================== */
+.ytc-channel-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    margin-bottom: 8px;
+}
+
+.ytc-channel-avatar-lg {
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.ytc-channel-name {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 0;
+    line-height: 1.3;
+}
+
+.ytc-channel-subs {
+    font-size: 13px;
+    color: #606060;
+}
+
+.ytc-channel-section {
+    margin-bottom: 32px;
+}
+
+/* ========================================
+   Tabs Layout
+   ======================================== */
+.ytc-tabs {
+    margin: 20px 0;
+}
+
+.ytc-tab-bar {
+    display: flex;
+    gap: 4px;
+    border-bottom: 2px solid #e5e5e5;
+    padding-bottom: 0;
+    margin-bottom: 20px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    position: relative;
+    z-index: 1;
+    scrollbar-width: none;
+}
+
+.ytc-tab-bar::-webkit-scrollbar {
+    display: none;
+}
+
+/* Fade gradient edges — scroll overflow indicators */
+.ytc-tab-bar-wrap {
+    position: relative;
+}
+
+.ytc-tab-bar-wrap::before,
+.ytc-tab-bar-wrap::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 2px;
+    width: 56px;
+    z-index: 2;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.ytc-tab-bar-wrap::before {
+    left: 0;
+    background: linear-gradient(to right, rgba(255, 255, 255, 1) 0%, rgba(255, 255, 255, 0.8) 40%, transparent 100%);
+}
+
+.ytc-tab-bar-wrap::after {
+    right: 0;
+    background: linear-gradient(to left, rgba(255, 255, 255, 1) 0%, rgba(255, 255, 255, 0.8) 40%, transparent 100%);
+}
+
+.ytc-tab-bar-wrap.ytc-scroll-left::before {
+    opacity: 1;
+}
+
+.ytc-tab-bar-wrap.ytc-scroll-right::after {
+    opacity: 1;
+}
+
+/* Chevron arrows at fade edges */
+.ytc-tab-scroll-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 4;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #555;
+    font-size: 22px;
+    font-weight: 400;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s, background 0.2s, box-shadow 0.2s;
+    cursor: pointer;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.95);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+}
+
+.ytc-tab-scroll-arrow:hover {
+    background: #fff;
+    color: #222;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+}
+
+.ytc-tab-scroll-arrow-left {
+    left: 4px;
+}
+
+.ytc-tab-scroll-arrow-right {
+    right: 4px;
+}
+
+.ytc-tab-bar-wrap.ytc-scroll-left .ytc-tab-scroll-arrow-left {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.ytc-tab-bar-wrap.ytc-scroll-right .ytc-tab-scroll-arrow-right {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.ytc-tab-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    background: none;
+    border: none;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    color: #606060;
+    white-space: nowrap;
+    border-radius: 6px 6px 0 0;
+    transition: color 0.2s, border-color 0.2s, background 0.2s;
+}
+
+.ytc-tab-btn:hover {
+    color: #030303;
+    background: rgba(0, 0, 0, 0.03);
+}
+
+.ytc-tab-btn.ytc-tab-active {
+    color: #1d2327;
+    font-weight: 600;
+    background: #f0f0f1;
+    border-bottom-color: #6366f1;
+}
+
+.ytc-tab-avatar {
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.ytc-tab-panel {
+    animation: ytcFadeIn 0.3s ease;
+}
+
+.ytc-tab-hidden {
+    display: none;
+}
+
+@keyframes ytcFadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ========================================
+   Lightbox
+   ======================================== */
+.ytc-lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 999999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.ytc-lightbox[hidden] {
+    display: none;
+}
+
+.ytc-lightbox-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.85);
+}
+
+.ytc-lightbox-content {
+    position: relative;
+    width: 90%;
+    max-width: 960px;
+    z-index: 1;
+}
+
+.ytc-lightbox-close {
+    position: absolute;
+    top: -40px;
+    right: 0;
+    background: none;
+    border: none;
+    color: #fff;
+    font-size: 32px;
+    cursor: pointer;
+    padding: 4px 8px;
+    line-height: 1;
+    opacity: 0.8;
+    transition: opacity 0.2s;
+}
+
+.ytc-lightbox-close:hover {
+    opacity: 1;
+}
+
+.ytc-lightbox-player {
+    position: relative;
+    padding-bottom: 56.25%;
+    height: 0;
+    background: #000;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.ytc-lightbox-player iframe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.ytc-lightbox-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 12px 0 0;
+}
+
+.ytc-lightbox-title {
+    color: #fff;
+    font-size: 16px;
+    font-weight: 500;
+    margin: 0;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ytc-lightbox-counter {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 14px;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+/* Lightbox prev/next arrows */
+.ytc-lightbox-prev,
+.ytc-lightbox-next {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 2;
+    background: rgba(0, 0, 0, 0.5);
+    border: none;
+    color: #fff;
+    font-size: 48px;
+    line-height: 1;
+    width: 56px;
+    height: 80px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    opacity: 0.8;
+    transition: opacity 0.2s, background 0.2s;
+}
+
+.ytc-lightbox-prev {
+    left: 16px;
+}
+
+.ytc-lightbox-next {
+    right: 16px;
+}
+
+.ytc-lightbox-prev:hover,
+.ytc-lightbox-next:hover {
+    opacity: 1;
+    background: rgba(0, 0, 0, 0.7);
+}
+
+.ytc-lightbox-prev:disabled,
+.ytc-lightbox-next:disabled {
+    opacity: 0.2;
+    cursor: default;
+}
+
+/* Mobile-only elements — hidden on desktop */
+.ytc-lightbox-drag-handle,
+.ytc-lightbox-mobile-nav {
+    display: none;
+}
+
+/* ========================================
+   Expand to Lightbox Button (inline mode)
+   ======================================== */
+.ytc-expand-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 3;
+    background: rgba(0, 0, 0, 0.7);
+    border: none;
+    color: #fff;
+    width: 32px;
+    height: 32px;
+    border-radius: 4px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.2s, background 0.2s;
+}
+
+.ytc-thumbnail-wrap:hover .ytc-expand-btn {
+    opacity: 1;
+}
+
+.ytc-expand-btn:hover {
+    background: rgba(0, 0, 0, 0.9);
+}
+
+/* Hide expand button when inline video is playing */
+.ytc-thumbnail-wrap.ytc-inline-active .ytc-expand-btn {
+    display: none;
+}
+
+/* ========================================
+   Inline Player
+   ======================================== */
+.ytc-thumbnail-wrap.ytc-inline-active a {
+    visibility: hidden;
+}
+
+.ytc-inline-iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+    border: 0;
+}
+
+.ytc-inline-close {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 3;
+    background: rgba(0, 0, 0, 0.7);
+    border: none;
+    color: #fff;
+    font-size: 20px;
+    line-height: 1;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+
+.ytc-thumbnail-wrap:hover .ytc-inline-close {
+    opacity: 1;
+}
+
+/* ========================================
+   Swipe Zones (lightbox video navigation)
+   ======================================== */
+.ytc-swipe-zone {
+    position: absolute;
+    top: 0;
+    bottom: 48px;
+    width: 50px;
+    z-index: 2;
+    background: transparent;
+    border: none;
+    padding: 0;
+    margin: 0;
+}
+
+.ytc-swipe-left {
+    left: 0;
+}
+
+.ytc-swipe-right {
+    right: 0;
+}
+
+@media (pointer: coarse) {
+    .ytc-swipe-zone {
+        cursor: grab;
+    }
+}
+
+/* Swipe hint — edge onboarding overlays */
+.ytc-swipe-hint {
+    position: absolute;
+    top: 0;
+    bottom: 48px;
+    width: 50px;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    background: rgba(0, 0, 0, 0.45);
+    pointer-events: none;
+    opacity: 1;
+    transition: opacity 0.6s ease;
+}
+
+.ytc-swipe-hint-left {
+    left: 0;
+    border-radius: 8px 0 0 0;
+}
+
+.ytc-swipe-hint-right {
+    right: 0;
+    border-radius: 0 8px 0 0;
+}
+
+.ytc-swipe-hint.ytc-hint-fade {
+    opacity: 0;
+}
+
+.ytc-swipe-hint svg {
+    color: #fff;
+    filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.4));
+}
+
+.ytc-swipe-hint-left .ytc-swipe-hint-arrow {
+    animation: ytcNudgeLeft 1s ease-in-out infinite alternate;
+}
+
+.ytc-swipe-hint-right .ytc-swipe-hint-arrow {
+    animation: ytcNudgeRight 1s ease-in-out infinite alternate;
+}
+
+@keyframes ytcNudgeLeft {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-5px); }
+}
+
+@keyframes ytcNudgeRight {
+    from { transform: translateX(0); }
+    to   { transform: translateX(5px); }
+}
+
+/* ========================================
+   Slider Layout
+   ======================================== */
+.ytc-slider {
+    position: relative;
+    margin: 20px 0;
+    outline: none;
+}
+
+.ytc-slider-track {
+    display: flex;
+    gap: 16px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 4px 0;
+}
+
+.ytc-slider-track::-webkit-scrollbar {
+    display: none;
+}
+
+.ytc-slider-track > .ytc-video-card {
+    flex: 0 0 calc(33.333% - 11px);
+    scroll-snap-align: start;
+    min-width: 220px;
+}
+
+.ytc-slider-prev,
+.ytc-slider-next {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 2;
+    background: rgba(255, 255, 255, 0.95);
+    border: 1px solid #ddd;
+    color: #333;
+    font-size: 28px;
+    line-height: 1;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    transition: opacity 0.2s, box-shadow 0.2s;
+}
+
+.ytc-slider-prev {
+    left: -12px;
+}
+
+.ytc-slider-next {
+    right: -12px;
+}
+
+.ytc-slider-prev:hover,
+.ytc-slider-next:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+.ytc-slider-prev:disabled,
+.ytc-slider-next:disabled {
+    opacity: 0.3;
+    cursor: default;
+    box-shadow: none;
+}
+
+/* Slider: no hover lift on cards to avoid layout shift */
+.ytc-slider-track > .ytc-video-card:hover {
+    transform: none;
+}
+
+/* ========================================
+   Load More
+   ======================================== */
+.ytc-load-more-wrap {
+    text-align: center;
+    margin: 24px 0;
+}
+
+.ytc-load-more-btn {
+    display: inline-block;
+    padding: 10px 32px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #6366f1;
+    background: transparent;
+    border: 1px solid #6366f1;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s, border-color 0.2s, opacity 0.2s;
+}
+
+.ytc-load-more-btn:hover {
+    background: #4f46e5;
+    border-color: #4f46e5;
+    color: #fff;
+}
+
+.ytc-load-more-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* ========================================
+   Tab Navigation Modes
+   ======================================== */
+
+/* --- Wrapping Pills --- */
+.ytc-tabs[data-desktop-nav="wrapping"] .ytc-tab-bar {
+    flex-wrap: wrap;
+    overflow: visible;
+    border-bottom: none;
+    gap: 8px;
+}
+
+.ytc-tabs[data-desktop-nav="wrapping"] .ytc-tab-bar-wrap::before,
+.ytc-tabs[data-desktop-nav="wrapping"] .ytc-tab-bar-wrap::after {
+    display: none;
+}
+
+.ytc-tabs[data-desktop-nav="wrapping"] .ytc-tab-scroll-arrow {
+    display: none;
+}
+
+.ytc-tabs[data-desktop-nav="wrapping"] .ytc-tab-btn {
+    border-radius: 20px;
+    border: 1px solid #e0e0e0;
+    border-bottom: 1px solid #e0e0e0;
+    margin-bottom: 4px;
+    padding: 8px 16px;
+}
+
+.ytc-tabs[data-desktop-nav="wrapping"] .ytc-tab-btn.ytc-tab-active {
+    border-color: currentColor;
+}
+
+/* Smaller pills on small screens */
+@media (max-width: 600px) {
+    .ytc-tabs[data-desktop-nav="wrapping"] .ytc-tab-btn {
+        padding: 6px 12px;
+        font-size: 13px;
+    }
+
+    .ytc-tabs[data-desktop-nav="wrapping"] .ytc-tab-bar {
+        gap: 6px;
+    }
+}
+
+/* --- Avatar Strip --- */
+
+/* "Channels" heading above the strip */
+.ytc-avatar-heading {
+    text-align: center;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #9ca3af;
+    margin-bottom: 4px;
+}
+
+/* Base avatar strip layout */
+.ytc-tabs[data-desktop-nav="avatars"] .ytc-tab-bar {
+    gap: 8px;
+    justify-content: center;
+    border-bottom: none;
+}
+
+.ytc-tabs[data-desktop-nav="avatars"] .ytc-tab-bar-wrap::before,
+.ytc-tabs[data-desktop-nav="avatars"] .ytc-tab-bar-wrap::after {
+    display: none;
+}
+
+.ytc-tabs[data-desktop-nav="avatars"] .ytc-tab-scroll-arrow {
+    display: none;
+}
+
+/* Buttons: stack avatar + label vertically */
+.ytc-tabs[data-desktop-nav="avatars"] .ytc-tab-btn {
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 8px;
+    border-bottom: none;
+    border-radius: 8px;
+    position: relative;
+    cursor: pointer;
+    margin-bottom: 0;
+    flex-shrink: 0;
+}
+
+.ytc-tabs[data-desktop-nav="avatars"] .ytc-tab-btn:hover {
+    background: rgba(0, 0, 0, 0.02);
+}
+
+/* Avatar sizing and transitions */
+.ytc-tabs[data-desktop-nav="avatars"] .ytc-tab-avatar {
+    width: 48px;
+    height: 48px;
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+                box-shadow 0.2s ease,
+                opacity 0.2s ease;
+    border-radius: 50%;
+}
+
+/* Non-active avatars slightly dimmed */
+.ytc-tabs[data-desktop-nav="avatars"] .ytc-tab-btn:not(.ytc-tab-active) .ytc-tab-avatar {
+    opacity: 0.6;
+}
+
+/* Hover: brighten + scale + ring preview */
+.ytc-tabs[data-desktop-nav="avatars"] .ytc-tab-btn:not(.ytc-tab-active):hover .ytc-tab-avatar {
+    opacity: 1;
+    transform: scale(1.08);
+    box-shadow: 0 0 0 2px #fff, 0 0 0 3px rgba(99, 102, 241, 0.3);
+}
+
+/* Active: full ring + slight lift */
+.ytc-tabs[data-desktop-nav="avatars"] .ytc-tab-btn.ytc-tab-active .ytc-tab-avatar {
+    box-shadow: 0 0 0 2px #fff, 0 0 0 4px #6366f1;
+    border-radius: 50%;
+    opacity: 1;
+    transform: scale(1.05);
+}
+
+.ytc-tabs[data-desktop-nav="avatars"] .ytc-tab-btn.ytc-tab-active {
+    background: transparent;
+}
+
+/* Touch feedback */
+.ytc-tabs[data-desktop-nav="avatars"] .ytc-tab-btn:active .ytc-tab-avatar {
+    transform: scale(0.95);
+    transition-duration: 0.08s;
+}
+
+/* Active channel name display below strip (all screens) */
+.ytc-avatar-active-name {
+    text-align: center;
+    overflow: hidden;
+    margin-top: 2px;
+}
+
+.ytc-avatar-active-name-inner {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 16px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #1d2327;
+    letter-spacing: -0.01em;
+    animation: ytcNameReveal 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.ytc-avatar-active-name-inner .ytc-active-name-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #6366f1;
+    flex-shrink: 0;
+}
+
+@keyframes ytcNameReveal {
+    from { opacity: 0; transform: translateY(-6px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* First-visit hint */
+.ytc-avatar-hint {
+    text-align: center;
+    font-size: 12px;
+    color: #b0b0b0;
+    margin-top: 2px;
+    margin-bottom: 4px;
+    transition: opacity 0.6s ease, transform 0.4s ease;
+}
+
+.ytc-avatar-hint.ytc-hint-fade {
+    opacity: 0;
+    transform: translateY(-4px);
+}
+
+/* ---- Mobile + tablet portrait: compact single-row scroll, no labels ---- */
+@media (max-width: 1024px) {
+    .ytc-tabs[data-desktop-nav="avatars"] .ytc-tab-bar {
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        gap: 6px;
+        padding: 4px 8px;
+    }
+
+    .ytc-tabs[data-desktop-nav="avatars"] .ytc-tab-bar::-webkit-scrollbar {
+        display: none;
+    }
+
+    .ytc-tabs[data-desktop-nav="avatars"] .ytc-tab-btn .ytc-tab-label {
+        display: none;
+    }
+
+    .ytc-tabs[data-desktop-nav="avatars"] .ytc-tab-avatar {
+        width: 44px;
+        height: 44px;
+    }
+
+    .ytc-tabs[data-desktop-nav="avatars"] .ytc-tab-btn {
+        padding: 4px;
+        border-radius: 50%;
+    }
+}
+
+/* ---- Desktop + tablet landscape: wrapping grid with labels ---- */
+@media (min-width: 1025px) {
+    .ytc-tabs[data-desktop-nav="avatars"] .ytc-tab-bar {
+        flex-wrap: wrap;
+        overflow: visible;
+        gap: 4px;
+    }
+
+    /* Labels: visible, truncated */
+    .ytc-tabs[data-desktop-nav="avatars"] .ytc-tab-btn .ytc-tab-label {
+        font-size: 11px;
+        font-weight: 500;
+        color: #9ca3af;
+        max-width: 72px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        text-align: center;
+        transition: color 0.2s ease;
+        line-height: 1.3;
+    }
+
+    /* Truncate from the left (show the end) — e.g. "...Bergen" */
+    .ytc-tabs[data-desktop-nav="avatars"][data-label-dir="end"] .ytc-tab-btn .ytc-tab-label {
+        direction: rtl;
+    }
+
+    /* Hover: label brightens */
+    .ytc-tabs[data-desktop-nav="avatars"] .ytc-tab-btn:not(.ytc-tab-active):hover .ytc-tab-label {
+        color: #606060;
+    }
+
+    /* Active label: bold + colored */
+    .ytc-tabs[data-desktop-nav="avatars"] .ytc-tab-btn.ytc-tab-active .ytc-tab-label {
+        color: #6366f1;
+        font-weight: 700;
+    }
+}
+
+/* ========================================
+   Responsive
+   ======================================== */
+@media (max-width: 1024px) {
+    .ytc-grid {
+        grid-template-columns: repeat(min(var(--ytc-columns, 3), 3), 1fr);
+    }
+
+    .ytc-slider-track > .ytc-video-card {
+        flex: 0 0 calc(33.333% - 11px);
+    }
+}
+
+@media (max-width: 768px) {
+    .ytc-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+    }
+
+    /* Larger touch targets for tabs on tablet */
+    .ytc-tab-btn {
+        padding: 12px 18px;
+    }
+
+    /* --- Bottom Sheet Lightbox --- */
+    .ytc-lightbox {
+        align-items: flex-end;
+    }
+
+    .ytc-lightbox-content {
+        width: 100%;
+        max-width: 100%;
+        background: #1a1a1a;
+        border-radius: 16px 16px 0 0;
+        padding: 0 12px calc(12px + env(safe-area-inset-bottom, 0px));
+        animation: ytcSlideUp 0.3s ease-out;
+    }
+
+    @keyframes ytcSlideUp {
+        from { transform: translateY(100%); }
+        to   { transform: translateY(0); }
+    }
+
+    /* Drag handle */
+    .ytc-lightbox-drag-handle {
+        display: flex;
+        justify-content: center;
+        padding: 10px 0 6px;
+        cursor: grab;
+        touch-action: none;
+    }
+
+    .ytc-lightbox-drag-pill {
+        width: 36px;
+        height: 4px;
+        border-radius: 2px;
+        background: rgba(255, 255, 255, 0.35);
+    }
+
+    /* Close button — circle overlay */
+    .ytc-lightbox-close {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: rgba(0, 0, 0, 0.6);
+        font-size: 22px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 3;
+        padding: 0;
+    }
+
+    /* Hide side arrows on mobile */
+    .ytc-lightbox-prev,
+    .ytc-lightbox-next {
+        display: none;
+    }
+
+    /* Player */
+    .ytc-lightbox-player {
+        border-radius: 8px;
+    }
+
+    /* Footer */
+    .ytc-lightbox-footer {
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        margin: 10px 0 0;
+    }
+
+
+    .ytc-lightbox-title {
+        white-space: normal;
+        text-align: center;
+        width: 100%;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        font-size: 14px;
+    }
+
+    .ytc-lightbox-counter {
+        width: 100%;
+        text-align: center;
+        font-size: 13px;
+    }
+
+    /* Mobile nav buttons */
+    .ytc-lightbox-mobile-nav {
+        display: flex;
+        gap: 10px;
+        margin: 10px 0 4px;
+    }
+
+    .ytc-lightbox-mobile-prev,
+    .ytc-lightbox-mobile-next {
+        flex: 1;
+        padding: 12px 0;
+        border: none;
+        border-radius: 24px;
+        background: rgba(255, 255, 255, 0.12);
+        color: #fff;
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+
+    .ytc-lightbox-mobile-prev:active,
+    .ytc-lightbox-mobile-next:active {
+        background: rgba(255, 255, 255, 0.22);
+    }
+
+    .ytc-lightbox-mobile-prev:disabled,
+    .ytc-lightbox-mobile-next:disabled {
+        opacity: 0.25;
+        cursor: default;
+    }
+
+    .ytc-slider-track > .ytc-video-card {
+        flex: 0 0 calc(50% - 8px);
+    }
+}
+
+/* Landscape mobile — optimized layouts for wide-but-short viewports */
+@media (orientation: landscape) and (max-height: 500px) {
+    /* All grids: 2 columns instead of 3 */
+    .ytc-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
+
+    /* Live grid: horizontal cards, single column, large thumbnail */
+    .ytc-live-wrap .ytc-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .ytc-live-wrap .ytc-video-card {
+        display: flex;
+        flex-direction: row;
+    }
+
+    .ytc-live-wrap .ytc-video-card .ytc-thumbnail-wrap {
+        flex: 0 0 60%;
+    }
+
+    .ytc-live-wrap .ytc-video-card .ytc-video-info {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+}
+
+@media (max-width: 480px) {
+    .ytc-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .ytc-tab-bar {
+        gap: 0;
+    }
+
+    .ytc-tab-btn {
+        padding: 12px 16px;
+        font-size: 13px;
+    }
+
+    .ytc-slider-track > .ytc-video-card {
+        flex: 0 0 calc(85% - 8px);
+    }
+
+    .ytc-slider-prev,
+    .ytc-slider-next {
+        width: 32px;
+        height: 32px;
+        font-size: 22px;
+    }
+
+    .ytc-slider-prev {
+        left: -4px;
+    }
+
+    .ytc-slider-next {
+        right: -4px;
+    }
+}

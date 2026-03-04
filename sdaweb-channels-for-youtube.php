@@ -1,0 +1,123 @@
+<?php
+/**
+ * Plugin Name: SDAweb Channels for YouTube
+ * Plugin URI:  https://sdaweb.no/sdaweb-channels-for-youtube
+ * Description: Curate YouTube channels and display their videos on your site with grids, tabs, and lightbox playback.
+ * Version:     1.4.5
+ * Author:      SDAweb.no — Vinjar Romsvik, Christer Andvik, Rune Stavdal
+ * Author URI:  https://sdaweb.no
+ * License:     GPL-2.0-or-later
+ * License URI: https://www.gnu.org/licenses/gpl-2.0.html
+ * Text Domain: sdaweb-channels-for-youtube
+ * Domain Path: /languages
+ * Requires at least: 5.8
+ * Requires PHP: 7.4
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
+define( 'YTC_VERSION', '1.4.5' );
+define( 'YTC_PLUGIN_FILE', __FILE__ );
+define( 'YTC_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
+define( 'YTC_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
+define( 'YTC_PLUGIN_BASENAME', plugin_basename( __FILE__ ) );
+
+require_once YTC_PLUGIN_DIR . 'includes/class-plugin.php';
+
+/**
+ * Get a customizable frontend label.
+ *
+ * Returns the admin-defined label if set, otherwise falls back to the
+ * translatable default via __().
+ *
+ * @param string $key Label key (e.g. 'load_more', 'views').
+ * @return string
+ */
+function ytc_label( $key ) {
+    static $labels = null;
+    if ( null === $labels ) {
+        $defaults = array(
+            'load_more'      => __( 'Load More', 'sdaweb-channels-for-youtube' ),
+            'loading'        => __( 'Loading...', 'sdaweb-channels-for-youtube' ),
+            'no_videos'      => __( 'No videos found.', 'sdaweb-channels-for-youtube' ),
+            'views'          => __( 'views', 'sdaweb-channels-for-youtube' ),
+            'ago'            => __( 'ago', 'sdaweb-channels-for-youtube' ),
+            'subscribers'    => __( 'subscribers', 'sdaweb-channels-for-youtube' ),
+            'live'           => __( 'LIVE', 'sdaweb-channels-for-youtube' ),
+            'short'          => __( 'Short', 'sdaweb-channels-for-youtube' ),
+            'play_video'     => __( 'Play video', 'sdaweb-channels-for-youtube' ),
+            'watch_lightbox' => __( 'Watch in lightbox', 'sdaweb-channels-for-youtube' ),
+            'close'          => __( 'Close', 'sdaweb-channels-for-youtube' ),
+            'previous_video' => __( 'Previous video', 'sdaweb-channels-for-youtube' ),
+            'next_video'     => __( 'Next video', 'sdaweb-channels-for-youtube' ),
+            'stop_video'     => __( 'Stop video', 'sdaweb-channels-for-youtube' ),
+            'upcoming'       => __( 'UPCOMING', 'sdaweb-channels-for-youtube' ),
+            'no_live_videos' => __( 'No live or upcoming streams right now.', 'sdaweb-channels-for-youtube' ),
+            'starts_in'      => __( 'Starts in {time}', 'sdaweb-channels-for-youtube' ),
+            'live_for'       => __( 'Live for {time}', 'sdaweb-channels-for-youtube' ),
+            'channels'       => __( 'Channels', 'sdaweb-channels-for-youtube' ),
+            'avatar_hint'    => __( 'Tap a channel to switch', 'sdaweb-channels-for-youtube' ),
+        );
+        $saved  = get_option( 'ytc_labels', array() );
+        $labels = array_merge( $defaults, array_filter( (array) $saved, function( $v ) { return '' !== $v; } ) );
+    }
+    return isset( $labels[ $key ] ) ? $labels[ $key ] : $key;
+}
+
+/**
+ * Get a customizable frontend style value.
+ *
+ * Returns the admin-defined style if set, otherwise falls back to
+ * the built-in default.
+ *
+ * @param string $key Style key (e.g. 'load_more_color', 'live_badge_style').
+ * @return string
+ */
+function ytc_style( $key ) {
+    static $styles = null;
+    if ( null === $styles ) {
+        $defaults = array(
+            'load_more_color'      => '#6366f1',
+            'load_more_hover'      => '#4f46e5',
+            'load_more_style'      => 'outline',
+            'live_badge_color'     => '#e53e3e',
+            'live_badge_style'     => 'pill',
+            'upcoming_badge_color' => '#3182ce',
+            'upcoming_badge_style' => 'pill',
+            'upcoming_icon'        => 'signal',
+            'tab_active_color'     => '#6366f1',
+            'tab_style'            => 'subtle',
+            'desktop_nav'          => 'scroll',
+            'avatar_label_dir'     => 'end',
+            'scheduled_time_color' => '#3182ce',
+            'live_since_color'     => '#e53e3e',
+        );
+        $saved  = get_option( 'ytc_styles', array() );
+        $styles = array_merge( $defaults, array_filter( (array) $saved, function( $v ) { return '' !== $v; } ) );
+    }
+    return isset( $styles[ $key ] ) ? $styles[ $key ] : '';
+}
+
+/**
+ * Get the singleton plugin instance.
+ */
+function ytc() {
+    return YTC_Plugin::instance();
+}
+
+/**
+ * Format large numbers (e.g. 1.2M, 45K).
+ */
+function ytc_format_count( $num ) {
+    if ( $num >= 1000000 ) {
+        return round( $num / 1000000, 1 ) . 'M';
+    }
+    if ( $num >= 1000 ) {
+        return round( $num / 1000, 1 ) . 'K';
+    }
+    return number_format_i18n( $num );
+}
+
+ytc();

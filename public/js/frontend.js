@@ -1,0 +1,894 @@
+(function() {
+    'use strict';
+
+    // Global mute state — videos start muted for better UX.
+    var isMuted = true;
+
+    function buildEmbedUrl(videoId) {
+        if (!/^[a-zA-Z0-9_-]{11}$/.test(videoId)) {
+            return '';
+        }
+        return 'https://www.youtube.com/embed/' + videoId + '?autoplay=1&rel=0&mute=' + (isMuted ? '1' : '0');
+    }
+
+    function stopAllInline() {
+        var active = document.querySelectorAll('.ytc-thumbnail-wrap.ytc-inline-active');
+        active.forEach(function(wrap) {
+            var iframe = wrap.querySelector('.ytc-inline-iframe');
+            var close = wrap.querySelector('.ytc-inline-close');
+            if (iframe) wrap.removeChild(iframe);
+            if (close) wrap.removeChild(close);
+            wrap.classList.remove('ytc-inline-active');
+        });
+    }
+
+    // ========================================
+    // Lazy-load thumbnails via IntersectionObserver
+    // ========================================
+    function initLazyLoad() {
+        var images = document.querySelectorAll('.ytc-thumbnail[data-src]');
+        if (!images.length) return;
+
+        if ('IntersectionObserver' in window) {
+            var observer = new IntersectionObserver(function(entries) {
+                entries.forEach(function(entry) {
+                    if (entry.isIntersecting) {
+                        var img = entry.target;
+                        var dataSrc = img.getAttribute('data-src');
+                        if (!dataSrc) {
+                            observer.unobserve(img);
+                            return;
+                        }
+                        img.src = dataSrc;
+                        img.removeAttribute('data-src');
+                        img.addEventListener('load', function() {
+                            img.classList.add('ytc-loaded');
+                        });
+                        observer.unobserve(img);
+                    }
+                });
+            }, {
+                rootMargin: '200px 0px'
+            });
+
+            images.forEach(function(img) {
+                observer.observe(img);
+            });
+        } else {
+            // Fallback: load all images immediately.
+            images.forEach(function(img) {
+                img.src = img.getAttribute('data-src');
+                img.removeAttribute('data-src');
+                img.classList.add('ytc-loaded');
+            });
+        }
+    }
+
+    // ========================================
+    // Lightbox with Navigation
+    // ========================================
+    function initLightbox() {
+        var lightbox = document.getElementById('ytc-lightbox');
+        if (!lightbox) return;
+
+        var iframe    = document.getElementById('ytc-lightbox-iframe');
+        var titleEl   = document.getElementById('ytc-lightbox-title');
+        var counterEl = document.getElementById('ytc-lightbox-counter');
+        var closeBtn  = lightbox.querySelector('.ytc-lightbox-close');
+        var backdrop  = lightbox.querySelector('.ytc-lightbox-backdrop');
+        var prevBtn   = lightbox.querySelector('.ytc-lightbox-prev');
+        var nextBtn   = lightbox.querySelector('.ytc-lightbox-next');
+
+        var content      = lightbox.querySelector('.ytc-lightbox-content');
+        var dragHandle   = lightbox.querySelector('.ytc-lightbox-drag-handle');
+        var mobilePrev   = lightbox.querySelector('.ytc-lightbox-mobile-prev');
+        var mobileNext   = lightbox.querySelector('.ytc-lightbox-mobile-next');
+
+        var playlist = [];
+        var currentIndex = -1;
+
+        // Touch tracking for swipe
+        var touchStartX = 0;
+        var touchStartY = 0;
+
+        // Mobile detection
+        var mobileQuery = window.matchMedia('(max-width: 768px)');
+        function isMobileSheet() {
+            return mobileQuery.matches;
+        }
+
+        function collectPlaylist() {
+            playlist = [];
+            var seen = {};
+            var triggers = document.querySelectorAll('.ytc-lightbox-trigger');
+            triggers.forEach(function(el) {
+                var videoId = el.getAttribute('data-video-id');
+                if (videoId && !seen[videoId]) {
+                    seen[videoId] = true;
+                    playlist.push({
+                        videoId: videoId,
+                        title: el.getAttribute('data-title') || ''
+                    });
+                }
+            });
+        }
+
+        function showVideo(index) {
+            if (index < 0 || index >= playlist.length) return;
+            currentIndex = index;
+            var item = playlist[index];
+            iframe.src = buildEmbedUrl(item.videoId);
+            if (titleEl) titleEl.textContent = item.title;
+            if (counterEl) counterEl.textContent = (index + 1) + ' / ' + playlist.length;
+            updateNavButtons();
+        }
+
+        function updateNavButtons() {
+            var atStart = currentIndex <= 0;
+            var atEnd   = currentIndex >= playlist.length - 1;
+            if (prevBtn)    prevBtn.disabled = atStart;
+            if (nextBtn)    nextBtn.disabled = atEnd;
+            if (mobilePrev) mobilePrev.disabled = atStart;
+            if (mobileNext) mobileNext.disabled = atEnd;
+        }
+
+        // Swipe hint — shown once per session on touch devices.
+        var swipeHintShown = false;
+        var player = lightbox.querySelector('.ytc-lightbox-player');
+
+        var svgHand = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 1a2 2 0 0 1 2 2v5a2 2 0 0 1 4 0v2a2 2 0 0 1 4 0v3c0 4.418-3.582 8-8 8h-1c-3.866 0-7-3.134-7-7v-4a2 2 0 0 1 4 0V3a2 2 0 0 1 2-2z"/></svg>';
+        var svgArrowLeft  = '<svg class="ytc-swipe-hint-arrow" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5"/><path d="M12 5l-7 7 7 7"/></svg>';
+        var svgArrowRight = '<svg class="ytc-swipe-hint-arrow" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>';
+
+        function showSwipeHint() {
+            if (swipeHintShown || !player) return;
+            if (!window.matchMedia('(pointer: coarse)').matches) return;
+            if (playlist.length <= 1) return;
+
+            swipeHintShown = true;
+
+            var hintLeft = document.createElement('div');
+            hintLeft.className = 'ytc-swipe-hint ytc-swipe-hint-left';
+            hintLeft.innerHTML = svgArrowLeft + svgHand;
+
+            var hintRight = document.createElement('div');
+            hintRight.className = 'ytc-swipe-hint ytc-swipe-hint-right';
+            hintRight.innerHTML = svgHand + svgArrowRight;
+
+            player.appendChild(hintLeft);
+            player.appendChild(hintRight);
+
+            setTimeout(function() {
+                hintLeft.classList.add('ytc-hint-fade');
+                hintRight.classList.add('ytc-hint-fade');
+                setTimeout(function() {
+                    if (hintLeft.parentNode) hintLeft.parentNode.removeChild(hintLeft);
+                    if (hintRight.parentNode) hintRight.parentNode.removeChild(hintRight);
+                }, 600);
+            }, 3500);
+        }
+
+        var previousFocus = null;
+
+        function openLightbox(videoId, title) {
+            collectPlaylist();
+            // Find the index of the clicked video
+            currentIndex = -1;
+            for (var i = 0; i < playlist.length; i++) {
+                if (playlist[i].videoId === videoId) {
+                    currentIndex = i;
+                    break;
+                }
+            }
+            if (currentIndex === -1) {
+                // Video not in playlist, add it
+                currentIndex = 0;
+                playlist = [{ videoId: videoId, title: title }];
+            }
+            showVideo(currentIndex);
+            previousFocus = document.activeElement;
+            lightbox.hidden = false;
+            document.body.style.overflow = 'hidden';
+            // Focus the close button for keyboard users.
+            var closeBtn = lightbox.querySelector('.ytc-lightbox-close');
+            if (closeBtn) closeBtn.focus();
+            showSwipeHint();
+        }
+
+        function closeLightbox() {
+            iframe.src = '';
+            lightbox.hidden = true;
+            document.body.style.overflow = '';
+            currentIndex = -1;
+            // Reset any drag-induced inline styles
+            if (content) {
+                content.style.transform = '';
+                content.style.transition = '';
+            }
+            // Restore focus to the element that opened the lightbox.
+            if (previousFocus) {
+                previousFocus.focus();
+                previousFocus = null;
+            }
+        }
+
+        // Trap focus inside lightbox.
+        lightbox.addEventListener('keydown', function(e) {
+            if (e.key !== 'Tab') return;
+            var focusable = lightbox.querySelectorAll('button, [href], iframe, [tabindex]:not([tabindex="-1"])');
+            if (!focusable.length) return;
+            var first = focusable[0];
+            var last  = focusable[focusable.length - 1];
+            if (e.shiftKey) {
+                if (document.activeElement === first) {
+                    e.preventDefault();
+                    last.focus();
+                }
+            } else {
+                if (document.activeElement === last) {
+                    e.preventDefault();
+                    first.focus();
+                }
+            }
+        });
+
+        function prevVideo() {
+            if (currentIndex > 0) {
+                showVideo(currentIndex - 1);
+            }
+        }
+
+        function nextVideo() {
+            if (currentIndex < playlist.length - 1) {
+                showVideo(currentIndex + 1);
+            }
+        }
+
+        // Expose openLightbox for the auto player.
+        lightbox._openLightbox = openLightbox;
+
+        // Delegate click events for lightbox triggers.
+        document.addEventListener('click', function(e) {
+            var trigger = e.target.closest('.ytc-lightbox-trigger');
+            if (trigger) {
+                e.preventDefault();
+                var videoId = trigger.getAttribute('data-video-id');
+                var title   = trigger.getAttribute('data-title');
+                openLightbox(videoId, title);
+            }
+        });
+
+        // Close button.
+        if (closeBtn) {
+            closeBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                closeLightbox();
+            });
+        }
+
+        // Click backdrop to close.
+        if (backdrop) {
+            backdrop.addEventListener('click', closeLightbox);
+        }
+
+        // Prev/Next buttons.
+        if (prevBtn) {
+            prevBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                prevVideo();
+            });
+        }
+        if (nextBtn) {
+            nextBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                nextVideo();
+            });
+        }
+
+        // Keyboard: ESC closes, Left/Right navigates.
+        document.addEventListener('keydown', function(e) {
+            if (lightbox.hidden) return;
+            if (e.key === 'Escape') {
+                closeLightbox();
+            } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                prevVideo();
+            } else if (e.key === 'ArrowRight') {
+                e.preventDefault();
+                nextVideo();
+            }
+        });
+
+        // Wire mobile nav buttons.
+        if (mobilePrev) {
+            mobilePrev.addEventListener('click', function(e) {
+                e.preventDefault();
+                prevVideo();
+            });
+        }
+        if (mobileNext) {
+            mobileNext.addEventListener('click', function(e) {
+                e.preventDefault();
+                nextVideo();
+            });
+        }
+
+        // Swipe zones — transparent edge zones over the iframe for touch navigation.
+        var swipeLeft  = lightbox.querySelector('.ytc-swipe-left');
+        var swipeRight = lightbox.querySelector('.ytc-swipe-right');
+
+        function addSwipeZone(zone, onSwipe) {
+            if (!zone) return;
+            var startX = 0;
+            var startY = 0;
+
+            zone.addEventListener('touchstart', function(e) {
+                startX = e.changedTouches[0].screenX;
+                startY = e.changedTouches[0].screenY;
+            }, { passive: true });
+
+            zone.addEventListener('touchend', function(e) {
+                var deltaX = e.changedTouches[0].screenX - startX;
+                var deltaY = e.changedTouches[0].screenY - startY;
+                // Only act if horizontal movement dominates and exceeds threshold.
+                if (Math.abs(deltaX) > 50 && Math.abs(deltaX) > Math.abs(deltaY) * 1.5) {
+                    onSwipe(deltaX);
+                }
+            }, { passive: true });
+        }
+
+        // Left zone: swipe right = previous video.
+        addSwipeZone(swipeLeft, function(deltaX) {
+            if (deltaX > 0) prevVideo();
+        });
+        // Right zone: swipe left = next video.
+        addSwipeZone(swipeRight, function(deltaX) {
+            if (deltaX < 0) nextVideo();
+        });
+
+        // Touch swipe on lightbox — horizontal to navigate.
+        lightbox.addEventListener('touchstart', function(e) {
+            touchStartX = e.changedTouches[0].screenX;
+            touchStartY = e.changedTouches[0].screenY;
+        }, { passive: true });
+
+        lightbox.addEventListener('touchend', function(e) {
+            var deltaX = e.changedTouches[0].screenX - touchStartX;
+            var deltaY = e.changedTouches[0].screenY - touchStartY;
+            // Only navigate when horizontal movement clearly dominates
+            if (Math.abs(deltaX) > 50 && Math.abs(deltaX) > Math.abs(deltaY) * 1.5) {
+                if (deltaX > 0) {
+                    prevVideo();
+                } else {
+                    nextVideo();
+                }
+            }
+        }, { passive: true });
+
+        // Swipe-down-to-dismiss on drag handle (mobile bottom sheet).
+        if (dragHandle && content) {
+            var dragStartY = 0;
+            var dragging = false;
+
+            dragHandle.addEventListener('touchstart', function(e) {
+                if (!isMobileSheet()) return;
+                dragStartY = e.touches[0].clientY;
+                dragging = true;
+                content.style.transition = 'none';
+            }, { passive: true });
+
+            dragHandle.addEventListener('touchmove', function(e) {
+                if (!dragging) return;
+                var deltaY = e.touches[0].clientY - dragStartY;
+                if (deltaY < 0) deltaY = 0; // only allow dragging down
+                content.style.transform = 'translateY(' + deltaY + 'px)';
+            }, { passive: true });
+
+            dragHandle.addEventListener('touchend', function(e) {
+                if (!dragging) return;
+                dragging = false;
+                var deltaY = e.changedTouches[0].clientY - dragStartY;
+                var threshold = Math.min(100, content.offsetHeight * 0.3);
+                if (deltaY > threshold) {
+                    // Dismiss — slide fully down then close
+                    content.style.transition = 'transform 0.2s ease-out';
+                    content.style.transform = 'translateY(100%)';
+                    setTimeout(function() {
+                        closeLightbox();
+                    }, 200);
+                } else {
+                    // Snap back
+                    content.style.transition = 'transform 0.2s ease-out';
+                    content.style.transform = 'translateY(0)';
+                }
+            }, { passive: true });
+        }
+
+        // Reset drag state on orientation / resize change.
+        window.addEventListener('resize', function() {
+            if (content) {
+                content.style.transform = '';
+                content.style.transition = '';
+            }
+        });
+    }
+
+    // ========================================
+    // Inline Player
+    // ========================================
+    function initInlinePlayer() {
+        document.addEventListener('click', function(e) {
+            var trigger = e.target.closest('.ytc-inline-trigger');
+            if (!trigger) return;
+            e.preventDefault();
+
+            var wrap = trigger.closest('.ytc-thumbnail-wrap');
+            if (!wrap) return;
+
+            // If this card is already playing, ignore
+            if (wrap.querySelector('.ytc-inline-iframe')) return;
+
+            var videoId = trigger.getAttribute('data-video-id');
+            if (!videoId) return;
+
+            // Stop any other inline video first
+            stopAllInline();
+
+            var iframe = document.createElement('iframe');
+            iframe.className = 'ytc-inline-iframe';
+            iframe.src = buildEmbedUrl(videoId);
+            iframe.setAttribute('frameborder', '0');
+            iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
+            iframe.setAttribute('allowfullscreen', '');
+
+            var closeBtn = document.createElement('button');
+            closeBtn.className = 'ytc-inline-close';
+            closeBtn.setAttribute('aria-label', ytcFront.labels.stopVideo);
+            closeBtn.innerHTML = '&times;';
+
+            // Hide thumbnail content, show iframe
+            wrap.classList.add('ytc-inline-active');
+            wrap.appendChild(iframe);
+            wrap.appendChild(closeBtn);
+
+            closeBtn.addEventListener('click', function(ev) {
+                ev.preventDefault();
+                ev.stopPropagation();
+                wrap.removeChild(iframe);
+                wrap.removeChild(closeBtn);
+                wrap.classList.remove('ytc-inline-active');
+            });
+        });
+    }
+
+    // ========================================
+    // Tabs
+    // ========================================
+    function initTabs() {
+        var tabContainers = document.querySelectorAll('.ytc-tabs');
+
+        tabContainers.forEach(function(container) {
+            var buttons = container.querySelectorAll('.ytc-tab-btn');
+            var panels  = container.querySelectorAll('.ytc-tab-panel');
+            var tabsId  = container.id;
+            var tabBar  = container.querySelector('.ytc-tab-bar');
+            var tabWrap = container.querySelector('.ytc-tab-bar-wrap');
+
+            var navMode = container.getAttribute('data-desktop-nav') || 'scroll';
+
+            function getActiveMode() {
+                return navMode;
+            }
+
+            // Restore last active tab from sessionStorage.
+            var savedTab = sessionStorage.getItem('ytc_active_tab_' + tabsId);
+            if (savedTab !== null) {
+                var savedIndex = parseInt(savedTab, 10);
+                activateTab(savedIndex);
+            }
+
+            buttons.forEach(function(btn) {
+                btn.addEventListener('click', function() {
+                    var index = parseInt(btn.getAttribute('data-tab'), 10);
+                    activateTab(index);
+                    sessionStorage.setItem('ytc_active_tab_' + tabsId, index);
+                    // Avatar mode: update active name + dismiss hint
+                    if (navMode === 'avatars') {
+                        updateActiveChannelName();
+                        dismissAvatarHint();
+                    }
+                });
+            });
+
+            function activateTab(index) {
+                buttons.forEach(function(b) {
+                    b.classList.remove('ytc-tab-active');
+                    b.setAttribute('aria-selected', 'false');
+                });
+                panels.forEach(function(p) {
+                    p.hidden = true;
+                    p.classList.add('ytc-tab-hidden');
+                });
+
+                var activeBtn   = container.querySelector('.ytc-tab-btn[data-tab="' + index + '"]');
+                var activePanel = container.querySelector('.ytc-tab-panel[data-tab="' + index + '"]');
+
+                if (activeBtn) {
+                    activeBtn.classList.add('ytc-tab-active');
+                    activeBtn.setAttribute('aria-selected', 'true');
+                }
+                if (activePanel) {
+                    activePanel.hidden = false;
+                    activePanel.classList.remove('ytc-tab-hidden');
+                    // Re-run lazy load for newly visible images.
+                    initLazyLoadIn(activePanel);
+                }
+            }
+
+            // --- Avatar Strip: active name + first-visit hint ---
+            var activeNameEl = null;
+            var hintEl = null;
+            var hintDismissed = false;
+
+            function initAvatarMode() {
+                // Active channel name display below the strip
+                if (!activeNameEl) {
+                    activeNameEl = document.createElement('div');
+                    activeNameEl.className = 'ytc-avatar-active-name';
+                    tabWrap.parentNode.insertBefore(activeNameEl, tabWrap.nextSibling);
+                }
+                updateActiveChannelName();
+
+                // First-visit hint
+                var hintKey = 'ytc_avatar_hint_seen';
+                if (!localStorage.getItem(hintKey)) {
+                    var hintText = container.getAttribute('data-avatar-hint') || 'Tap a channel to switch';
+                    hintEl = document.createElement('div');
+                    hintEl.className = 'ytc-avatar-hint';
+                    hintEl.textContent = hintText;
+                    // Insert hint after the active name
+                    activeNameEl.parentNode.insertBefore(hintEl, activeNameEl.nextSibling);
+                } else {
+                    hintDismissed = true;
+                }
+            }
+
+            function updateActiveChannelName() {
+                if (!activeNameEl) return;
+                var activeBtn = container.querySelector('.ytc-tab-btn.ytc-tab-active');
+                if (!activeBtn) return;
+                var label = activeBtn.querySelector('.ytc-tab-label');
+                if (!label) return;
+
+                var inner = document.createElement('span');
+                inner.className = 'ytc-avatar-active-name-inner';
+                inner.innerHTML = '<span class="ytc-active-name-dot"></span>';
+                inner.appendChild(document.createTextNode(label.textContent));
+
+                activeNameEl.innerHTML = '';
+                activeNameEl.appendChild(inner);
+            }
+
+            function dismissAvatarHint() {
+                if (hintDismissed) return;
+                hintDismissed = true;
+                localStorage.setItem('ytc_avatar_hint_seen', '1');
+                if (hintEl) {
+                    hintEl.classList.add('ytc-hint-fade');
+                    setTimeout(function() {
+                        if (hintEl && hintEl.parentNode) {
+                            hintEl.parentNode.removeChild(hintEl);
+                        }
+                    }, 700);
+                }
+            }
+
+            // --- Apply the selected navigation mode ---
+            if (navMode === 'avatars') {
+                initAvatarMode();
+            }
+
+            // --- Fade gradient edges, chevron arrows & nudge animation ---
+            if (tabBar && tabWrap) {
+                // Create chevron arrow indicators
+                var arrowLeft = document.createElement('span');
+                arrowLeft.className = 'ytc-tab-scroll-arrow ytc-tab-scroll-arrow-left';
+                arrowLeft.innerHTML = '&#8249;';
+                tabWrap.appendChild(arrowLeft);
+
+                var arrowRight = document.createElement('span');
+                arrowRight.className = 'ytc-tab-scroll-arrow ytc-tab-scroll-arrow-right';
+                arrowRight.innerHTML = '&#8250;';
+                tabWrap.appendChild(arrowRight);
+
+                function updateScrollIndicators() {
+                    var scrollLeft = Math.round(tabBar.scrollLeft);
+                    var maxScroll  = tabBar.scrollWidth - tabBar.clientWidth;
+
+                    if (scrollLeft > 4) {
+                        tabWrap.classList.add('ytc-scroll-left');
+                    } else {
+                        tabWrap.classList.remove('ytc-scroll-left');
+                    }
+
+                    if (maxScroll > 4 && scrollLeft < maxScroll - 4) {
+                        tabWrap.classList.add('ytc-scroll-right');
+                    } else {
+                        tabWrap.classList.remove('ytc-scroll-right');
+                    }
+                }
+
+                tabBar.addEventListener('scroll', updateScrollIndicators, { passive: true });
+                updateScrollIndicators();
+
+                // Click arrows to scroll the tab bar
+                function getTabScrollAmount() {
+                    var btn = tabBar.querySelector('.ytc-tab-btn');
+                    if (!btn) return 200;
+                    return btn.offsetWidth + 8;
+                }
+
+                arrowLeft.addEventListener('click', function() {
+                    tabBar.scrollBy({ left: -getTabScrollAmount(), behavior: 'smooth' });
+                });
+
+                arrowRight.addEventListener('click', function() {
+                    tabBar.scrollBy({ left: getTabScrollAmount(), behavior: 'smooth' });
+                });
+
+                // Nudge animation — once per session on touch devices
+                var overflows = tabBar.scrollWidth > tabBar.clientWidth + 4;
+                if (overflows) {
+                    var nudgeKey = 'ytc_tab_nudge_' + tabsId;
+                    var isTouch  = window.matchMedia('(pointer: coarse)').matches;
+
+                    if (isTouch && !sessionStorage.getItem(nudgeKey)) {
+                        sessionStorage.setItem(nudgeKey, '1');
+                        setTimeout(function() {
+                            tabBar.scrollTo({ left: 100, behavior: 'smooth' });
+                            setTimeout(function() {
+                                tabBar.scrollTo({ left: 0, behavior: 'smooth' });
+                            }, 500);
+                        }, 800);
+                    }
+                }
+            }
+        });
+    }
+
+    /**
+     * Lazy-load images within a specific container.
+     */
+    function initLazyLoadIn(container) {
+        var images = container.querySelectorAll('.ytc-thumbnail[data-src]');
+        if (!images.length) return;
+
+        images.forEach(function(img) {
+            img.src = img.getAttribute('data-src');
+            img.removeAttribute('data-src');
+            img.addEventListener('load', function() {
+                img.classList.add('ytc-loaded');
+            });
+        });
+    }
+
+    // ========================================
+    // Slider
+    // ========================================
+    function initSlider() {
+        var sliders = document.querySelectorAll('.ytc-slider');
+
+        sliders.forEach(function(slider) {
+            var track   = slider.querySelector('.ytc-slider-track');
+            var prevBtn = slider.querySelector('.ytc-slider-prev');
+            var nextBtn = slider.querySelector('.ytc-slider-next');
+
+            if (!track) return;
+
+            function getScrollAmount() {
+                var card = track.querySelector('.ytc-video-card');
+                if (!card) return 300;
+                var style = getComputedStyle(track);
+                var gap = parseFloat(style.gap) || 16;
+                return card.offsetWidth + gap;
+            }
+
+            function updateArrows() {
+                var scrollLeft = Math.round(track.scrollLeft);
+                var maxScroll = track.scrollWidth - track.clientWidth;
+                if (prevBtn) {
+                    prevBtn.disabled = scrollLeft <= 0;
+                }
+                if (nextBtn) {
+                    nextBtn.disabled = scrollLeft >= maxScroll - 1;
+                }
+            }
+
+            if (prevBtn) {
+                prevBtn.addEventListener('click', function() {
+                    track.scrollBy({ left: -getScrollAmount(), behavior: 'smooth' });
+                });
+            }
+
+            if (nextBtn) {
+                nextBtn.addEventListener('click', function() {
+                    track.scrollBy({ left: getScrollAmount(), behavior: 'smooth' });
+                });
+            }
+
+            track.addEventListener('scroll', updateArrows, { passive: true });
+
+            // Keyboard navigation when slider is focused
+            slider.setAttribute('tabindex', '0');
+            slider.addEventListener('keydown', function(e) {
+                if (e.key === 'ArrowLeft') {
+                    e.preventDefault();
+                    track.scrollBy({ left: -getScrollAmount(), behavior: 'smooth' });
+                } else if (e.key === 'ArrowRight') {
+                    e.preventDefault();
+                    track.scrollBy({ left: getScrollAmount(), behavior: 'smooth' });
+                }
+            });
+
+            // Initial arrow state
+            updateArrows();
+
+            // Lazy-load images that become visible during scroll
+            track.addEventListener('scroll', function() {
+                initLazyLoadIn(track);
+            }, { passive: true });
+        });
+    }
+
+    // ========================================
+    // Load More
+    // ========================================
+    function initLoadMore() {
+        document.addEventListener('click', function(e) {
+            var btn = e.target.closest('.ytc-load-more-btn');
+            if (!btn) return;
+
+            e.preventDefault();
+            btn.disabled = true;
+            btn.textContent = ytcFront.labels.loading;
+
+            var offset    = parseInt(btn.getAttribute('data-offset'), 10);
+            var channelId = btn.getAttribute('data-channel');
+            var count     = parseInt(btn.getAttribute('data-count'), 10);
+            var max       = parseInt(btn.getAttribute('data-max'), 10) || Infinity;
+            var sort      = btn.getAttribute('data-sort') || 'recent';
+
+            // Clamp this batch so we don't exceed the max ceiling.
+            var remaining = max - offset;
+            if (remaining <= 0) {
+                btn.style.display = 'none';
+                return;
+            }
+            var batchSize = Math.min(count, remaining);
+
+            var params = new URLSearchParams({
+                count: batchSize,
+                offset: offset,
+                sort: sort
+            });
+            if (channelId) {
+                params.set('channel_id', channelId);
+            }
+
+            var url = ytcFront.restUrl + 'videos?' + params.toString();
+
+            fetch(url, {
+                headers: {
+                    'X-WP-Nonce': ytcFront.restNonce
+                }
+            })
+            .then(function(response) { return response.json(); })
+            .then(function(data) {
+                if (data && data.html) {
+                    var grid = btn.closest('.ytc-load-more-wrap').previousElementSibling;
+                    if (grid && grid.classList.contains('ytc-grid')) {
+                        grid.insertAdjacentHTML('beforeend', data.html);
+                        initLazyLoadIn(grid);
+                    }
+
+                    var newOffset = offset + batchSize;
+                    btn.setAttribute('data-offset', newOffset);
+                    btn.textContent = ytcFront.labels.loadMore;
+                    btn.disabled = false;
+
+                    // Hide button if no more videos or we've reached the max ceiling.
+                    if (!data.has_more || newOffset >= max) {
+                        btn.style.display = 'none';
+                    }
+                } else {
+                    btn.style.display = 'none';
+                }
+            })
+            .catch(function() {
+                btn.textContent = 'Load More';
+                btn.disabled = false;
+            });
+        });
+    }
+
+    // ========================================
+    // Auto Player — lightbox on wide screens, inline on mobile
+    // ========================================
+    function initAutoPlayer() {
+        var autoBreakpoint = 768;
+
+        function playInline(trigger) {
+            var wrap = trigger.closest('.ytc-thumbnail-wrap');
+            if (!wrap) return;
+            if (wrap.querySelector('.ytc-inline-iframe')) return;
+
+            var videoId = trigger.getAttribute('data-video-id');
+            if (!videoId) return;
+
+            stopAllInline();
+
+            var iframe = document.createElement('iframe');
+            iframe.className = 'ytc-inline-iframe';
+            iframe.src = buildEmbedUrl(videoId);
+            iframe.setAttribute('frameborder', '0');
+            iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
+            iframe.setAttribute('allowfullscreen', '');
+
+            var closeBtn = document.createElement('button');
+            closeBtn.className = 'ytc-inline-close';
+            closeBtn.setAttribute('aria-label', ytcFront.labels.stopVideo);
+            closeBtn.innerHTML = '&times;';
+
+            wrap.classList.add('ytc-inline-active');
+            wrap.appendChild(iframe);
+            wrap.appendChild(closeBtn);
+
+            closeBtn.addEventListener('click', function(ev) {
+                ev.preventDefault();
+                ev.stopPropagation();
+                wrap.removeChild(iframe);
+                wrap.removeChild(closeBtn);
+                wrap.classList.remove('ytc-inline-active');
+            });
+        }
+
+        document.addEventListener('click', function(e) {
+            var trigger = e.target.closest('.ytc-auto-trigger');
+            if (!trigger) return;
+            e.preventDefault();
+
+            if (window.innerWidth > autoBreakpoint) {
+                // Wide screen — use lightbox.
+                var lightbox = document.getElementById('ytc-lightbox');
+                if (lightbox && lightbox._openLightbox) {
+                    var videoId = trigger.getAttribute('data-video-id');
+                    var title = trigger.getAttribute('data-title') || '';
+                    lightbox._openLightbox(videoId, title);
+                }
+            } else {
+                // Narrow screen — play inline.
+                playInline(trigger);
+            }
+        });
+    }
+
+    // ========================================
+    // Initialize on DOM ready
+    // ========================================
+    function init() {
+        initLazyLoad();
+        initLightbox();
+        initInlinePlayer();
+        initAutoPlayer();
+        initTabs();
+        initSlider();
+        initLoadMore();
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+    } else {
+        init();
+    }
+
+})();

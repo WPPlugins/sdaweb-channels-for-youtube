@@ -1,0 +1,63 @@
+{
+    "$schema": "https://schemas.wp.org/trunk/block.json",
+    "apiVersion": 3,
+    "name": "ytc/youtube-channel",
+    "version": "1.4.5",
+    "title": "YouTube Channel",
+    "category": "embed",
+    "icon": "video-alt3",
+    "description": "Display videos from one or more YouTube channels.",
+    "keywords": ["youtube", "video", "channel"],
+    "supports": {
+        "html": false,
+        "align": ["wide", "full"]
+    },
+    "attributes": {
+        "channelIds": {
+            "type": "array",
+            "default": []
+        },
+        "count": {
+            "type": "number",
+            "default": 12
+        },
+        "layout": {
+            "type": "string",
+            "default": "grid"
+        },
+        "columns": {
+            "type": "number",
+            "default": 3
+        },
+        "sort": {
+            "type": "string",
+            "default": "recent"
+        },
+        "showChannel": {
+            "type": "boolean",
+            "default": false
+        },
+        "showStats": {
+            "type": "boolean",
+            "default": true
+        },
+        "showDuration": {
+            "type": "boolean",
+            "default": true
+        },
+        "player": {
+            "type": "string",
+            "default": "auto"
+        },
+        "pagination": {
+            "type": "string",
+            "default": "none"
+        },
+        "liveOnly": {
+            "type": "boolean",
+            "default": false
+        }
+    },
+    "textdomain": "sdaweb-channels-for-youtube",
+    "render": "file:./render.php"
+}

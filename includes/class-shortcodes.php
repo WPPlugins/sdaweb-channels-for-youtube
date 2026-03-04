@@ -1,0 +1,628 @@
+<?php
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
+class YTC_Shortcodes {
+
+    private static $has_shortcode = false;
+
+    public static function register() {
+        add_shortcode( 'channel_yt', array( __CLASS__, 'render_channel' ) );
+        add_shortcode( 'channels_yt', array( __CLASS__, 'render_channels' ) );
+        add_shortcode( 'feed_yt', array( __CLASS__, 'render_feed' ) );
+        add_shortcode( 'live_yt', array( __CLASS__, 'render_live' ) );
+
+        // Enqueue assets early; shortcodes set the flag during do_shortcode which runs in the_content.
+        // We use wp_enqueue_scripts to register, and wp_footer as a late-enqueue fallback.
+        add_action( 'wp_enqueue_scripts', array( __CLASS__, 'register_assets' ) );
+        add_action( 'wp_footer', array( __CLASS__, 'maybe_enqueue_assets' ), 1 );
+    }
+
+    /**
+     * Register (but don't enqueue) frontend assets early so they can be enqueued later.
+     */
+    public static function register_assets() {
+        wp_register_style( 'ytc-frontend', YTC_PLUGIN_URL . 'public/css/frontend.css', array(), YTC_VERSION );
+        wp_register_script( 'ytc-frontend', YTC_PLUGIN_URL . 'public/js/frontend.js', array(), YTC_VERSION, true );
+        wp_localize_script( 'ytc-frontend', 'ytcFront', array(
+            'ajaxUrl'   => admin_url( 'admin-ajax.php' ),
+            'restUrl'   => rest_url( 'ytc/v1/' ),
+            'restNonce' => wp_create_nonce( 'wp_rest' ),
+            'labels'    => array(
+                'loadMore'  => ytc_label( 'load_more' ),
+                'loading'   => ytc_label( 'loading' ),
+                'stopVideo' => ytc_label( 'stop_video' ),
+            ),
+        ) );
+    }
+
+    /**
+     * Enqueue frontend assets if any of our shortcodes were used on this page.
+     */
+    public static function maybe_enqueue_assets() {
+        if ( self::$has_shortcode ) {
+            wp_enqueue_style( 'ytc-frontend' );
+            wp_enqueue_script( 'ytc-frontend' );
+
+            $inline_css = self::generate_inline_styles();
+            if ( $inline_css ) {
+                wp_add_inline_style( 'ytc-frontend', $inline_css );
+            }
+        }
+    }
+
+    /**
+     * Convert hex color to rgba string.
+     *
+     * @param string $hex   Hex color (e.g. #e53e3e).
+     * @param float  $alpha Opacity (0–1).
+     * @return string rgba() value.
+     */
+    private static function hex_to_rgba( $hex, $alpha = 1.0 ) {
+        $hex = ltrim( $hex, '#' );
+        if ( strlen( $hex ) === 3 ) {
+            $hex = $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2];
+        }
+        $r = hexdec( substr( $hex, 0, 2 ) );
+        $g = hexdec( substr( $hex, 2, 2 ) );
+        $b = hexdec( substr( $hex, 4, 2 ) );
+        return "rgba({$r},{$g},{$b},{$alpha})";
+    }
+
+    /**
+     * Generate inline CSS for appearance customizations.
+     *
+     * Only outputs rules that differ from the defaults in frontend.css.
+     *
+     * @return string CSS rules or empty string.
+     */
+    private static function generate_inline_styles() {
+        $css = '';
+
+        // --- Load More button ---
+        $lm_color = ytc_style( 'load_more_color' );
+        $lm_hover_color = ytc_style( 'load_more_hover' );
+        $lm_style = ytc_style( 'load_more_style' );
+        $lm_color_changed = ( '#6366f1' !== $lm_color );
+        $lm_hover_changed = ( '#4f46e5' !== $lm_hover_color );
+
+        $lm_rules = '';
+        $lm_hover = '';
+
+        // Each style variant fully defines both normal and hover states.
+        switch ( $lm_style ) {
+            case 'filled':
+                $lm_rules = "background:{$lm_color};color:#fff;border-color:{$lm_color};border-radius:6px;";
+                $lm_hover = "background:{$lm_hover_color};border-color:{$lm_hover_color};color:#fff;";
+                break;
+            case 'rounded':
+                $lm_rules = "background:{$lm_color};color:#fff;border-color:{$lm_color};border-radius:50px;";
+                $lm_hover = "background:{$lm_hover_color};border-color:{$lm_hover_color};color:#fff;";
+                break;
+            case 'minimal':
+                $lm_rules = "border:none;background:transparent;color:{$lm_color};";
+                $lm_hover = "text-decoration:underline;background:transparent;color:{$lm_hover_color};";
+                break;
+            default: // 'outline'
+                if ( $lm_color_changed ) {
+                    $lm_rules = "color:{$lm_color};border-color:{$lm_color};";
+                }
+                $lm_hover = "background:{$lm_hover_color};color:#fff;";
+                break;
+        }
+
+        if ( $lm_rules ) {
+            $css .= ".ytc-load-more-btn{{$lm_rules}}";
+        }
+        if ( $lm_hover ) {
+            $css .= ".ytc-load-more-btn:hover{{$lm_hover}}";
+        }
+
+        // --- Live badge ---
+        $live_color = ytc_style( 'live_badge_color' );
+        $live_style = ytc_style( 'live_badge_style' );
+
+        $css .= self::generate_badge_css(
+            '.ytc-live-badge',
+            $live_color,
+            '#e53e3e',
+            $live_style
+        );
+
+        // --- Upcoming badge ---
+        $up_color = ytc_style( 'upcoming_badge_color' );
+        $up_style = ytc_style( 'upcoming_badge_style' );
+
+        $css .= self::generate_badge_css(
+            '.ytc-upcoming-badge',
+            $up_color,
+            '#3182ce',
+            $up_style
+        );
+
+        // --- Active tab ---
+        $tab_color = ytc_style( 'tab_active_color' );
+        $tab_style = ytc_style( 'tab_style' );
+
+        switch ( $tab_style ) {
+            case 'pill':
+                $css .= ".ytc-tab-btn.ytc-tab-active{background:{$tab_color};color:#fff;border-bottom-color:transparent;border-radius:20px;}";
+                $css .= ".ytc-tab-btn.ytc-tab-active:hover{background:{$tab_color};color:#fff;}";
+                break;
+            case 'card':
+                $css .= ".ytc-tab-btn.ytc-tab-active{background:#fff;color:#1d2327;border-bottom-color:transparent;border-top:3px solid {$tab_color};border-radius:6px 6px 0 0;box-shadow:0 1px 4px rgba(0,0,0,0.1);}";
+                break;
+            default: // 'subtle'
+                if ( '#6366f1' !== $tab_color ) {
+                    $css .= ".ytc-tab-btn.ytc-tab-active{border-bottom-color:{$tab_color};}";
+                }
+                break;
+        }
+
+        // --- Nav mode: avatar ring and wrapping pill active color ---
+        $desktop_nav = ytc_style( 'desktop_nav' );
+        if ( 'avatars' === $desktop_nav ) {
+            // Convert hex color to rgba for the hover ring.
+            $r = hexdec( substr( $tab_color, 1, 2 ) );
+            $g = hexdec( substr( $tab_color, 3, 2 ) );
+            $b = hexdec( substr( $tab_color, 5, 2 ) );
+            $css .= ".ytc-tabs[data-desktop-nav=\"avatars\"] .ytc-tab-btn.ytc-tab-active .ytc-tab-avatar{box-shadow:0 0 0 2px #fff,0 0 0 4px {$tab_color};transform:scale(1.05);}";
+            $css .= ".ytc-tabs[data-desktop-nav=\"avatars\"] .ytc-tab-btn:not(.ytc-tab-active):hover .ytc-tab-avatar{box-shadow:0 0 0 2px #fff,0 0 0 3px rgba({$r},{$g},{$b},0.3);}";
+            $css .= ".ytc-tabs[data-desktop-nav=\"avatars\"] .ytc-tab-btn.ytc-tab-active .ytc-tab-label{color:{$tab_color};}";
+            $css .= ".ytc-avatar-active-name-inner .ytc-active-name-dot{background:{$tab_color};}";
+        }
+        if ( 'wrapping' === $desktop_nav ) {
+            $css .= ".ytc-tabs[data-desktop-nav=\"{$desktop_nav}\"] .ytc-tab-btn.ytc-tab-active{border-color:{$tab_color};}";
+        }
+
+        // --- Scheduled time text ---
+        $sched_color = ytc_style( 'scheduled_time_color' );
+        if ( '#3182ce' !== $sched_color ) {
+            $css .= ".ytc-scheduled-time{color:{$sched_color};}";
+        }
+
+        // --- Live since text ---
+        $live_since_color = ytc_style( 'live_since_color' );
+        if ( '#e53e3e' !== $live_since_color ) {
+            $css .= ".ytc-live-since{color:{$live_since_color};}";
+        }
+
+        return $css;
+    }
+
+    /**
+     * Generate CSS for a badge element based on color and style.
+     *
+     * @param string $selector     CSS selector.
+     * @param string $color        Chosen color.
+     * @param string $default      Default color from frontend.css.
+     * @param string $style        Style variant: pill, square, outline, dot-only.
+     * @return string CSS rules.
+     */
+    private static function generate_badge_css( $selector, $color, $default, $style ) {
+        $css = '';
+        $rules = '';
+
+        switch ( $style ) {
+            case 'square':
+                if ( $default !== $color ) {
+                    $rules .= "background:{$color};";
+                }
+                $rules .= 'border-radius:4px;';
+                break;
+
+            case 'outline':
+                $rules .= "background:transparent;color:{$color};border:2px solid {$color};";
+                break;
+
+            case 'dot-only':
+                $rules .= "background:transparent;color:{$color};padding:2px 0;";
+                // Hide the default ::before pulse dot — we'll style it differently.
+                $css .= "{$selector}::before{background:{$color};}";
+                break;
+
+            default: // 'pill'
+                if ( $default !== $color ) {
+                    $rules .= "background:{$color};";
+                }
+                $rules .= 'border-radius:10px;';
+                break;
+        }
+
+        if ( $rules ) {
+            $css = "{$selector}{{$rules}}" . $css;
+        }
+
+        return $css;
+    }
+
+    /**
+     * Get default shortcode attributes.
+     */
+    private static function get_defaults() {
+        return array(
+            'id'               => '',
+            'ids'              => '',
+            'handle'           => '',
+            'label'            => '',
+            'count'            => (int) get_option( 'ytc_default_count', 50 ),
+            'layout'           => get_option( 'ytc_default_layout', 'grid' ),
+            'columns'          => 3,
+            'sort'             => 'recent',
+            'show_channel'     => 'false',
+            'show_description' => 'false',
+            'show_stats'       => 'true',
+            'show_duration'    => 'true',
+            'player'           => 'auto',
+            'pagination'       => 'none',
+            'per_page'         => 12,
+            'live_only'        => 'false',
+        );
+    }
+
+    /**
+     * Parse boolean attribute.
+     */
+    private static function is_true( $val ) {
+        return in_array( strtolower( $val ), array( 'true', '1', 'yes' ), true );
+    }
+
+    /**
+     * Resolve a channel from shortcode attributes.
+     */
+    private static function resolve_channel_from_atts( $atts ) {
+        if ( ! empty( $atts['id'] ) ) {
+            return YTC_Channel_Manager::get_channel_by_yt_id( $atts['id'] );
+        }
+        if ( ! empty( $atts['handle'] ) ) {
+            return YTC_Channel_Manager::get_channel_by_handle( $atts['handle'] );
+        }
+        if ( ! empty( $atts['label'] ) ) {
+            global $wpdb;
+            $table = esc_sql( YTC_DB::channels_table() );
+            // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+            return $wpdb->get_row( $wpdb->prepare(
+                "SELECT * FROM {$table} WHERE custom_label = %s",
+                $atts['label']
+            ) );
+            // phpcs:enable
+        }
+        return null;
+    }
+
+    /**
+     * [channel_yt] — Single channel display.
+     */
+    public static function render_channel( $atts ) {
+        self::$has_shortcode = true;
+
+        $atts = shortcode_atts( self::get_defaults(), $atts, 'channel_yt' );
+        $channel = self::resolve_channel_from_atts( $atts );
+
+        if ( ! $channel ) {
+            return '<!-- YTC: Channel not found -->';
+        }
+
+        // Check transient cache.
+        $cache_key = 'ytc_sc_' . md5( wp_json_encode( $atts ) . $channel->channel_id );
+        $cached    = get_transient( $cache_key );
+        if ( false !== $cached ) {
+            return $cached;
+        }
+
+        $count    = min( (int) $atts['count'], 100 );
+        $per_page = min( (int) $atts['per_page'], $count );
+
+        $is_live_only = self::is_true( $atts['live_only'] );
+        $videos = YTC_Video_Manager::get_videos( array(
+            'channel_id'   => $channel->channel_id,
+            'sort'         => $atts['sort'],
+            'count'        => $count,
+            'live_only'    => $is_live_only,
+            'exclude_live' => ! $is_live_only,
+        ) );
+
+        // When using Load More, only show the first batch initially.
+        $initial_videos = ( $atts['pagination'] === 'loadmore' )
+            ? array_slice( $videos, 0, $per_page )
+            : $videos;
+
+        $display_atts = array(
+            'columns'          => (int) $atts['columns'],
+            'show_channel'     => self::is_true( $atts['show_channel'] ),
+            'show_description' => self::is_true( $atts['show_description'] ),
+            'show_stats'       => self::is_true( $atts['show_stats'] ),
+            'show_duration'    => self::is_true( $atts['show_duration'] ),
+            'player'           => $atts['player'],
+            'pagination'       => $atts['pagination'],
+            'per_page'         => $per_page,
+            'count'            => $count,
+            'sort'             => $atts['sort'],
+            'channel'          => $channel,
+        );
+
+        ob_start();
+
+        if ( $atts['layout'] === 'tabs' ) {
+            self::render_template( 'tabs', array(
+                'channels'    => array( $channel ),
+                'videos_map'  => array( $channel->channel_id => $initial_videos ),
+                'atts'        => $display_atts,
+            ) );
+        } elseif ( $atts['layout'] === 'slider' ) {
+            self::render_template( 'slider', array(
+                'videos' => $initial_videos,
+                'atts'   => $display_atts,
+            ) );
+        } else {
+            self::render_template( 'grid', array(
+                'videos' => $initial_videos,
+                'atts'   => $display_atts,
+            ) );
+        }
+
+        $output = ob_get_clean();
+
+        // Cache for 5 minutes.
+        set_transient( $cache_key, $output, 300 );
+
+        return $output;
+    }
+
+    /**
+     * [channels_yt] — Multiple channels display.
+     */
+    public static function render_channels( $atts ) {
+        self::$has_shortcode = true;
+
+        $atts = shortcode_atts( self::get_defaults(), $atts, 'channels_yt' );
+
+        // Get channels.
+        $args = array();
+        if ( ! empty( $atts['ids'] ) ) {
+            $args['ids'] = array_map( 'trim', explode( ',', $atts['ids'] ) );
+        }
+        $channels = YTC_Channel_Manager::get_channels( $args );
+
+        if ( empty( $channels ) ) {
+            return '<!-- YTC: No channels found -->';
+        }
+
+        // Check transient cache.
+        $cache_key = 'ytc_sc_' . md5( 'channels_yt' . wp_json_encode( $atts ) );
+        $cached    = get_transient( $cache_key );
+        if ( false !== $cached ) {
+            return $cached;
+        }
+
+        $count    = min( (int) $atts['count'], 100 );
+        $per_page = min( (int) $atts['per_page'], $count );
+
+        $display_atts = array(
+            'columns'          => (int) $atts['columns'],
+            'show_channel'     => self::is_true( $atts['show_channel'] ),
+            'show_description' => self::is_true( $atts['show_description'] ),
+            'show_stats'       => self::is_true( $atts['show_stats'] ),
+            'show_duration'    => self::is_true( $atts['show_duration'] ),
+            'player'           => $atts['player'],
+            'pagination'       => $atts['pagination'],
+            'per_page'         => $per_page,
+            'count'            => $count,
+            'sort'             => $atts['sort'],
+        );
+
+        // Build videos map per channel.
+        $videos_map = array();
+        $is_live_only = self::is_true( $atts['live_only'] );
+        foreach ( $channels as $ch ) {
+            $all_videos = YTC_Video_Manager::get_videos( array(
+                'channel_id'   => $ch->channel_id,
+                'sort'         => $atts['sort'],
+                'count'        => $count,
+                'live_only'    => $is_live_only,
+                'exclude_live' => ! $is_live_only,
+            ) );
+            $videos_map[ $ch->channel_id ] = ( $atts['pagination'] === 'loadmore' )
+                ? array_slice( $all_videos, 0, $per_page )
+                : $all_videos;
+        }
+
+        ob_start();
+
+        if ( $atts['layout'] === 'tabs' ) {
+            self::render_template( 'tabs', array(
+                'channels'   => $channels,
+                'videos_map' => $videos_map,
+                'atts'       => $display_atts,
+            ) );
+        } elseif ( $atts['layout'] === 'slider' ) {
+            // Slider: show all channels sequentially with slider layout.
+            foreach ( $channels as $ch ) {
+                echo '<div class="ytc-channel-section">';
+                self::render_template( 'channel-header', array( 'channel' => $ch, 'atts' => $display_atts ) );
+                self::render_template( 'slider', array(
+                    'videos' => $videos_map[ $ch->channel_id ],
+                    'atts'   => array_merge( $display_atts, array( 'channel' => $ch ) ),
+                ) );
+                echo '</div>';
+            }
+        } else {
+            // Grid: show all channels sequentially.
+            foreach ( $channels as $ch ) {
+                echo '<div class="ytc-channel-section">';
+                self::render_template( 'channel-header', array( 'channel' => $ch, 'atts' => $display_atts ) );
+                self::render_template( 'grid', array(
+                    'videos' => $videos_map[ $ch->channel_id ],
+                    'atts'   => array_merge( $display_atts, array( 'channel' => $ch ) ),
+                ) );
+                echo '</div>';
+            }
+        }
+
+        $output = ob_get_clean();
+        set_transient( $cache_key, $output, 300 );
+
+        return $output;
+    }
+
+    /**
+     * [feed_yt] — Combined feed from all channels.
+     */
+    public static function render_feed( $atts ) {
+        self::$has_shortcode = true;
+
+        $atts = shortcode_atts( self::get_defaults(), $atts, 'feed_yt' );
+
+        // Check transient cache.
+        $cache_key = 'ytc_sc_' . md5( 'feed_yt' . wp_json_encode( $atts ) );
+        $cached    = get_transient( $cache_key );
+        if ( false !== $cached ) {
+            return $cached;
+        }
+
+        $count    = min( (int) $atts['count'], 100 );
+        $per_page = min( (int) $atts['per_page'], $count );
+
+        $is_live_only = self::is_true( $atts['live_only'] );
+        $feed_args = array(
+            'sort'         => $atts['sort'],
+            'count'        => $count,
+            'live_only'    => $is_live_only,
+            'exclude_live' => ! $is_live_only,
+        );
+
+        if ( ! empty( $atts['ids'] ) ) {
+            $feed_args['channel_ids'] = array_map( 'trim', explode( ',', $atts['ids'] ) );
+        }
+
+        $videos = YTC_Video_Manager::get_combined_feed( $feed_args );
+
+        // When using Load More, only show the first batch initially.
+        $initial_videos = ( $atts['pagination'] === 'loadmore' )
+            ? array_slice( $videos, 0, $per_page )
+            : $videos;
+
+        $display_atts = array(
+            'columns'          => (int) $atts['columns'],
+            'show_channel'     => true, // Always show channel in feed.
+            'show_description' => self::is_true( $atts['show_description'] ),
+            'show_stats'       => self::is_true( $atts['show_stats'] ),
+            'show_duration'    => self::is_true( $atts['show_duration'] ),
+            'player'           => $atts['player'],
+            'pagination'       => $atts['pagination'],
+            'per_page'         => $per_page,
+            'count'            => $count,
+            'sort'             => $atts['sort'],
+        );
+
+        ob_start();
+
+        if ( $atts['layout'] === 'slider' ) {
+            self::render_template( 'slider', array(
+                'videos' => $initial_videos,
+                'atts'   => $display_atts,
+            ) );
+        } else {
+            self::render_template( 'grid', array(
+                'videos' => $initial_videos,
+                'atts'   => $display_atts,
+            ) );
+        }
+
+        $output = ob_get_clean();
+
+        set_transient( $cache_key, $output, 300 );
+
+        return $output;
+    }
+
+    /**
+     * [live_yt] — Live and upcoming streams.
+     */
+    public static function render_live( $atts ) {
+        self::$has_shortcode = true;
+
+        $live_defaults = array(
+            'ids'              => '',
+            'count'            => 12,
+            'columns'          => 3,
+            'show_channel'     => 'true',
+            'show_description' => 'false',
+            'show_stats'       => 'true',
+            'show_duration'    => 'false',
+            'player'           => 'link',
+            'empty_message'    => '',
+            'layout'           => 'grid',
+        );
+        $atts = shortcode_atts( $live_defaults, $atts, 'live_yt' );
+
+        // Check transient cache (60-second TTL for faster updates).
+        $cache_key = 'ytc_sc_' . md5( 'live_yt' . wp_json_encode( $atts ) );
+        $cached    = get_transient( $cache_key );
+        if ( false !== $cached ) {
+            return $cached;
+        }
+
+        $count = min( (int) $atts['count'], 100 );
+
+        $feed_args = array(
+            'sort'      => 'recent',
+            'count'     => $count,
+            'live_only' => true,
+        );
+
+        if ( ! empty( $atts['ids'] ) ) {
+            $feed_args['channel_ids'] = array_map( 'trim', explode( ',', $atts['ids'] ) );
+        }
+
+        $videos = YTC_Video_Manager::get_combined_feed( $feed_args );
+
+        ob_start();
+
+        echo '<div class="ytc-live-wrap">';
+        if ( empty( $videos ) ) {
+            $msg = ! empty( $atts['empty_message'] ) ? $atts['empty_message'] : ytc_label( 'no_live_videos' );
+            echo '<div class="ytc-no-live">' . esc_html( $msg ) . '</div>';
+        } else {
+            $display_atts = array(
+                'columns'          => (int) $atts['columns'],
+                'show_channel'     => self::is_true( $atts['show_channel'] ),
+                'show_description' => self::is_true( $atts['show_description'] ),
+                'show_stats'       => self::is_true( $atts['show_stats'] ),
+                'show_duration'    => self::is_true( $atts['show_duration'] ),
+                'player'           => $atts['player'],
+                'pagination'       => 'none',
+                'per_page'         => $count,
+                'count'            => $count,
+                'sort'             => 'recent',
+            );
+
+            self::render_template( 'grid', array(
+                'videos' => $videos,
+                'atts'   => $display_atts,
+            ) );
+        }
+        echo '</div>';
+
+        $output = ob_get_clean();
+
+        // 60-second cache for live content.
+        set_transient( $cache_key, $output, 60 );
+
+        return $output;
+    }
+
+    /**
+     * Render a template file.
+     */
+    public static function render_template( $name, $data = array() ) {
+        $file = YTC_PLUGIN_DIR . 'public/views/' . $name . '.php';
+        if ( file_exists( $file ) ) {
+            // Make individual variables available to the template.
+            // phpcs:ignore WordPress.PHP.DontExtract.extract_extract -- Template rendering; all data is internal.
+            extract( $data );
+            include $file;
+        }
+    }
+}

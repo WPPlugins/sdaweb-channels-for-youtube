@@ -1,0 +1,1558 @@
+# Copyright (C) 2025 SDAweb.no
+# This file is distributed under the GPL-2.0-or-later.
+msgid ""
+msgstr ""
+"Project-Id-Version: SDAweb Channels for YouTube 1.4.5\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2025-06-01T00:00:00+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: SDAweb Channels for YouTube\n"
+"X-Domain: sdaweb-channels-for-youtube\n"
+
+#. Plugin Name of the plugin
+#: sdaweb-channels-for-youtube.php:3
+msgid "SDAweb Channels for YouTube"
+msgstr ""
+
+#. Description of the plugin
+#: sdaweb-channels-for-youtube.php:5
+msgid "Curate YouTube channels and display their videos on your site with grids, tabs, and lightbox playback."
+msgstr ""
+
+#: admin/views/settings-page.php:920
+msgid "10 channels with default settings = ~300\u2013500 units/day."
+msgstr ""
+
+#: admin/views/settings-page.php:86
+msgid "12 hours"
+msgstr ""
+
+#: admin/views/settings-page.php:82
+msgid "1 hour"
+msgstr ""
+
+#: admin/views/settings-page.php:87
+msgid "24 hours"
+msgstr ""
+
+#: admin/views/settings-page.php:83
+msgid "2 hours"
+msgstr ""
+
+#: admin/views/settings-page.php:84
+msgid "4 hours"
+msgstr ""
+
+#: admin/views/settings-page.php:647
+msgid "5-minute background polling keeps live status current (1-minute with Broadcast Boost)"
+msgstr ""
+
+#: admin/views/settings-page.php:85
+msgid "6 hours"
+msgstr ""
+
+#: admin/views/settings-page.php:764
+msgid "6 latest videos from MKBHD in a 3-column grid"
+msgstr ""
+
+#: admin/views/channel-list.php:76
+msgid "@Handle"
+msgstr ""
+
+#: admin/views/settings-page.php:802
+msgid "A YouTube API key is free and lets this plugin fetch video data from any public YouTube channel. Google provides 10,000 quota units per day at no cost \u2014 enough for most sites."
+msgstr ""
+
+#: admin/views/channel-list.php:64
+msgid "Accepted formats:"
+msgstr ""
+
+#: admin/class-channel-list-table.php:28
+msgid "Actions"
+msgstr ""
+
+#: admin/views/settings-page.php:439
+msgid "Active Tab"
+msgstr ""
+
+#: admin/views/channel-list.php:14
+#: admin/views/channel-list.php:30
+msgid "Add Channel"
+msgstr ""
+
+#: admin/views/settings-page.php:663
+msgid "Add channels by URL, handle, or channel ID"
+msgstr ""
+
+#: admin/views/settings-page.php:116
+msgid "Add this cron job on your server (cPanel, Plesk, or SSH):"
+msgstr ""
+
+#: admin/views/settings-page.php:114
+msgid "Add this to wp-config.php (before \"That's all, stop editing!\"):"
+msgstr ""
+
+#, php-format
+#: admin/views/settings-page.php:901
+msgid "Add your site URL pattern: <code>%s/*</code>"
+msgstr ""
+
+#: admin/class-admin.php:243
+msgid "Adding channel..."
+msgstr ""
+
+#: admin/views/channel-list.php:99
+msgid "Advanced"
+msgstr ""
+
+#: sdaweb-channels-for-youtube.php:46
+#: admin/views/settings-page.php:206
+#: admin/views/dashboard.php:76
+#: admin/class-channel-list-table.php:81
+msgid "ago"
+msgstr ""
+
+#: admin/views/settings-page.php:768
+msgid "All channels in a tabbed interface"
+msgstr ""
+
+#: admin/views/settings-page.php:788
+msgid "All channels in slider layout with channel names visible"
+msgstr ""
+
+#, php-format
+#: admin/class-admin.php:352
+msgid "All channels refreshed. %d total videos fetched."
+msgstr ""
+
+#: admin/views/dashboard.php:184
+msgid "All channels"
+msgstr ""
+
+#: admin/views/settings-page.php:780
+msgid "All live and upcoming streams across every channel"
+msgstr ""
+
+#: admin/class-admin.php:248
+msgid "An error occurred."
+msgstr ""
+
+#: admin/class-admin.php:407
+msgid "API key is valid!"
+msgstr ""
+
+#: admin/views/settings-page.php:244
+msgid "Appearance"
+msgstr ""
+
+#: admin/class-admin.php:240
+msgid "Are you sure you want to delete this channel? All cached videos will be removed."
+msgstr ""
+
+#: admin/views/settings-page.php:735
+msgid "Attribute"
+msgstr ""
+
+#: admin/views/settings-page.php:671
+msgid "Automatic caching with 1\u201324 hour refresh intervals"
+msgstr ""
+
+#: admin/views/settings-page.php:639
+msgid "Automatic detection of live broadcasts and scheduled streams"
+msgstr ""
+
+#: admin/views/settings-page.php:520
+msgid "Avatar Strip"
+msgstr ""
+
+#: admin/views/channel-edit.php:28
+msgid "Back to Channels"
+msgstr ""
+
+#: admin/views/settings-page.php:418
+#: admin/views/settings-page.php:423
+msgid "Bell"
+msgstr ""
+
+#: admin/views/settings-page.php:397
+msgid "Broadcast signal"
+msgstr ""
+
+#: admin/views/dashboard.php:126
+msgid "Build a shortcode visually, then copy and paste it into any page or post."
+msgstr ""
+
+#: admin/views/settings-page.php:75
+msgid "Cache Refresh Interval"
+msgstr ""
+
+#: admin/views/channel-edit.php:71
+msgid "Cache Status"
+msgstr ""
+
+#: admin/views/settings-page.php:411
+#: admin/views/settings-page.php:416
+msgid "Calendar"
+msgstr ""
+
+#: admin/views/settings-page.php:467
+msgid "Card Lift"
+msgstr ""
+
+#: admin/class-channel-list-table.php:23
+#: admin/views/dashboard.php:56
+#: admin/views/dashboard.php:166
+#: admin/views/settings-page.php:456
+#: admin/views/settings-page.php:461
+#: admin/views/settings-page.php:466
+msgid "Channel"
+msgstr ""
+
+#: admin/class-admin.php:301
+msgid "Channel added successfully!"
+msgstr ""
+
+#: includes/class-rest-api.php:208
+msgid "Channel added successfully."
+msgstr ""
+
+#: admin/class-admin.php:244
+msgid "Channel added!"
+msgstr ""
+
+#: admin/class-admin.php:375
+msgid "Channel deleted."
+msgstr ""
+
+#: admin/views/channel-list.php:98
+#: admin/views/channel-edit.php:63
+msgid "Channel ID"
+msgstr ""
+
+#: admin/views/settings-page.php:919
+msgid "Channel info = 1 unit. Page of videos = ~3 units."
+msgstr ""
+
+#: admin/views/settings-page.php:528
+msgid "Channel Name Truncation"
+msgstr ""
+
+#, php-format
+#: includes/class-api.php:145
+msgid "Channel not found for handle: @%s"
+msgstr ""
+
+#: includes/class-video-manager.php:18
+#: includes/class-channel-manager.php:80
+#: includes/class-channel-manager.php:251
+#: includes/class-api.php:122
+#: includes/class-cache.php:208
+#: includes/class-cache.php:244
+#: admin/views/channel-edit.php:11
+msgid "Channel not found."
+msgstr ""
+
+#: includes/class-rest-api.php:224
+msgid "Channel refreshed."
+msgstr ""
+
+#: admin/views/dashboard.php:52
+msgid "Channel Status"
+msgstr ""
+
+#: admin/views/channel-edit.php:20
+msgid "Channel updated."
+msgstr ""
+
+#: admin/views/channel-list.php:53
+msgid "Channel URL"
+msgstr ""
+
+#: admin/views/channel-list.php:17
+msgid "Channel URL, ID, or @handle"
+msgstr ""
+
+#: sdaweb-channels-for-youtube.php:60
+#: admin/class-admin.php:55
+#: admin/class-admin.php:56
+#: admin/views/settings-page.php:220
+#: admin/views/dashboard.php:35
+#: admin/views/dashboard.php:180
+msgid "Channels"
+msgstr ""
+
+#: admin/views/settings-page.php:881
+msgid "Click \"+ Create Credentials\" at the top."
+msgstr ""
+
+#: admin/views/settings-page.php:834
+msgid "Click \"New Project\" in the top-right of the dialog."
+msgstr ""
+
+#: admin/views/settings-page.php:909
+msgid "Click \"Save\"."
+msgstr ""
+
+#: admin/views/channel-list.php:105
+msgid "Click on \"More about this channel\" or check the URL \u2014 some channels show the ID in the address bar."
+msgstr ""
+
+#: admin/views/settings-page.php:859
+msgid "Click on it, then click the blue \"Enable\" button."
+msgstr ""
+
+#: admin/views/settings-page.php:833
+msgid "Click the project dropdown at the top of the page."
+msgstr ""
+
+#: admin/views/settings-page.php:894
+msgid "Click your API key name on the Credentials page to edit it."
+msgstr ""
+
+#: admin/views/settings-page.php:404
+#: admin/views/settings-page.php:409
+msgid "Clock"
+msgstr ""
+
+#: sdaweb-channels-for-youtube.php:52
+#: admin/views/settings-page.php:212
+msgid "Close"
+msgstr ""
+
+#: admin/views/settings-page.php:257
+#: admin/views/settings-page.php:309
+#: admin/views/settings-page.php:352
+#: admin/views/settings-page.php:443
+msgid "Color"
+msgstr ""
+
+#: admin/views/settings-page.php:572
+msgid "Color for the countdown text below upcoming stream thumbnails."
+msgstr ""
+
+#: admin/views/settings-page.php:589
+msgid "Color for the elapsed time text below live stream thumbnails."
+msgstr ""
+
+#: admin/views/dashboard.php:218
+msgid "Columns"
+msgstr ""
+
+#: admin/views/dashboard.php:147
+msgid "Combined feed"
+msgstr ""
+
+#: admin/views/settings-page.php:723
+msgid "Combined feed mixing videos from all channels, sorted by date or popularity."
+msgstr ""
+
+#: admin/views/settings-page.php:744
+msgid "Comma-separated channel IDs for multi-channel shortcodes"
+msgstr ""
+
+#: admin/class-admin.php:247
+msgid "Connection failed."
+msgstr ""
+
+#: admin/class-admin.php:246
+msgid "Connection successful!"
+msgstr ""
+
+#: admin/views/dashboard.php:289
+msgid "Copy"
+msgstr ""
+
+#: admin/views/channel-list.php:60
+msgid "Copy the full URL from the address bar."
+msgstr ""
+
+#: admin/views/settings-page.php:883
+msgid "Copy the key and paste it into the field above."
+msgstr ""
+
+#: admin/views/channel-list.php:57
+msgid "Copy the URL directly from your browser while visiting the channel on YouTube."
+msgstr ""
+
+#: includes/class-api.php:105
+msgid "Could not recognize the channel URL, ID, or handle."
+msgstr ""
+
+#: admin/views/settings-page.php:831
+msgid "Create a Project"
+msgstr ""
+
+#: admin/views/settings-page.php:867
+msgid "Create an API Key"
+msgstr ""
+
+#: admin/views/channel-edit.php:54
+msgid "Custom Label"
+msgstr ""
+
+#: admin/views/channel-list.php:23
+msgid "Custom Label (optional)"
+msgstr ""
+
+#: admin/views/settings-page.php:743
+msgid "Custom label assigned to a channel in the admin"
+msgstr ""
+
+#: admin/views/settings-page.php:756
+msgid "Custom message when no live streams are found (live_yt only)"
+msgstr ""
+
+#: admin/views/settings-page.php:245
+msgid "Customize colors and styles for buttons and badges on the frontend."
+msgstr ""
+
+#: admin/views/settings-page.php:197
+msgid "Customize the text shown to visitors. Leave a field empty to use the default."
+msgstr ""
+
+#: admin/views/settings-page.php:691
+msgid "Customizable frontend labels for full translation support"
+msgstr ""
+
+#: admin/class-admin.php:46
+#: admin/class-admin.php:47
+msgid "Dashboard"
+msgstr ""
+
+#: admin/views/settings-page.php:139
+msgid "Day"
+msgstr ""
+
+#: admin/views/settings-page.php:736
+msgid "Default"
+msgstr ""
+
+#: admin/views/settings-page.php:61
+msgid "Default Layout"
+msgstr ""
+
+#: admin/views/settings-page.php:42
+msgid "Default Video Count"
+msgstr ""
+
+#: admin/class-channel-list-table.php:117
+msgid "Delete"
+msgstr ""
+
+#: admin/views/settings-page.php:737
+msgid "Description"
+msgstr ""
+
+#: admin/views/channel-list.php:25
+msgid "Display name for tabs & headings"
+msgstr ""
+
+#: admin/views/channel-edit.php:59
+msgid "Display name used in tabs and headings. Leave blank to use the YouTube channel name."
+msgstr ""
+
+#: admin/views/settings-page.php:605
+msgid "Display YouTube channels on your WordPress site with responsive layouts, live stream support, and built-in video playback. Add any number of public channels using a single API key. All video data is cached locally \u2014 visitor page views use zero API quota."
+msgstr ""
+
+#: admin/views/settings-page.php:338
+#: admin/views/settings-page.php:381
+msgid "Dot"
+msgstr ""
+
+#: admin/views/settings-page.php:941
+msgid "Download a JSON file containing all your channels (IDs, labels, sort order) and plugin settings. API key is not included."
+msgstr ""
+
+#: admin/views/channel-list.php:138
+msgid "Drag rows to reorder. This order controls how channels appear in tabs and sections on your site. To set a different order on a specific page, list channel IDs in the shortcode: ids=\"UC...,UC...\""
+msgstr ""
+
+#: admin/views/settings-page.php:667
+msgid "Drag-and-drop channel reordering"
+msgstr ""
+
+#: admin/views/dashboard.php:89
+msgid "Due now"
+msgstr ""
+
+#: admin/views/settings-page.php:173
+msgid "During this window, live status checks increase from every 5 minutes to every minute. Outside the window, normal 5-minute checks continue. Requires your server cron to run every minute."
+msgstr ""
+
+#: admin/views/channel-list.php:19
+msgid "e.g. @mkbhd or https://youtube.com/@mkbhd"
+msgstr ""
+
+#: admin/views/dashboard.php:142
+msgid "Each channel shown in its own section or tab."
+msgstr ""
+
+#: admin/views/channel-list.php:54
+msgid "Easiest"
+msgstr ""
+
+#: admin/class-channel-list-table.php:107
+msgid "Edit"
+msgstr ""
+
+#: admin/views/channel-edit.php:29
+msgid "Edit Channel"
+msgstr ""
+
+#: admin/views/settings-page.php:844
+msgid "Enable the YouTube Data API v3"
+msgstr ""
+
+#: admin/views/settings-page.php:835
+msgid "Enter a name (e.g. \"My WordPress Site\") and click \"Create\"."
+msgstr ""
+
+#: includes/class-cache.php:37
+msgid "Every 12 Hours"
+msgstr ""
+
+#: includes/class-cache.php:25
+msgid "Every 2 Hours"
+msgstr ""
+
+#: includes/class-cache.php:29
+msgid "Every 4 Hours"
+msgstr ""
+
+#: includes/class-cache.php:21
+msgid "Every 5 Minutes"
+msgstr ""
+
+#: includes/class-cache.php:33
+msgid "Every 6 Hours"
+msgstr ""
+
+#: includes/class-cache.php:17
+msgid "Every Minute"
+msgstr ""
+
+#: admin/views/channel-list.php:80
+msgid "Every YouTube channel has a unique handle starting with @. You can usually see it right below the channel name on their page."
+msgstr ""
+
+#: admin/views/channel-list.php:120
+msgid "Example:"
+msgstr ""
+
+#: admin/views/settings-page.php:760
+msgid "Examples"
+msgstr ""
+
+#: admin/views/channel-list.php:87
+msgid "Examples:"
+msgstr ""
+
+#: admin/views/settings-page.php:940
+msgid "Export"
+msgstr ""
+
+#: admin/views/settings-page.php:947
+msgid "Export Channels & Settings"
+msgstr ""
+
+#: admin/views/settings-page.php:936
+msgid "Export your channels and settings to a JSON file, or import from a previous export. Videos are not included \u2014 they are re-fetched automatically after import."
+msgstr ""
+
+#: includes/class-channel-manager.php:59
+msgid "Failed to insert channel into database."
+msgstr ""
+
+#: admin/class-admin.php:482
+msgid "File upload error."
+msgstr ""
+
+#: admin/views/settings-page.php:285
+msgid "Filled"
+msgstr ""
+
+#: admin/views/settings-page.php:892
+msgid "For security, restrict the key to your website only:"
+msgstr ""
+
+#: admin/views/settings-page.php:918
+msgid "Free tier: 10,000 quota units per day."
+msgstr ""
+
+#: admin/views/settings-page.php:148
+msgid "Friday"
+msgstr ""
+
+#: admin/views/settings-page.php:161
+msgid "From"
+msgstr ""
+
+#: admin/views/settings-page.php:196
+msgid "Frontend Labels"
+msgstr ""
+
+#, php-format
+#: admin/views/settings-page.php:30
+msgid "Get your API key from the <a href=\"%s\" target=\"_blank\">Google Cloud Console</a>. Enable the YouTube Data API v3."
+msgstr ""
+
+#, php-format
+#: admin/views/settings-page.php:874
+msgid "Go to <a href=\"%s\" target=\"_blank\">APIs &amp; Services &rarr; Credentials</a>"
+msgstr ""
+
+#, php-format
+#: admin/views/settings-page.php:851
+msgid "Go to <a href=\"%s\" target=\"_blank\">APIs &amp; Services &rarr; Library</a>"
+msgstr ""
+
+#, php-format
+#: admin/views/settings-page.php:815
+msgid "Go to <a href=\"%s\" target=\"_blank\">console.cloud.google.com</a>"
+msgstr ""
+
+#: admin/views/channel-list.php:59
+#: admin/views/channel-list.php:82
+#: admin/views/channel-list.php:104
+msgid "Go to the channel on YouTube."
+msgstr ""
+
+#: admin/views/settings-page.php:66
+#: admin/views/dashboard.php:211
+msgid "Grid"
+msgstr ""
+
+#: admin/views/settings-page.php:675
+msgid "Gutenberg block with live preview"
+msgstr ""
+
+#: admin/views/settings-page.php:187
+msgid "High (480px)"
+msgstr ""
+
+#: admin/views/settings-page.php:619
+msgid "Horizontal slider with arrow navigation"
+msgstr ""
+
+#: admin/views/settings-page.php:265
+msgid "Hover Color"
+msgstr ""
+
+#: admin/views/settings-page.php:480
+msgid "How channel tabs are navigated. Applies to all screen sizes."
+msgstr ""
+
+#: admin/views/settings-page.php:96
+msgid "How often to automatically refresh video data from YouTube."
+msgstr ""
+
+#: admin/views/channel-list.php:42
+msgid "How to Find a Channel URL, Handle, or ID"
+msgstr ""
+
+#: admin/views/settings-page.php:798
+msgid "How to Get a YouTube API Key"
+msgstr ""
+
+#: admin/views/settings-page.php:387
+msgid "Icon"
+msgstr ""
+
+#, php-format
+#: admin/views/channel-list.php:111
+msgid "If the ID is not visible, you can use a free tool like <a href=\"%s\" target=\"_blank\">Comment Picker</a> \u2014 paste the channel URL and it will show you the ID."
+msgstr ""
+
+#: admin/views/settings-page.php:953
+#: admin/views/settings-page.php:959
+msgid "Import"
+msgstr ""
+
+#: admin/views/settings-page.php:932
+msgid "Import / Export"
+msgstr ""
+
+#, php-format
+#: admin/class-admin.php:578
+msgid "Import complete. %1$d channels imported, %2$d skipped (already exist). Settings restored. Refresh channels to fetch videos."
+msgstr ""
+
+#: admin/views/settings-page.php:695
+msgid "Import/export channels and settings for easy migration"
+msgstr ""
+
+#: admin/views/dashboard.php:87
+msgid "in "
+msgstr ""
+
+#: admin/views/settings-page.php:133
+msgid "Increase check frequency during scheduled broadcast times"
+msgstr ""
+
+#: admin/views/dashboard.php:251
+msgid "Inline"
+msgstr ""
+
+#: admin/views/settings-page.php:627
+msgid "Inline player \u2014 play directly inside the video card"
+msgstr ""
+
+#: admin/views/settings-page.php:776
+msgid "Inline playback with Load More showing 6 videos at a time"
+msgstr ""
+
+#: admin/class-admin.php:315
+#: admin/class-admin.php:366
+msgid "Invalid channel ID."
+msgstr ""
+
+#: admin/class-admin.php:490
+msgid "Invalid export file. Please upload a file exported from this plugin."
+msgstr ""
+
+#: admin/class-channel-list-table.php:24
+msgid "Label"
+msgstr ""
+
+#: admin/views/channel-edit.php:78
+msgid "Last fetch:"
+msgstr ""
+
+#: admin/class-channel-list-table.php:26
+#: admin/views/dashboard.php:57
+msgid "Last Refresh"
+msgstr ""
+
+#: admin/views/dashboard.php:209
+msgid "Layout"
+msgstr ""
+
+#: admin/views/settings-page.php:747
+msgid "Layout mode: grid, tabs, or slider"
+msgstr ""
+
+#: admin/views/settings-page.php:607
+msgid "Layouts & Playback"
+msgstr ""
+
+#: admin/views/dashboard.php:250
+msgid "Lightbox"
+msgstr ""
+
+#: admin/views/settings-page.php:623
+msgid "Lightbox player with keyboard and swipe navigation"
+msgstr ""
+
+#: admin/views/dashboard.php:252
+msgid "Link to YouTube"
+msgstr ""
+
+#: sdaweb-channels-for-youtube.php:48
+#: admin/views/settings-page.php:208
+#: admin/views/settings-page.php:322
+#: admin/views/settings-page.php:327
+#: admin/views/settings-page.php:332
+#: admin/views/settings-page.php:337
+msgid "LIVE"
+msgstr ""
+
+#: admin/views/settings-page.php:635
+msgid "Live & Upcoming Streams"
+msgstr ""
+
+#: admin/views/dashboard.php:47
+msgid "Live / Upcoming"
+msgstr ""
+
+#: admin/views/settings-page.php:655
+msgid "Live badge with viewer count, upcoming badge with countdown"
+msgstr ""
+
+#: admin/views/settings-page.php:305
+msgid "Live Badge"
+msgstr ""
+
+#: admin/views/settings-page.php:127
+msgid "Live Broadcast Boost"
+msgstr ""
+
+#: admin/views/settings-page.php:703
+msgid "Live Broadcast Boost \u2014 1-minute polling during scheduled broadcasts"
+msgstr ""
+
+#: sdaweb-channels-for-youtube.php:59
+#: admin/views/settings-page.php:219
+msgid "Live for {time}"
+msgstr ""
+
+#: admin/views/settings-page.php:579
+msgid "\"Live for\" Text"
+msgstr ""
+
+#: admin/views/dashboard.php:153
+msgid "Live streams"
+msgstr ""
+
+#: admin/views/settings-page.php:784
+msgid "Live streams from specific channels with custom empty message"
+msgstr ""
+
+#: admin/views/settings-page.php:727
+msgid "Live and upcoming streams sorted by proximity to now, with badges, countdown, and customizable empty-state message."
+msgstr ""
+
+#: sdaweb-channels-for-youtube.php:42
+#: admin/views/settings-page.php:202
+#: admin/views/settings-page.php:279
+#: admin/views/settings-page.php:284
+#: admin/views/settings-page.php:289
+#: admin/views/settings-page.php:294
+#: admin/views/dashboard.php:260
+msgid "Load More"
+msgstr ""
+
+#: admin/views/settings-page.php:252
+msgid "Load More Button"
+msgstr ""
+
+#: admin/views/settings-page.php:683
+msgid "Load More pagination with configurable batch size"
+msgstr ""
+
+#: sdaweb-channels-for-youtube.php:43
+#: admin/views/settings-page.php:203
+msgid "Loading..."
+msgstr ""
+
+#: admin/views/channel-list.php:83
+msgid "Look for the @name below the channel title (e.g. @mkbhd)."
+msgstr ""
+
+#: admin/views/settings-page.php:659
+msgid "Management & Tools"
+msgstr ""
+
+#: admin/views/settings-page.php:188
+msgid "Max Resolution (1280px)"
+msgstr ""
+
+#: admin/views/dashboard.php:227
+msgid "Max videos"
+msgstr ""
+
+#: admin/views/settings-page.php:745
+msgid "Maximum number of videos to fetch (up to 100)"
+msgstr ""
+
+#: admin/views/settings-page.php:186
+msgid "Medium (320px)"
+msgstr ""
+
+#: admin/views/settings-page.php:295
+msgid "Minimal"
+msgstr ""
+
+#: admin/views/dashboard.php:148
+msgid "Mix videos from all channels into one list, sorted together."
+msgstr ""
+
+#: admin/views/settings-page.php:631
+msgid "Mobile bottom sheet player with swipe-to-dismiss"
+msgstr ""
+
+#: admin/views/settings-page.php:144
+msgid "Monday"
+msgstr ""
+
+#: admin/views/dashboard.php:141
+msgid "Multiple channels"
+msgstr ""
+
+#: admin/views/settings-page.php:719
+msgid "Multiple channels in grid, tabs, or slider layout with optional channel filtering."
+msgstr ""
+
+#: admin/views/settings-page.php:921
+msgid "Need more? Request a free quota increase from Google."
+msgstr ""
+
+#: admin/views/dashboard.php:78
+#: admin/class-channel-list-table.php:76
+msgid "Never"
+msgstr ""
+
+#: admin/views/dashboard.php:58
+msgid "Next Refresh"
+msgstr ""
+
+#: sdaweb-channels-for-youtube.php:54
+#: admin/views/settings-page.php:214
+msgid "Next video"
+msgstr ""
+
+#: admin/class-channel-list-table.php:128
+msgid "No channels added yet. Add your first channel above!"
+msgstr ""
+
+#: admin/class-admin.php:475
+msgid "No file uploaded."
+msgstr ""
+
+#: admin/views/settings-page.php:390
+msgid "No icon"
+msgstr ""
+
+#: sdaweb-channels-for-youtube.php:57
+#: admin/views/settings-page.php:217
+msgid "No live or upcoming streams right now."
+msgstr ""
+
+#: admin/class-admin.php:387
+msgid "No order data."
+msgstr ""
+
+#: includes/class-video-manager.php:22
+msgid "No uploads playlist ID for this channel."
+msgstr ""
+
+#: sdaweb-channels-for-youtube.php:44
+#: admin/views/settings-page.php:204
+msgid "No videos found."
+msgstr ""
+
+#: admin/views/settings-page.php:395
+#: admin/views/dashboard.php:259
+msgid "None"
+msgstr ""
+
+#: admin/views/channel-edit.php:82
+msgid "Not yet fetched"
+msgstr ""
+
+#: admin/views/settings-page.php:746
+msgid "Number of grid columns (1\u20134)"
+msgstr ""
+
+#: admin/views/settings-page.php:55
+msgid "Number of videos shown by default in shortcodes."
+msgstr ""
+
+#: admin/views/dashboard.php:161
+msgid "Options"
+msgstr ""
+
+#: admin/views/channel-edit.php:95
+msgid "or"
+msgstr ""
+
+#: includes/class-rest-api.php:237
+msgid "Order updated."
+msgstr ""
+
+#: admin/views/settings-page.php:280
+#: admin/views/settings-page.php:333
+#: admin/views/settings-page.php:376
+msgid "Outline"
+msgstr ""
+
+#: admin/views/dashboard.php:257
+msgid "Pagination"
+msgstr ""
+
+#: admin/views/settings-page.php:750
+msgid "Pagination: none or loadmore"
+msgstr ""
+
+#: admin/views/channel-list.php:61
+msgid "Paste it into the field above."
+msgstr ""
+
+#: admin/views/dashboard.php:237
+msgid "Per page"
+msgstr ""
+
+#: admin/class-admin.php:281
+#: admin/class-admin.php:310
+#: admin/class-admin.php:335
+#: admin/class-admin.php:361
+#: admin/class-admin.php:382
+#: admin/class-admin.php:398
+#: admin/class-admin.php:415
+#: admin/class-admin.php:471
+msgid "Permission denied."
+msgstr ""
+
+#: admin/views/settings-page.php:323
+#: admin/views/settings-page.php:366
+#: admin/views/settings-page.php:462
+msgid "Pill"
+msgstr ""
+
+#: admin/views/settings-page.php:430
+msgid "Play"
+msgstr ""
+
+#: admin/views/settings-page.php:425
+msgid "Play circle"
+msgstr ""
+
+#: sdaweb-channels-for-youtube.php:50
+#: admin/views/settings-page.php:210
+msgid "Play video"
+msgstr ""
+
+#: admin/views/dashboard.php:248
+msgid "Player"
+msgstr ""
+
+#: admin/class-admin.php:288
+msgid "Please enter a channel URL, ID, or handle."
+msgstr ""
+
+#: admin/views/settings-page.php:601
+msgid "Plugin Overview"
+msgstr ""
+
+#: admin/views/dashboard.php:244
+msgid "Popular"
+msgstr ""
+
+#: sdaweb-channels-for-youtube.php:53
+#: admin/views/settings-page.php:213
+msgid "Previous video"
+msgstr ""
+
+#: admin/views/channel-list.php:77
+msgid "Quick"
+msgstr ""
+
+#: admin/views/settings-page.php:916
+msgid "Quota & Limits"
+msgstr ""
+
+#: admin/views/dashboard.php:243
+msgid "Recent"
+msgstr ""
+
+#: admin/class-channel-list-table.php:112
+msgid "Refresh"
+msgstr ""
+
+#: admin/views/dashboard.php:112
+msgid "Refresh All Channels"
+msgstr ""
+
+#: admin/views/dashboard.php:43
+msgid "Refresh Interval"
+msgstr ""
+
+#: admin/views/channel-edit.php:86
+msgid "Refresh Now"
+msgstr ""
+
+#: admin/class-admin.php:242
+msgid "Refreshed!"
+msgstr ""
+
+#, php-format
+#: admin/class-admin.php:326
+msgid "Refreshed! %d videos fetched."
+msgstr ""
+
+#: admin/class-admin.php:241
+msgid "Refreshing..."
+msgstr ""
+
+#: admin/views/settings-page.php:611
+msgid "Responsive grid layout with 1\u20134 columns"
+msgstr ""
+
+#: admin/views/settings-page.php:891
+msgid "Restrict Your API Key (Recommended)"
+msgstr ""
+
+#: admin/views/settings-page.php:290
+msgid "Rounded"
+msgstr ""
+
+#: admin/views/settings-page.php:651
+msgid "RSS feed discovery catches scheduled broadcasts (zero quota cost)"
+msgstr ""
+
+#: admin/views/settings-page.php:149
+msgid "Saturday"
+msgstr ""
+
+#: admin/views/channel-edit.php:103
+msgid "Save Changes"
+msgstr ""
+
+#: admin/views/settings-page.php:494
+msgid "Scroll"
+msgstr ""
+
+#: admin/views/settings-page.php:858
+msgid "Search for \"YouTube Data API v3\"."
+msgstr ""
+
+#: admin/views/settings-page.php:882
+msgid "Select \"API key\" from the dropdown."
+msgstr ""
+
+#: admin/views/settings-page.php:836
+msgid "Select your new project from the dropdown."
+msgstr ""
+
+#: admin/views/settings-page.php:106
+msgid "Server cron is configured correctly. WP-Cron is disabled and your server handles scheduling."
+msgstr ""
+
+#: admin/views/settings-page.php:707
+msgid "Server cron setup guidance with auto-detection"
+msgstr ""
+
+#: admin/class-admin.php:64
+#: admin/class-admin.php:65
+msgid "Settings"
+msgstr ""
+
+#: sdaweb-channels-for-youtube.php:49
+#: admin/views/settings-page.php:209
+msgid "Short"
+msgstr ""
+
+#: admin/views/channel-edit.php:91
+msgid "Shortcode"
+msgstr ""
+
+#: admin/views/settings-page.php:731
+msgid "Shortcode Attributes"
+msgstr ""
+
+#: admin/views/dashboard.php:122
+msgid "Shortcode Builder"
+msgstr ""
+
+#: admin/views/dashboard.php:130
+msgid "Shortcode Type"
+msgstr ""
+
+#: admin/views/settings-page.php:711
+msgid "Shortcodes"
+msgstr ""
+
+#: admin/views/settings-page.php:543
+msgid "Show beginning"
+msgstr ""
+
+#: admin/views/dashboard.php:276
+msgid "Show channel name"
+msgstr ""
+
+#: admin/views/settings-page.php:754
+msgid "Show channel name on each video card"
+msgstr ""
+
+#: admin/views/dashboard.php:272
+msgid "Show duration"
+msgstr ""
+
+#: admin/views/settings-page.php:553
+msgid "Show end"
+msgstr ""
+
+#: admin/views/dashboard.php:154
+msgid "Show live and upcoming streams with auto-updating badges."
+msgstr ""
+
+#: admin/views/settings-page.php:755
+msgid "Show only live and upcoming streams"
+msgstr ""
+
+#: admin/views/dashboard.php:268
+msgid "Show stats (views & likes)"
+msgstr ""
+
+#: admin/views/settings-page.php:753
+msgid "Show video duration badge on thumbnails"
+msgstr ""
+
+#: admin/views/settings-page.php:752
+msgid "Show view count and publish date on video cards"
+msgstr ""
+
+#: admin/views/dashboard.php:136
+msgid "Show videos from one specific channel."
+msgstr ""
+
+#: admin/views/settings-page.php:808
+msgid "Sign in to Google Cloud Console"
+msgstr ""
+
+#: admin/views/settings-page.php:822
+msgid "Sign in with any Google account (Gmail or Google Workspace)."
+msgstr ""
+
+#: admin/views/settings-page.php:402
+msgid "Signal"
+msgstr ""
+
+#: admin/views/dashboard.php:135
+msgid "Single channel"
+msgstr ""
+
+#: admin/views/settings-page.php:68
+#: admin/views/dashboard.php:213
+msgid "Slider"
+msgstr ""
+
+#: admin/views/settings-page.php:643
+msgid "Smart sorting: streams closest to current time appear first"
+msgstr ""
+
+#: admin/views/dashboard.php:241
+msgid "Sort"
+msgstr ""
+
+#: admin/views/settings-page.php:748
+msgid "Sort order: recent or popular"
+msgstr ""
+
+#: admin/views/settings-page.php:328
+#: admin/views/settings-page.php:371
+msgid "Square"
+msgstr ""
+
+#: sdaweb-channels-for-youtube.php:58
+#: admin/views/settings-page.php:218
+msgid "Starts in {time}"
+msgstr ""
+
+#: admin/views/settings-page.php:562
+msgid "\"Starts in\" Text"
+msgstr ""
+
+#: admin/class-channel-list-table.php:27
+#: admin/views/dashboard.php:59
+msgid "Status"
+msgstr ""
+
+#: admin/views/settings-page.php:114
+msgid "Step 1:"
+msgstr ""
+
+#: admin/views/settings-page.php:116
+msgid "Step 2:"
+msgstr ""
+
+#: sdaweb-channels-for-youtube.php:55
+#: admin/views/settings-page.php:215
+msgid "Stop video"
+msgstr ""
+
+#: admin/views/settings-page.php:274
+#: admin/views/settings-page.php:317
+#: admin/views/settings-page.php:360
+#: admin/views/settings-page.php:451
+msgid "Style"
+msgstr ""
+
+#: sdaweb-channels-for-youtube.php:47
+#: admin/views/settings-page.php:207
+#: admin/views/channel-edit.php:42
+msgid "subscribers"
+msgstr ""
+
+#: admin/views/settings-page.php:457
+msgid "Subtle Fill"
+msgstr ""
+
+#: admin/views/settings-page.php:143
+msgid "Sunday"
+msgstr ""
+
+#: admin/views/settings-page.php:699
+msgid "Tab navigation modes: scroll, wrapping pills, or avatar strip"
+msgstr ""
+
+#: admin/views/settings-page.php:477
+msgid "Tab Navigation"
+msgstr ""
+
+#, php-format
+#: admin/views/dashboard.php:198
+msgid "Tab order follows the drag-and-drop order on the <a href=\"%s\">Channels page</a>."
+msgstr ""
+
+#: admin/views/settings-page.php:615
+msgid "Tabbed layout with channel avatars and subscriber counts"
+msgstr ""
+
+#: admin/views/settings-page.php:67
+#: admin/views/dashboard.php:212
+msgid "Tabs"
+msgstr ""
+
+#: sdaweb-channels-for-youtube.php:61
+#: admin/views/settings-page.php:221
+msgid "Tap a channel to switch"
+msgstr ""
+
+#: admin/views/settings-page.php:22
+msgid "Test Connection"
+msgstr ""
+
+#: admin/class-admin.php:245
+msgid "Testing..."
+msgstr ""
+
+#: admin/views/channel-list.php:102
+msgid "The channel ID is a unique 24-character code starting with \"UC\". This is the most precise way to identify a channel."
+msgstr ""
+
+#: includes/class-channel-manager.php:30
+msgid "This channel has already been added."
+msgstr ""
+
+#: admin/views/settings-page.php:118
+msgid "This runs every minute. WordPress will then execute scheduled tasks at their correct intervals."
+msgstr ""
+
+#: admin/views/settings-page.php:181
+msgid "Thumbnail Quality"
+msgstr ""
+
+#: admin/views/settings-page.php:147
+msgid "Thursday"
+msgstr ""
+
+#: admin/views/channel-list.php:130
+msgid "Tip: The channel URL is the easiest option \u2014 just visit the channel on YouTube, copy the URL from the address bar, and paste it here. The plugin will figure out the rest automatically."
+msgstr ""
+
+#: admin/views/settings-page.php:772
+msgid "Top 24 most-viewed videos across all channels"
+msgstr ""
+
+#: admin/views/settings-page.php:145
+msgid "Tuesday"
+msgstr ""
+
+#: admin/views/channel-list.php:84
+msgid "Type or paste it into the field above \u2014 with or without the @."
+msgstr ""
+
+#: admin/views/settings-page.php:908
+msgid "Under \"API restrictions\", select \"Restrict key\" and choose only \"YouTube Data API v3\"."
+msgstr ""
+
+#: admin/views/settings-page.php:895
+msgid "Under \"Application restrictions\", select \"HTTP referrers (websites)\"."
+msgstr ""
+
+#: admin/views/settings-page.php:166
+msgid "Until"
+msgstr ""
+
+#: sdaweb-channels-for-youtube.php:56
+#: admin/views/settings-page.php:216
+#: admin/views/settings-page.php:365
+#: admin/views/settings-page.php:370
+#: admin/views/settings-page.php:375
+#: admin/views/settings-page.php:380
+msgid "UPCOMING"
+msgstr ""
+
+#: admin/views/settings-page.php:348
+msgid "Upcoming Badge"
+msgstr ""
+
+#: admin/views/settings-page.php:954
+msgid "Upload a previously exported JSON file. Existing channels will be kept \u2014 duplicates are skipped. Settings will be overwritten."
+msgstr ""
+
+#: admin/views/channel-edit.php:67
+msgid "Uploads Playlist"
+msgstr ""
+
+#: admin/views/settings-page.php:749
+msgid "Video player: lightbox (overlay), inline (play in card), or link (open on YouTube)"
+msgstr ""
+
+#: admin/views/settings-page.php:687
+msgid "Video stats: views, likes, duration, publish date"
+msgstr ""
+
+#: admin/class-channel-list-table.php:25
+#: admin/views/dashboard.php:39
+msgid "Videos Cached"
+msgstr ""
+
+#: admin/views/settings-page.php:715
+msgid "Videos from a single channel. Identify by id, handle, or custom label."
+msgstr ""
+
+#: admin/views/settings-page.php:751
+msgid "Videos per Load More batch (only with pagination=\"loadmore\")"
+msgstr ""
+
+#: admin/views/channel-edit.php:44
+msgid "videos cached"
+msgstr ""
+
+#: sdaweb-channels-for-youtube.php:45
+#: admin/views/settings-page.php:205
+msgid "views"
+msgstr ""
+
+#: admin/views/settings-page.php:922
+msgid "Visitor page views use zero API quota \u2014 all data is cached locally."
+msgstr ""
+
+#: admin/views/settings-page.php:679
+msgid "Visual shortcode builder \u2014 no coding required"
+msgstr ""
+
+#: sdaweb-channels-for-youtube.php:51
+#: admin/views/settings-page.php:211
+msgid "Watch in lightbox"
+msgstr ""
+
+#: admin/views/settings-page.php:146
+msgid "Wednesday"
+msgstr ""
+
+#: admin/views/settings-page.php:531
+msgid "When channel names are too long, which part to show on desktop."
+msgstr ""
+
+#: admin/views/settings-page.php:111
+msgid "WordPress is using its built-in pseudo-cron, which only runs when someone visits your site. For reliable scheduling, set up a real server cron:"
+msgstr ""
+
+#: admin/views/settings-page.php:507
+msgid "Wrapping Pills"
+msgstr ""
+
+#: admin/views/channel-list.php:46
+msgid "You can add any public YouTube channel using one of the three methods below. All three work \u2014 just paste or type it into the field above."
+msgstr ""
+
+#: admin/views/dashboard.php:284
+msgid "Your Shortcode"
+msgstr ""
+
+#: includes/class-api.php:23
+msgid "YouTube API key is not configured."
+msgstr ""
+
+#, php-format
+#: admin/views/dashboard.php:22
+msgid "YouTube API key is not configured. <a href=\"%s\">Set it up in Settings</a>."
+msgstr ""
+
+#: admin/views/settings-page.php:15
+msgid "YouTube API Key"
+msgstr ""
+
+#: includes/class-api.php:44
+msgid "YouTube API request failed."
+msgstr ""
+
+#: admin/views/settings-page.php:741
+msgid "YouTube channel ID (e.g. UCxxxxxx)"
+msgstr ""
+
+#: admin/class-admin.php:35
+#: admin/class-admin.php:36
+#: admin/views/channel-list.php:10
+msgid "YouTube Channels"
+msgstr ""
+
+#: admin/views/dashboard.php:13
+msgid "YouTube Channels \u2014 Dashboard"
+msgstr ""
+
+#: admin/views/settings-page.php:7
+msgid "YouTube Channels \u2014 Settings"
+msgstr ""
+
+#: admin/views/settings-page.php:742
+msgid "YouTube handle without @ (e.g. mkbhd)"
+msgstr ""
+
+#. Block editor strings (blocks/youtube-channel/index.js)
+
+#: blocks/youtube-channel/index.js
+msgid "Channel Selection"
+msgstr ""
+
+#: blocks/youtube-channel/index.js
+msgid "No channels added yet. Add channels in the YouTube Channels admin."
+msgstr ""
+
+#: blocks/youtube-channel/index.js
+msgid "Leave all unchecked to show a combined feed from all channels."
+msgstr ""
+
+#: blocks/youtube-channel/index.js
+msgid "Video Count"
+msgstr ""
+
+#: blocks/youtube-channel/index.js
+msgid "Sort By"
+msgstr ""
+
+#: blocks/youtube-channel/index.js
+msgid "Most Recent"
+msgstr ""
+
+#: blocks/youtube-channel/index.js
+msgid "Most Popular"
+msgstr ""
+
+#: blocks/youtube-channel/index.js
+msgid "Display Options"
+msgstr ""
+
+#: blocks/youtube-channel/index.js
+msgid "Show Channel Info"
+msgstr ""
+
+#: blocks/youtube-channel/index.js
+msgid "Show Stats"
+msgstr ""
+
+#: blocks/youtube-channel/index.js
+msgid "Show Duration"
+msgstr ""
+
+#: blocks/youtube-channel/index.js
+msgid "Auto (Recommended)"
+msgstr ""
+
+#: blocks/youtube-channel/index.js
+msgid "YouTube (new tab)"
+msgstr ""
+
+#: blocks/youtube-channel/index.js
+msgid "Live Only"
+msgstr ""
+
+#: blocks/youtube-channel/index.js
+msgid "Show only live and upcoming streams."
+msgstr ""
+
+#: blocks/youtube-channel/index.js
+msgid "YouTube Channel Block"
+msgstr ""
+
+#: blocks/youtube-channel/index.js
+msgid "Select channels in the block settings panel."
+msgstr ""

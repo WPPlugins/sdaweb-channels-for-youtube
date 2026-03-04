@@ -1,0 +1,256 @@
+<?php
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
+class YTC_REST_API {
+
+    const REST_NAMESPACE = 'ytc/v1';
+
+    public static function register() {
+        add_action( 'rest_api_init', array( __CLASS__, 'register_routes' ) );
+    }
+
+    public static function register_routes() {
+        // GET /ytc/v1/channels — list all channels (public).
+        register_rest_route( self::REST_NAMESPACE, '/channels', array(
+            'methods'             => WP_REST_Server::READABLE,
+            'callback'            => array( __CLASS__, 'get_channels' ),
+            'permission_callback' => '__return_true',
+        ) );
+
+        // GET /ytc/v1/videos — query videos (public).
+        register_rest_route( self::REST_NAMESPACE, '/videos', array(
+            'methods'             => WP_REST_Server::READABLE,
+            'callback'            => array( __CLASS__, 'get_videos' ),
+            'permission_callback' => '__return_true',
+            'args'                => array(
+                'channel_id' => array(
+                    'type'              => 'string',
+                    'sanitize_callback' => 'sanitize_text_field',
+                ),
+                'count' => array(
+                    'type'              => 'integer',
+                    'default'           => 12,
+                    'sanitize_callback' => 'absint',
+                    'validate_callback' => function( $value ) {
+                        return $value >= 1 && $value <= 200;
+                    },
+                ),
+                'offset' => array(
+                    'type'              => 'integer',
+                    'default'           => 0,
+                    'sanitize_callback' => 'absint',
+                ),
+                'sort' => array(
+                    'type'              => 'string',
+                    'default'           => 'recent',
+                    'sanitize_callback' => 'sanitize_text_field',
+                ),
+                'live_only' => array(
+                    'type'              => 'boolean',
+                    'default'           => false,
+                ),
+                'live_status' => array(
+                    'type'              => 'string',
+                    'default'           => '',
+                    'sanitize_callback' => 'sanitize_text_field',
+                ),
+            ),
+        ) );
+
+        // POST /ytc/v1/channels/add — add channel (admin only).
+        register_rest_route( self::REST_NAMESPACE, '/channels/add', array(
+            'methods'             => WP_REST_Server::CREATABLE,
+            'callback'            => array( __CLASS__, 'add_channel' ),
+            'permission_callback' => array( __CLASS__, 'admin_permission' ),
+            'args'                => array(
+                'input' => array(
+                    'required'          => true,
+                    'type'              => 'string',
+                    'sanitize_callback' => 'sanitize_text_field',
+                ),
+                'label' => array(
+                    'type'              => 'string',
+                    'default'           => '',
+                    'sanitize_callback' => 'sanitize_text_field',
+                ),
+            ),
+        ) );
+
+        // POST /ytc/v1/channels/{id}/refresh — refresh channel (admin only).
+        register_rest_route( self::REST_NAMESPACE, '/channels/(?P<id>\d+)/refresh', array(
+            'methods'             => WP_REST_Server::CREATABLE,
+            'callback'            => array( __CLASS__, 'refresh_channel' ),
+            'permission_callback' => array( __CLASS__, 'admin_permission' ),
+            'args'                => array(
+                'id' => array(
+                    'type'              => 'integer',
+                    'sanitize_callback' => 'absint',
+                ),
+            ),
+        ) );
+
+        // POST /ytc/v1/channels/reorder — update sort order (admin only).
+        register_rest_route( self::REST_NAMESPACE, '/channels/reorder', array(
+            'methods'             => WP_REST_Server::CREATABLE,
+            'callback'            => array( __CLASS__, 'reorder_channels' ),
+            'permission_callback' => array( __CLASS__, 'admin_permission' ),
+            'args'                => array(
+                'order' => array(
+                    'required' => true,
+                    'type'     => 'array',
+                    'items'    => array( 'type' => 'integer' ),
+                ),
+            ),
+        ) );
+    }
+
+    /**
+     * Permission check: must be able to manage_options.
+     */
+    public static function admin_permission() {
+        return current_user_can( 'manage_options' );
+    }
+
+    /**
+     * GET /channels
+     */
+    public static function get_channels( $request ) {
+        $channels = YTC_Channel_Manager::get_channels();
+        $data     = array();
+
+        foreach ( $channels as $ch ) {
+            $data[] = array(
+                'id'               => (int) $ch->id,
+                'channel_id'       => $ch->channel_id,
+                'handle'           => $ch->handle,
+                'title'            => $ch->title,
+                'custom_label'     => $ch->custom_label,
+                'avatar_url'       => $ch->avatar_url,
+                'subscriber_count' => (int) $ch->subscriber_count,
+                'video_count'      => (int) $ch->video_count,
+                'sort_order'       => (int) $ch->sort_order,
+            );
+        }
+
+        return rest_ensure_response( $data );
+    }
+
+    /**
+     * GET /videos
+     */
+    public static function get_videos( $request ) {
+        $args = array(
+            'sort'        => $request->get_param( 'sort' ),
+            'count'       => $request->get_param( 'count' ),
+            'offset'      => $request->get_param( 'offset' ),
+            'live_only'   => $request->get_param( 'live_only' ),
+            'live_status' => $request->get_param( 'live_status' ),
+        );
+
+        $channel_id = $request->get_param( 'channel_id' );
+        if ( $channel_id ) {
+            $args['channel_id'] = $channel_id;
+        }
+
+        $original_count = $args['count'];
+        $args['count']  = $original_count + 1;
+        $videos         = YTC_Video_Manager::get_videos( $args );
+        $has_more       = count( $videos ) > $original_count;
+        $videos         = array_slice( $videos, 0, $original_count );
+
+        // Render HTML for load-more.
+        $thumb_quality = get_option( 'ytc_thumbnail_quality', 'high' );
+        $show_channel  = empty( $channel_id );
+
+        // Pre-fetch channel data to avoid per-card queries.
+        $channels_map = array();
+        if ( $show_channel ) {
+            $cids = array_unique( array_column( $videos, 'channel_id' ) );
+            foreach ( $cids as $cid ) {
+                $ch = YTC_Channel_Manager::get_channel_by_yt_id( $cid );
+                if ( $ch ) {
+                    $channels_map[ $cid ] = $ch;
+                }
+            }
+        }
+
+        $html = '';
+        foreach ( $videos as $video ) {
+            ob_start();
+            $atts = array(
+                'player'           => 'lightbox',
+                'show_stats'       => true,
+                'show_duration'    => true,
+                'show_channel'     => $show_channel,
+                'show_description' => false,
+            );
+            $data = array(
+                'video'         => $video,
+                'atts'          => $atts,
+                'thumb_quality' => $thumb_quality,
+                'channels_map'  => $channels_map,
+            );
+            YTC_Shortcodes::render_template( 'video-card', $data );
+            $html .= ob_get_clean();
+        }
+
+        return rest_ensure_response( array(
+            'videos'   => $videos,
+            'html'     => $html,
+            'has_more' => $has_more,
+        ) );
+    }
+
+    /**
+     * POST /channels/add
+     */
+    public static function add_channel( $request ) {
+        $input = $request->get_param( 'input' );
+        $label = $request->get_param( 'label' );
+
+        $result = YTC_Channel_Manager::add_channel( $input, $label );
+
+        if ( is_wp_error( $result ) ) {
+            return $result;
+        }
+
+        // Trigger initial fetch.
+        YTC_Cache::force_refresh( $result );
+
+        return rest_ensure_response( array(
+            'id'      => $result,
+            'message' => __( 'Channel added successfully.', 'sdaweb-channels-for-youtube' ),
+        ) );
+    }
+
+    /**
+     * POST /channels/{id}/refresh
+     */
+    public static function refresh_channel( $request ) {
+        $id     = $request->get_param( 'id' );
+        $result = YTC_Cache::force_refresh( $id );
+
+        if ( is_wp_error( $result ) ) {
+            return $result;
+        }
+
+        return rest_ensure_response( array(
+            'message'     => __( 'Channel refreshed.', 'sdaweb-channels-for-youtube' ),
+            'video_count' => $result,
+        ) );
+    }
+
+    /**
+     * POST /channels/reorder
+     */
+    public static function reorder_channels( $request ) {
+        $order = $request->get_param( 'order' );
+        YTC_Channel_Manager::reorder_channels( array_map( 'absint', $order ) );
+
+        return rest_ensure_response( array(
+            'message' => __( 'Order updated.', 'sdaweb-channels-for-youtube' ),
+        ) );
+    }
+}

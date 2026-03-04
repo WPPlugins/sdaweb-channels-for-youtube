@@ -1,0 +1,316 @@
+<?php
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
+class YTC_Video_Manager {
+
+    /**
+     * Fetch videos for a channel from the API and store in DB.
+     *
+     * @param int $channel_db_id DB id of the channel.
+     * @param int $count         Max videos to fetch.
+     * @return int|WP_Error Number of videos stored, or error.
+     */
+    public static function fetch_videos( $channel_db_id, $count = 50 ) {
+        $channel = YTC_Channel_Manager::get_channel( $channel_db_id );
+        if ( ! $channel ) {
+            return new WP_Error( 'ytc_not_found', __( 'Channel not found.', 'sdaweb-channels-for-youtube' ) );
+        }
+
+        if ( empty( $channel->uploads_playlist_id ) ) {
+            return new WP_Error( 'ytc_no_playlist', __( 'No uploads playlist ID for this channel.', 'sdaweb-channels-for-youtube' ) );
+        }
+
+        $all_video_ids = array();
+        $page_token    = '';
+        $remaining     = $count;
+
+        // Paginate through playlist to collect video IDs.
+        while ( $remaining > 0 ) {
+            $per_page = min( $remaining, 50 );
+            $result   = YTC_API::get_uploads( $channel->uploads_playlist_id, $per_page, $page_token );
+
+            if ( is_wp_error( $result ) ) {
+                return $result;
+            }
+
+            $all_video_ids = array_merge( $all_video_ids, $result['video_ids'] );
+            $remaining    -= count( $result['video_ids'] );
+
+            if ( empty( $result['nextPageToken'] ) || count( $result['video_ids'] ) === 0 ) {
+                break;
+            }
+            $page_token = $result['nextPageToken'];
+        }
+
+        if ( empty( $all_video_ids ) ) {
+            return 0;
+        }
+
+        // Get full video details.
+        $videos = YTC_API::get_video_details( $all_video_ids );
+        if ( is_wp_error( $videos ) ) {
+            return $videos;
+        }
+
+        $returned_ids = array_column( $videos, 'video_id' );
+
+        // Store in DB.
+        $stored = 0;
+        foreach ( $videos as $video ) {
+            if ( self::upsert_video( $video ) ) {
+                $stored++;
+            }
+        }
+
+        // Purge cached videos no longer returned by the API.
+        // Covers both: videos removed from playlist entirely, and videos
+        // still in playlist but private/deleted (YouTube omits them from details).
+        self::purge_stale_videos( $channel->channel_id, $returned_ids );
+
+        return $stored;
+    }
+
+    /**
+     * Insert or update a video in the DB.
+     */
+    public static function upsert_video( $video ) {
+        global $wpdb;
+        $table = esc_sql( YTC_DB::videos_table() );
+
+        // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+        $existing = $wpdb->get_var( $wpdb->prepare(
+            "SELECT id FROM {$table} WHERE video_id = %s",
+            $video['video_id']
+        ) );
+        // phpcs:enable
+
+        $data = array(
+            'video_id'         => $video['video_id'],
+            'channel_id'       => $video['channel_id'],
+            'title'            => $video['title'],
+            'description'      => $video['description'],
+            'published_at'     => $video['published_at'],
+            'duration'         => $video['duration'],
+            'thumbnail_medium' => $video['thumbnail_medium'],
+            'thumbnail_high'   => $video['thumbnail_high'],
+            'thumbnail_maxres' => $video['thumbnail_maxres'],
+            'view_count'       => $video['view_count'],
+            'like_count'       => $video['like_count'],
+            'comment_count'    => $video['comment_count'],
+            'is_live'          => $video['is_live'],
+            'is_short'         => $video['is_short'],
+            'live_status'      => $video['live_status'] ?? 'none',
+            'scheduled_at'     => $video['scheduled_at'] ?? null,
+            'actual_start_at'  => $video['actual_start_at'] ?? null,
+            'concurrent_viewers' => $video['concurrent_viewers'] ?? 0,
+            'definition'       => $video['definition'],
+            'embed_html'       => $video['embed_html'],
+            'fetched_at'       => current_time( 'mysql', true ),
+        );
+
+        if ( $existing ) {
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+            return $wpdb->update( $table, $data, array( 'id' => $existing ) ) !== false;
+        }
+
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+        return $wpdb->insert( $table, $data ) !== false;
+    }
+
+    /**
+     * Query videos from the DB.
+     *
+     * @param array $args {
+     *     @type string|array $channel_id  YouTube channel ID(s).
+     *     @type string       $sort        'recent' or 'popular'.
+     *     @type int          $count       Number of videos.
+     *     @type int          $offset      Offset for pagination.
+     *     @type bool         $exclude_shorts Exclude Shorts.
+     * }
+     */
+    public static function get_videos( $args = array() ) {
+        global $wpdb;
+
+        $defaults = array(
+            'channel_id'     => '',
+            'sort'           => 'recent',
+            'count'          => 12,
+            'offset'         => 0,
+            'exclude_shorts' => false,
+            'live_only'      => false,
+            'live_status'    => '',
+            'exclude_live'   => false,
+        );
+        $args = wp_parse_args( $args, $defaults );
+
+        $table  = esc_sql( YTC_DB::videos_table() );
+        $where  = '1=1';
+        $params = array();
+
+        if ( ! empty( $args['channel_id'] ) ) {
+            if ( is_array( $args['channel_id'] ) ) {
+                $placeholders = implode( ',', array_fill( 0, count( $args['channel_id'] ), '%s' ) );
+                $where .= " AND channel_id IN ($placeholders)";
+                $params = array_merge( $params, $args['channel_id'] );
+            } else {
+                $where .= ' AND channel_id = %s';
+                $params[] = $args['channel_id'];
+            }
+        }
+
+        if ( $args['exclude_shorts'] ) {
+            $where .= ' AND is_short = 0';
+        }
+
+        if ( $args['live_only'] ) {
+            $where .= " AND live_status IN ('live','upcoming')";
+        } elseif ( ! empty( $args['live_status'] ) ) {
+            $where .= ' AND live_status = %s';
+            $params[] = $args['live_status'];
+        } elseif ( $args['exclude_live'] ) {
+            $where .= " AND live_status = 'none'";
+        }
+
+        if ( $args['live_only'] ) {
+            $orderby = "FIELD(live_status, 'live', 'upcoming') ASC, ABS(TIMESTAMPDIFF(SECOND, NOW(), COALESCE(scheduled_at, actual_start_at, published_at))) ASC";
+        } else {
+            $orderby = $args['sort'] === 'popular' ? 'view_count DESC' : 'published_at DESC';
+        }
+
+        // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- $where/$orderby are built from hardcoded literals; user values use prepare() placeholders.
+        $sql = "SELECT * FROM {$table} WHERE {$where} ORDER BY {$orderby} LIMIT %d OFFSET %d";
+        $params[] = (int) $args['count'];
+        $params[] = (int) $args['offset'];
+
+        return $wpdb->get_results( $wpdb->prepare( $sql, $params ) );
+        // phpcs:enable
+    }
+
+    /**
+     * Get a combined feed from all (or selected) channels.
+     */
+    public static function get_combined_feed( $args = array() ) {
+        $defaults = array(
+            'channel_ids'    => array(),
+            'sort'           => 'recent',
+            'count'          => 24,
+            'offset'         => 0,
+            'exclude_shorts' => false,
+            'live_only'      => false,
+            'live_status'    => '',
+            'exclude_live'   => false,
+        );
+        $args = wp_parse_args( $args, $defaults );
+
+        $query_args = array(
+            'sort'           => $args['sort'],
+            'count'          => $args['count'],
+            'offset'         => $args['offset'],
+            'exclude_shorts' => $args['exclude_shorts'],
+            'live_only'      => $args['live_only'],
+            'live_status'    => $args['live_status'],
+            'exclude_live'   => $args['exclude_live'],
+        );
+
+        if ( ! empty( $args['channel_ids'] ) ) {
+            $query_args['channel_id'] = $args['channel_ids'];
+        }
+
+        return self::get_videos( $query_args );
+    }
+
+    /**
+     * Purge cached videos for a channel that are no longer returned by the API.
+     *
+     * @param string $channel_id   YouTube channel ID.
+     * @param array  $current_ids  Video IDs that are currently in the playlist.
+     */
+    public static function purge_stale_videos( $channel_id, $current_ids ) {
+        if ( empty( $current_ids ) ) {
+            // Playlist returned zero videos — all were removed or made private.
+            self::delete_videos_by_channel( $channel_id );
+            return;
+        }
+        global $wpdb;
+        $table        = esc_sql( YTC_DB::videos_table() );
+        $placeholders = implode( ',', array_fill( 0, count( $current_ids ), '%s' ) );
+        $params       = array_merge( array( $channel_id ), $current_ids );
+        // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared
+        $wpdb->query( $wpdb->prepare(
+            "DELETE FROM {$table} WHERE channel_id = %s AND video_id NOT IN ($placeholders)",
+            $params
+        ) );
+        // phpcs:enable
+    }
+
+    /**
+     * Delete all videos for a channel.
+     */
+    public static function delete_videos_by_channel( $channel_id ) {
+        global $wpdb;
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+        return $wpdb->delete( YTC_DB::videos_table(), array( 'channel_id' => $channel_id ) );
+    }
+
+    /**
+     * Count videos for a channel.
+     */
+    public static function count_by_channel( $channel_id ) {
+        global $wpdb;
+        $table = esc_sql( YTC_DB::videos_table() );
+        // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+        return (int) $wpdb->get_var( $wpdb->prepare(
+            "SELECT COUNT(*) FROM {$table} WHERE channel_id = %s",
+            $channel_id
+        ) );
+        // phpcs:enable
+    }
+
+    /**
+     * Count total cached videos.
+     */
+    public static function total_count() {
+        global $wpdb;
+        $table = esc_sql( YTC_DB::videos_table() );
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+        return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table}" );
+    }
+
+    /**
+     * Get video IDs where live_status is 'live' or 'upcoming'.
+     *
+     * @return array Array of video_id strings.
+     */
+    public static function get_live_video_ids() {
+        global $wpdb;
+        $table = esc_sql( YTC_DB::videos_table() );
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+        return $wpdb->get_col( "SELECT video_id FROM {$table} WHERE live_status IN ('live','upcoming')" );
+    }
+
+    /**
+     * Get video IDs published within the last 48 hours (to catch newly scheduled streams).
+     *
+     * @return array Array of video_id strings.
+     */
+    public static function get_recent_video_ids() {
+        global $wpdb;
+        $table = esc_sql( YTC_DB::videos_table() );
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+        return $wpdb->get_col( "SELECT video_id FROM {$table} WHERE published_at >= DATE_SUB(NOW(), INTERVAL 48 HOUR)" );
+    }
+
+    /**
+     * Count live + upcoming videos.
+     *
+     * @return int
+     */
+    public static function count_live() {
+        global $wpdb;
+        $table = esc_sql( YTC_DB::videos_table() );
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+        return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table} WHERE live_status IN ('live','upcoming')" );
+    }
+}
