@@ -7,7 +7,7 @@ if ( ! class_exists( 'WP_List_Table' ) ) {
     require_once ABSPATH . 'wp-admin/includes/class-wp-list-table.php';
 }
 
-class YTC_Channel_List_Table extends WP_List_Table {
+class SDAWCHFO_Channel_List_Table extends WP_List_Table {
 
     public function __construct() {
         parent::__construct( array(
@@ -42,13 +42,13 @@ class YTC_Channel_List_Table extends WP_List_Table {
 
         $this->_column_headers = array( $columns, $hidden, $sortable );
 
-        $this->items = YTC_Channel_Manager::get_channels();
+        $this->items = SDAWCHFO_Channel_Manager::get_channels();
     }
 
     public function column_avatar( $item ) {
         if ( ! empty( $item->avatar_url ) ) {
             return sprintf(
-                '<img src="%s" alt="%s" class="ytc-channel-avatar" width="40" height="40" />',
+                '<img src="%s" alt="%s" class="sdawchfo-channel-avatar" width="40" height="40" />',
                 esc_url( $item->avatar_url ),
                 esc_attr( $item->title )
             );
@@ -57,7 +57,7 @@ class YTC_Channel_List_Table extends WP_List_Table {
     }
 
     public function column_title( $item ) {
-        $handle = $item->handle ? ' <span class="ytc-handle">(' . esc_html( $item->handle ) . ')</span>' : '';
+        $handle = $item->handle ? ' <span class="sdawchfo-handle">(' . esc_html( $item->handle ) . ')</span>' : '';
         return '<strong>' . esc_html( $item->title ) . '</strong>' . $handle;
     }
 
@@ -66,12 +66,12 @@ class YTC_Channel_List_Table extends WP_List_Table {
     }
 
     public function column_video_count( $item ) {
-        $cached = YTC_Video_Manager::count_by_channel( $item->channel_id );
+        $cached = SDAWCHFO_Video_Manager::count_by_channel( $item->channel_id );
         return sprintf( '%d / %d', $cached, $item->video_count );
     }
 
     public function column_last_refresh( $item ) {
-        $meta = YTC_Cache::get_cache_status( $item->channel_id );
+        $meta = SDAWCHFO_Cache::get_cache_status( $item->channel_id );
         if ( ! $meta || ! $meta->last_fetch ) {
             return '<em>' . esc_html__( 'Never', 'sdaweb-channels-for-youtube' ) . '</em>';
         }
@@ -83,23 +83,23 @@ class YTC_Channel_List_Table extends WP_List_Table {
     }
 
     public function column_status( $item ) {
-        $meta = YTC_Cache::get_cache_status( $item->channel_id );
+        $meta = SDAWCHFO_Cache::get_cache_status( $item->channel_id );
         if ( ! $meta ) {
-            return '<span class="ytc-status ytc-status-pending">pending</span>';
+            return '<span class="sdawchfo-status sdawchfo-status-pending">pending</span>';
         }
 
-        $status_class = 'ytc-status-' . esc_attr( $meta->status );
-        $output = '<span class="ytc-status ' . $status_class . '">' . esc_html( $meta->status ) . '</span>';
+        $status_class = 'sdawchfo-status-' . esc_attr( $meta->status );
+        $output = '<span class="sdawchfo-status ' . $status_class . '">' . esc_html( $meta->status ) . '</span>';
 
         if ( $meta->status === 'error' && ! empty( $meta->error_message ) ) {
-            $output .= '<br><small class="ytc-error-msg">' . esc_html( $meta->error_message ) . '</small>';
+            $output .= '<br><small class="sdawchfo-error-msg">' . esc_html( $meta->error_message ) . '</small>';
         }
 
         return $output;
     }
 
     public function column_actions( $item ) {
-        $edit_url = admin_url( 'admin.php?page=ytc-channels&action=edit&channel_id=' . $item->id );
+        $edit_url = admin_url( 'admin.php?page=sdawchfo-channels&action=edit&channel_id=' . $item->id );
 
         $actions = sprintf(
             '<a href="%s" class="button button-small">%s</a> ',
@@ -107,12 +107,12 @@ class YTC_Channel_List_Table extends WP_List_Table {
             esc_html__( 'Edit', 'sdaweb-channels-for-youtube' )
         );
         $actions .= sprintf(
-            '<button type="button" class="button button-small ytc-refresh-btn" data-id="%d">%s</button> ',
+            '<button type="button" class="button button-small sdawchfo-refresh-btn" data-id="%d">%s</button> ',
             $item->id,
             esc_html__( 'Refresh', 'sdaweb-channels-for-youtube' )
         );
         $actions .= sprintf(
-            '<button type="button" class="button button-small button-link-delete ytc-delete-btn" data-id="%d">%s</button>',
+            '<button type="button" class="button button-small button-link-delete sdawchfo-delete-btn" data-id="%d">%s</button>',
             $item->id,
             esc_html__( 'Delete', 'sdaweb-channels-for-youtube' )
         );

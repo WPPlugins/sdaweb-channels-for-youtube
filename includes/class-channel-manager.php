@@ -3,7 +3,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-class YTC_Channel_Manager {
+class SDAWCHFO_Channel_Manager {
 
     /**
      * Add a channel by URL, ID, or handle.
@@ -11,12 +11,12 @@ class YTC_Channel_Manager {
     public static function add_channel( $input, $custom_label = '' ) {
         global $wpdb;
 
-        $data = YTC_API::resolve_channel( $input );
+        $data = SDAWCHFO_API::resolve_channel( $input );
         if ( is_wp_error( $data ) ) {
             return $data;
         }
 
-        $table = esc_sql( YTC_DB::channels_table() );
+        $table = esc_sql( SDAWCHFO_DB::channels_table() );
 
         // Check for duplicate.
         // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
@@ -27,7 +27,7 @@ class YTC_Channel_Manager {
         // phpcs:enable
 
         if ( $existing ) {
-            return new WP_Error( 'ytc_duplicate', __( 'This channel has already been added.', 'sdaweb-channels-for-youtube' ) );
+            return new WP_Error( 'sdawchfo_duplicate', __( 'This channel has already been added.', 'sdaweb-channels-for-youtube' ) );
         }
 
         // Get next sort order.
@@ -37,7 +37,7 @@ class YTC_Channel_Manager {
         $now = current_time( 'mysql', true );
 
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-        $wpdb->insert( YTC_DB::channels_table(), array(
+        $wpdb->insert( SDAWCHFO_DB::channels_table(), array(
             'channel_id'          => $data['channel_id'],
             'handle'              => $data['handle'],
             'title'               => $data['title'],
@@ -56,12 +56,12 @@ class YTC_Channel_Manager {
         $channel_db_id = $wpdb->insert_id;
 
         if ( ! $channel_db_id ) {
-            return new WP_Error( 'ytc_db_error', __( 'Failed to insert channel into database.', 'sdaweb-channels-for-youtube' ) );
+            return new WP_Error( 'sdawchfo_db_error', __( 'Failed to insert channel into database.', 'sdaweb-channels-for-youtube' ) );
         }
 
         // Create cache_meta entry.
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-        $wpdb->insert( YTC_DB::cache_meta_table(), array(
+        $wpdb->insert( SDAWCHFO_DB::cache_meta_table(), array(
             'channel_id' => $data['channel_id'],
             'status'     => 'pending',
         ) );
@@ -77,20 +77,20 @@ class YTC_Channel_Manager {
 
         $channel = self::get_channel( $id );
         if ( ! $channel ) {
-            return new WP_Error( 'ytc_not_found', __( 'Channel not found.', 'sdaweb-channels-for-youtube' ) );
+            return new WP_Error( 'sdawchfo_not_found', __( 'Channel not found.', 'sdaweb-channels-for-youtube' ) );
         }
 
         // Delete videos.
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-        $wpdb->delete( YTC_DB::videos_table(), array( 'channel_id' => $channel->channel_id ) );
+        $wpdb->delete( SDAWCHFO_DB::videos_table(), array( 'channel_id' => $channel->channel_id ) );
 
         // Delete cache_meta.
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-        $wpdb->delete( YTC_DB::cache_meta_table(), array( 'channel_id' => $channel->channel_id ) );
+        $wpdb->delete( SDAWCHFO_DB::cache_meta_table(), array( 'channel_id' => $channel->channel_id ) );
 
         // Delete channel.
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-        $wpdb->delete( YTC_DB::channels_table(), array( 'id' => $id ) );
+        $wpdb->delete( SDAWCHFO_DB::channels_table(), array( 'id' => $id ) );
 
         // Clear related transients.
         self::clear_transients();
@@ -120,7 +120,7 @@ class YTC_Channel_Manager {
         $update['updated_at'] = current_time( 'mysql', true );
 
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-        $result = $wpdb->update( YTC_DB::channels_table(), $update, array( 'id' => $id ) );
+        $result = $wpdb->update( SDAWCHFO_DB::channels_table(), $update, array( 'id' => $id ) );
 
         self::clear_transients();
 
@@ -132,7 +132,7 @@ class YTC_Channel_Manager {
      */
     public static function get_channel( $id ) {
         global $wpdb;
-        $table = esc_sql( YTC_DB::channels_table() );
+        $table = esc_sql( SDAWCHFO_DB::channels_table() );
         // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
         return $wpdb->get_row( $wpdb->prepare(
             "SELECT * FROM {$table} WHERE id = %d",
@@ -146,7 +146,7 @@ class YTC_Channel_Manager {
      */
     public static function get_channel_by_yt_id( $channel_id ) {
         global $wpdb;
-        $table = esc_sql( YTC_DB::channels_table() );
+        $table = esc_sql( SDAWCHFO_DB::channels_table() );
         // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
         return $wpdb->get_row( $wpdb->prepare(
             "SELECT * FROM {$table} WHERE channel_id = %s",
@@ -161,7 +161,7 @@ class YTC_Channel_Manager {
     public static function get_channel_by_handle( $handle ) {
         global $wpdb;
         $handle = ltrim( $handle, '@' );
-        $table  = esc_sql( YTC_DB::channels_table() );
+        $table  = esc_sql( SDAWCHFO_DB::channels_table() );
         // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
         return $wpdb->get_row( $wpdb->prepare(
             "SELECT * FROM {$table} WHERE handle = %s OR handle = %s",
@@ -184,7 +184,7 @@ class YTC_Channel_Manager {
         );
         $args = wp_parse_args( $args, $defaults );
 
-        $table = esc_sql( YTC_DB::channels_table() );
+        $table = esc_sql( SDAWCHFO_DB::channels_table() );
         $where = '1=1';
         $params = array();
 
@@ -229,7 +229,7 @@ class YTC_Channel_Manager {
             return true;
         }
 
-        $table_name = YTC_DB::channels_table();
+        $table_name = SDAWCHFO_DB::channels_table();
         foreach ( $ordered_ids as $index => $id ) {
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom table, cache cleared below.
             $wpdb->update( $table_name, array( 'sort_order' => $index + 1 ), array( 'id' => (int) $id ), array( '%d' ), array( '%d' ) );
@@ -247,16 +247,16 @@ class YTC_Channel_Manager {
 
         $channel = self::get_channel( $id );
         if ( ! $channel ) {
-            return new WP_Error( 'ytc_not_found', __( 'Channel not found.', 'sdaweb-channels-for-youtube' ) );
+            return new WP_Error( 'sdawchfo_not_found', __( 'Channel not found.', 'sdaweb-channels-for-youtube' ) );
         }
 
-        $data = YTC_API::get_channel_info( $channel->channel_id );
+        $data = SDAWCHFO_API::get_channel_info( $channel->channel_id );
         if ( is_wp_error( $data ) ) {
             return $data;
         }
 
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-        $wpdb->update( YTC_DB::channels_table(), array(
+        $wpdb->update( SDAWCHFO_DB::channels_table(), array(
             'handle'              => $data['handle'],
             'title'               => $data['title'],
             'description'         => $data['description'],
@@ -276,7 +276,7 @@ class YTC_Channel_Manager {
      */
     public static function count() {
         global $wpdb;
-        $table = esc_sql( YTC_DB::channels_table() );
+        $table = esc_sql( SDAWCHFO_DB::channels_table() );
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
         return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table}" );
     }
@@ -288,8 +288,8 @@ class YTC_Channel_Manager {
         global $wpdb;
         // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
         // Bulk transient cleanup — no per-key API exists for wildcard deletion.
-        $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like( '_transient_ytc_' ) . '%' ) );
-        $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like( '_transient_timeout_ytc_' ) . '%' ) );
+        $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like( '_transient_sdawchfo_' ) . '%' ) );
+        $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like( '_transient_timeout_sdawchfo_' ) . '%' ) );
         // phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
     }
 }

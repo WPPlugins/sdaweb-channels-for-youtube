@@ -3,21 +3,21 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-class YTC_DB {
+class SDAWCHFO_DB {
 
     public static function channels_table() {
         global $wpdb;
-        return $wpdb->prefix . 'ytc_channels';
+        return $wpdb->prefix . 'sdawchfo_channels';
     }
 
     public static function videos_table() {
         global $wpdb;
-        return $wpdb->prefix . 'ytc_videos';
+        return $wpdb->prefix . 'sdawchfo_videos';
     }
 
     public static function cache_meta_table() {
         global $wpdb;
-        return $wpdb->prefix . 'ytc_cache_meta';
+        return $wpdb->prefix . 'sdawchfo_cache_meta';
     }
 
     public static function create_tables() {
@@ -108,13 +108,13 @@ class YTC_DB {
     }
 
     public static function delete_options() {
-        delete_option( 'ytc_api_key' );
-        delete_option( 'ytc_default_count' );
-        delete_option( 'ytc_default_layout' );
-        delete_option( 'ytc_cache_interval' );
-        delete_option( 'ytc_thumbnail_quality' );
-        delete_option( 'ytc_db_version' );
-        delete_option( 'ytc_labels' );
-        delete_option( 'ytc_styles' );
+        delete_option( 'sdawchfo_api_key' );
+        delete_option( 'sdawchfo_default_count' );
+        delete_option( 'sdawchfo_default_layout' );
+        delete_option( 'sdawchfo_cache_interval' );
+        delete_option( 'sdawchfo_thumbnail_quality' );
+        delete_option( 'sdawchfo_db_version' );
+        delete_option( 'sdawchfo_labels' );
+        delete_option( 'sdawchfo_styles' );
     }
 }

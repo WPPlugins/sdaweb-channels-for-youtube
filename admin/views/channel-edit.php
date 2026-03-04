@@ -5,7 +5,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Admin page routing, no data modification.
 $channel_id = isset( $_GET['channel_id'] ) ? absint( $_GET['channel_id'] ) : 0;
-$channel    = $channel_id ? YTC_Channel_Manager::get_channel( $channel_id ) : null;
+$channel    = $channel_id ? SDAWCHFO_Channel_Manager::get_channel( $channel_id ) : null;
 
 if ( ! $channel ) {
     echo '<div class="wrap"><p>' . esc_html__( 'Channel not found.', 'sdaweb-channels-for-youtube' ) . '</p></div>';
@@ -13,30 +13,30 @@ if ( ! $channel ) {
 }
 
 // Handle form submission.
-if ( isset( $_POST['ytc_save_channel'] ) && isset( $_POST['_wpnonce'] ) && current_user_can( 'manage_options' ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['_wpnonce'] ) ), 'ytc_edit_channel_' . $channel_id ) ) {
+if ( isset( $_POST['sdawchfo_save_channel'] ) && isset( $_POST['_wpnonce'] ) && current_user_can( 'manage_options' ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['_wpnonce'] ) ), 'sdawchfo_edit_channel_' . $channel_id ) ) {
     $custom_label = isset( $_POST['custom_label'] ) ? sanitize_text_field( wp_unslash( $_POST['custom_label'] ) ) : '';
-    YTC_Channel_Manager::update_channel( $channel_id, array( 'custom_label' => $custom_label ) );
-    $channel = YTC_Channel_Manager::get_channel( $channel_id );
+    SDAWCHFO_Channel_Manager::update_channel( $channel_id, array( 'custom_label' => $custom_label ) );
+    $channel = SDAWCHFO_Channel_Manager::get_channel( $channel_id );
     echo '<div class="notice notice-success"><p>' . esc_html__( 'Channel updated.', 'sdaweb-channels-for-youtube' ) . '</p></div>';
 }
 
-$cache_meta  = YTC_Cache::get_cache_status( $channel->channel_id );
-$video_count = YTC_Video_Manager::count_by_channel( $channel->channel_id );
+$cache_meta  = SDAWCHFO_Cache::get_cache_status( $channel->channel_id );
+$video_count = SDAWCHFO_Video_Manager::count_by_channel( $channel->channel_id );
 ?>
-<div class="wrap ytc-channel-edit">
+<div class="wrap sdawchfo-channel-edit">
     <h1>
-        <a href="<?php echo esc_url( admin_url( 'admin.php?page=ytc-channels' ) ); ?>" class="page-title-action">&larr; <?php esc_html_e( 'Back to Channels', 'sdaweb-channels-for-youtube' ); ?></a>
+        <a href="<?php echo esc_url( admin_url( 'admin.php?page=sdawchfo-channels' ) ); ?>" class="page-title-action">&larr; <?php esc_html_e( 'Back to Channels', 'sdaweb-channels-for-youtube' ); ?></a>
         <?php esc_html_e( 'Edit Channel', 'sdaweb-channels-for-youtube' ); ?>
     </h1>
 
-    <div class="ytc-channel-info-card">
+    <div class="sdawchfo-channel-info-card">
         <?php if ( $channel->avatar_url ) : ?>
-            <img src="<?php echo esc_url( $channel->avatar_url ); ?>" alt="" class="ytc-edit-avatar" />
+            <img src="<?php echo esc_url( $channel->avatar_url ); ?>" alt="" class="sdawchfo-edit-avatar" />
         <?php endif; ?>
-        <div class="ytc-channel-details">
+        <div class="sdawchfo-channel-details">
             <h2><?php echo esc_html( $channel->title ); ?></h2>
             <?php if ( $channel->handle ) : ?>
-                <p class="ytc-handle"><?php echo esc_html( $channel->handle ); ?></p>
+                <p class="sdawchfo-handle"><?php echo esc_html( $channel->handle ); ?></p>
             <?php endif; ?>
             <p>
                 <?php echo esc_html( number_format_i18n( $channel->subscriber_count ) ); ?> <?php esc_html_e( 'subscribers', 'sdaweb-channels-for-youtube' ); ?>
@@ -47,7 +47,7 @@ $video_count = YTC_Video_Manager::count_by_channel( $channel->channel_id );
     </div>
 
     <form method="post">
-        <?php wp_nonce_field( 'ytc_edit_channel_' . $channel_id ); ?>
+        <?php wp_nonce_field( 'sdawchfo_edit_channel_' . $channel_id ); ?>
 
         <table class="form-table">
             <tr>
@@ -71,7 +71,7 @@ $video_count = YTC_Video_Manager::count_by_channel( $channel->channel_id );
                 <th><?php esc_html_e( 'Cache Status', 'sdaweb-channels-for-youtube' ); ?></th>
                 <td>
                     <?php if ( $cache_meta ) : ?>
-                        <span class="ytc-status ytc-status-<?php echo esc_attr( $cache_meta->status ); ?>">
+                        <span class="sdawchfo-status sdawchfo-status-<?php echo esc_attr( $cache_meta->status ); ?>">
                             <?php echo esc_html( $cache_meta->status ); ?>
                         </span>
                         <?php if ( $cache_meta->last_fetch ) : ?>
@@ -82,7 +82,7 @@ $video_count = YTC_Video_Manager::count_by_channel( $channel->channel_id );
                         <em><?php esc_html_e( 'Not yet fetched', 'sdaweb-channels-for-youtube' ); ?></em>
                     <?php endif; ?>
                     <br />
-                    <button type="button" class="button ytc-refresh-btn" data-id="<?php echo esc_attr( $channel->id ); ?>" style="margin-top:8px;">
+                    <button type="button" class="button sdawchfo-refresh-btn" data-id="<?php echo esc_attr( $channel->id ); ?>" style="margin-top:8px;">
                         <?php esc_html_e( 'Refresh Now', 'sdaweb-channels-for-youtube' ); ?>
                     </button>
                 </td>
@@ -90,17 +90,17 @@ $video_count = YTC_Video_Manager::count_by_channel( $channel->channel_id );
             <tr>
                 <th><?php esc_html_e( 'Shortcode', 'sdaweb-channels-for-youtube' ); ?></th>
                 <td>
-                    <code>[channel_yt id="<?php echo esc_attr( $channel->channel_id ); ?>"]</code>
+                    <code>[sdawchfo_channel id="<?php echo esc_attr( $channel->channel_id ); ?>"]</code>
                     <?php if ( $channel->handle ) : ?>
                         <br /><?php esc_html_e( 'or', 'sdaweb-channels-for-youtube' ); ?>
-                        <code>[channel_yt handle="<?php echo esc_attr( ltrim( $channel->handle, '@' ) ); ?>"]</code>
+                        <code>[sdawchfo_channel handle="<?php echo esc_attr( ltrim( $channel->handle, '@' ) ); ?>"]</code>
                     <?php endif; ?>
                 </td>
             </tr>
         </table>
 
         <p class="submit">
-            <input type="submit" name="ytc_save_channel" class="button button-primary" value="<?php esc_attr_e( 'Save Changes', 'sdaweb-channels-for-youtube' ); ?>" />
+            <input type="submit" name="sdawchfo_save_channel" class="button button-primary" value="<?php esc_attr_e( 'Save Changes', 'sdaweb-channels-for-youtube' ); ?>" />
         </p>
     </form>
 </div>

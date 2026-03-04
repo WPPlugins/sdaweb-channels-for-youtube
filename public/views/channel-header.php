@@ -11,18 +11,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 $label = ! empty( $channel->custom_label ) ? $channel->custom_label : $channel->title;
 ?>
-<div class="ytc-channel-header">
+<div class="sdawchfo-channel-header">
     <?php if ( ! empty( $channel->avatar_url ) ) : ?>
         <img src="<?php echo esc_url( $channel->avatar_url ); ?>"
              alt="<?php echo esc_attr( $label ); ?>"
-             class="ytc-channel-avatar-lg" width="48" height="48" />
+             class="sdawchfo-channel-avatar-lg" width="48" height="48" />
     <?php endif; ?>
-    <div class="ytc-channel-header-info">
-        <h3 class="ytc-channel-name"><?php echo esc_html( $label ); ?></h3>
+    <div class="sdawchfo-channel-header-info">
+        <h3 class="sdawchfo-channel-name"><?php echo esc_html( $label ); ?></h3>
         <?php if ( $channel->subscriber_count > 0 ) : ?>
-            <span class="ytc-channel-subs">
-                <?php echo esc_html( ytc_format_count( $channel->subscriber_count ) ); ?>
-                <?php echo esc_html( ytc_label( 'subscribers' ) ); ?>
+            <span class="sdawchfo-channel-subs">
+                <?php echo esc_html( sdawchfo_format_count( $channel->subscriber_count ) ); ?>
+                <?php echo esc_html( sdawchfo_label( 'subscribers' ) ); ?>
             </span>
         <?php endif; ?>
     </div>

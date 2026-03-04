@@ -1,9 +1,8 @@
 <?php
 /**
  * Plugin Name: SDAweb Channels for YouTube
- * Plugin URI:  https://sdaweb.no/sdaweb-channels-for-youtube
  * Description: Curate YouTube channels and display their videos on your site with grids, tabs, and lightbox playback.
- * Version:     1.4.6
+ * Version:     1.4.7
  * Author:      SDAweb.no — Vinjar Romsvik, Christer Andvik, Rune Stavdal
  * Author URI:  https://sdaweb.no
  * License:     GPL-2.0-or-later
@@ -18,13 +17,13 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-define( 'YTC_VERSION', '1.4.6' );
-define( 'YTC_PLUGIN_FILE', __FILE__ );
-define( 'YTC_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
-define( 'YTC_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
-define( 'YTC_PLUGIN_BASENAME', plugin_basename( __FILE__ ) );
+define( 'SDAWCHFO_VERSION', '1.4.7' );
+define( 'SDAWCHFO_PLUGIN_FILE', __FILE__ );
+define( 'SDAWCHFO_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
+define( 'SDAWCHFO_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
+define( 'SDAWCHFO_PLUGIN_BASENAME', plugin_basename( __FILE__ ) );
 
-require_once YTC_PLUGIN_DIR . 'includes/class-plugin.php';
+require_once SDAWCHFO_PLUGIN_DIR . 'includes/class-plugin.php';
 
 /**
  * Get a customizable frontend label.
@@ -35,7 +34,7 @@ require_once YTC_PLUGIN_DIR . 'includes/class-plugin.php';
  * @param string $key Label key (e.g. 'load_more', 'views').
  * @return string
  */
-function ytc_label( $key ) {
+function sdawchfo_label( $key ) {
     static $labels = null;
     if ( null === $labels ) {
         $defaults = array(
@@ -60,7 +59,7 @@ function ytc_label( $key ) {
             'channels'       => __( 'Channels', 'sdaweb-channels-for-youtube' ),
             'avatar_hint'    => __( 'Tap a channel to switch', 'sdaweb-channels-for-youtube' ),
         );
-        $saved  = get_option( 'ytc_labels', array() );
+        $saved  = get_option( 'sdawchfo_labels', array() );
         $labels = array_merge( $defaults, array_filter( (array) $saved, function( $v ) { return '' !== $v; } ) );
     }
     return isset( $labels[ $key ] ) ? $labels[ $key ] : $key;
@@ -75,7 +74,7 @@ function ytc_label( $key ) {
  * @param string $key Style key (e.g. 'load_more_color', 'live_badge_style').
  * @return string
  */
-function ytc_style( $key ) {
+function sdawchfo_style( $key ) {
     static $styles = null;
     if ( null === $styles ) {
         $defaults = array(
@@ -94,7 +93,7 @@ function ytc_style( $key ) {
             'scheduled_time_color' => '#3182ce',
             'live_since_color'     => '#e53e3e',
         );
-        $saved  = get_option( 'ytc_styles', array() );
+        $saved  = get_option( 'sdawchfo_styles', array() );
         $styles = array_merge( $defaults, array_filter( (array) $saved, function( $v ) { return '' !== $v; } ) );
     }
     return isset( $styles[ $key ] ) ? $styles[ $key ] : '';
@@ -103,14 +102,14 @@ function ytc_style( $key ) {
 /**
  * Get the singleton plugin instance.
  */
-function ytc() {
-    return YTC_Plugin::instance();
+function sdawchfo() {
+    return SDAWCHFO_Plugin::instance();
 }
 
 /**
  * Format large numbers (e.g. 1.2M, 45K).
  */
-function ytc_format_count( $num ) {
+function sdawchfo_format_count( $num ) {
     if ( $num >= 1000000 ) {
         return round( $num / 1000000, 1 ) . 'M';
     }
@@ -120,4 +119,4 @@ function ytc_format_count( $num ) {
     return number_format_i18n( $num );
 }
 
-ytc();
+sdawchfo();

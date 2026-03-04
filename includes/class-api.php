@@ -3,7 +3,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-class YTC_API {
+class SDAWCHFO_API {
 
     private static $base_url = 'https://www.googleapis.com/youtube/v3';
 
@@ -11,7 +11,7 @@ class YTC_API {
      * Get the stored API key.
      */
     private static function get_api_key() {
-        return get_option( 'ytc_api_key', '' );
+        return get_option( 'sdawchfo_api_key', '' );
     }
 
     /**
@@ -20,7 +20,7 @@ class YTC_API {
     private static function request( $endpoint, $params = array(), $override_key = '' ) {
         $api_key = $override_key ? $override_key : self::get_api_key();
         if ( empty( $api_key ) ) {
-            return new WP_Error( 'ytc_no_api_key', __( 'YouTube API key is not configured.', 'sdaweb-channels-for-youtube' ) );
+            return new WP_Error( 'sdawchfo_no_api_key', __( 'YouTube API key is not configured.', 'sdaweb-channels-for-youtube' ) );
         }
 
         $params['key'] = $api_key;
@@ -43,7 +43,7 @@ class YTC_API {
         if ( $code !== 200 ) {
             $message = isset( $body['error']['message'] ) ? $body['error']['message'] : __( 'YouTube API request failed.', 'sdaweb-channels-for-youtube' );
             $reason  = isset( $body['error']['errors'][0]['reason'] ) ? $body['error']['errors'][0]['reason'] : 'unknown';
-            return new WP_Error( 'ytc_api_error_' . $reason, $message, array( 'status' => $code ) );
+            return new WP_Error( 'sdawchfo_api_error_' . $reason, $message, array( 'status' => $code ) );
         }
 
         return $body;
@@ -102,7 +102,7 @@ class YTC_API {
             return self::get_channel_info( $input );
         }
 
-        return new WP_Error( 'ytc_invalid_input', __( 'Could not recognize the channel URL, ID, or handle.', 'sdaweb-channels-for-youtube' ) );
+        return new WP_Error( 'sdawchfo_invalid_input', __( 'Could not recognize the channel URL, ID, or handle.', 'sdaweb-channels-for-youtube' ) );
     }
 
     /**
@@ -119,7 +119,7 @@ class YTC_API {
         }
 
         if ( empty( $result['items'] ) ) {
-            return new WP_Error( 'ytc_channel_not_found', __( 'Channel not found.', 'sdaweb-channels-for-youtube' ) );
+            return new WP_Error( 'sdawchfo_channel_not_found', __( 'Channel not found.', 'sdaweb-channels-for-youtube' ) );
         }
 
         return self::normalize_channel_data( $result['items'][0] );
@@ -142,7 +142,7 @@ class YTC_API {
 
         if ( empty( $result['items'] ) ) {
             /* translators: %s: YouTube handle */
-            return new WP_Error( 'ytc_channel_not_found', sprintf( __( 'Channel not found for handle: @%s', 'sdaweb-channels-for-youtube' ), $handle ) );
+            return new WP_Error( 'sdawchfo_channel_not_found', sprintf( __( 'Channel not found for handle: @%s', 'sdaweb-channels-for-youtube' ), $handle ) );
         }
 
         return self::normalize_channel_data( $result['items'][0] );
@@ -290,7 +290,7 @@ class YTC_API {
      * @return array Array of video ID strings (up to 15).
      */
     public static function get_rss_video_ids( $channel_id ) {
-        $cache_key = 'ytc_rss_' . $channel_id;
+        $cache_key = 'sdawchfo_rss_' . $channel_id;
         $cached    = get_transient( $cache_key );
         if ( is_array( $cached ) ) {
             return $cached;

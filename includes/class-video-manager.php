@@ -3,7 +3,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-class YTC_Video_Manager {
+class SDAWCHFO_Video_Manager {
 
     /**
      * Fetch videos for a channel from the API and store in DB.
@@ -13,13 +13,13 @@ class YTC_Video_Manager {
      * @return int|WP_Error Number of videos stored, or error.
      */
     public static function fetch_videos( $channel_db_id, $count = 50 ) {
-        $channel = YTC_Channel_Manager::get_channel( $channel_db_id );
+        $channel = SDAWCHFO_Channel_Manager::get_channel( $channel_db_id );
         if ( ! $channel ) {
-            return new WP_Error( 'ytc_not_found', __( 'Channel not found.', 'sdaweb-channels-for-youtube' ) );
+            return new WP_Error( 'sdawchfo_not_found', __( 'Channel not found.', 'sdaweb-channels-for-youtube' ) );
         }
 
         if ( empty( $channel->uploads_playlist_id ) ) {
-            return new WP_Error( 'ytc_no_playlist', __( 'No uploads playlist ID for this channel.', 'sdaweb-channels-for-youtube' ) );
+            return new WP_Error( 'sdawchfo_no_playlist', __( 'No uploads playlist ID for this channel.', 'sdaweb-channels-for-youtube' ) );
         }
 
         $all_video_ids = array();
@@ -29,7 +29,7 @@ class YTC_Video_Manager {
         // Paginate through playlist to collect video IDs.
         while ( $remaining > 0 ) {
             $per_page = min( $remaining, 50 );
-            $result   = YTC_API::get_uploads( $channel->uploads_playlist_id, $per_page, $page_token );
+            $result   = SDAWCHFO_API::get_uploads( $channel->uploads_playlist_id, $per_page, $page_token );
 
             if ( is_wp_error( $result ) ) {
                 return $result;
@@ -49,7 +49,7 @@ class YTC_Video_Manager {
         }
 
         // Get full video details.
-        $videos = YTC_API::get_video_details( $all_video_ids );
+        $videos = SDAWCHFO_API::get_video_details( $all_video_ids );
         if ( is_wp_error( $videos ) ) {
             return $videos;
         }
@@ -77,7 +77,7 @@ class YTC_Video_Manager {
      */
     public static function upsert_video( $video ) {
         global $wpdb;
-        $table = esc_sql( YTC_DB::videos_table() );
+        $table = esc_sql( SDAWCHFO_DB::videos_table() );
 
         // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
         $existing = $wpdb->get_var( $wpdb->prepare(
@@ -145,7 +145,7 @@ class YTC_Video_Manager {
         );
         $args = wp_parse_args( $args, $defaults );
 
-        $table  = esc_sql( YTC_DB::videos_table() );
+        $table  = esc_sql( SDAWCHFO_DB::videos_table() );
         $where  = '1=1';
         $params = array();
 
@@ -234,7 +234,7 @@ class YTC_Video_Manager {
             return;
         }
         global $wpdb;
-        $table        = esc_sql( YTC_DB::videos_table() );
+        $table        = esc_sql( SDAWCHFO_DB::videos_table() );
         $placeholders = implode( ',', array_fill( 0, count( $current_ids ), '%s' ) );
         $params       = array_merge( array( $channel_id ), $current_ids );
         // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared
@@ -251,7 +251,7 @@ class YTC_Video_Manager {
     public static function delete_videos_by_channel( $channel_id ) {
         global $wpdb;
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-        return $wpdb->delete( YTC_DB::videos_table(), array( 'channel_id' => $channel_id ) );
+        return $wpdb->delete( SDAWCHFO_DB::videos_table(), array( 'channel_id' => $channel_id ) );
     }
 
     /**
@@ -259,7 +259,7 @@ class YTC_Video_Manager {
      */
     public static function count_by_channel( $channel_id ) {
         global $wpdb;
-        $table = esc_sql( YTC_DB::videos_table() );
+        $table = esc_sql( SDAWCHFO_DB::videos_table() );
         // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
         return (int) $wpdb->get_var( $wpdb->prepare(
             "SELECT COUNT(*) FROM {$table} WHERE channel_id = %s",
@@ -273,7 +273,7 @@ class YTC_Video_Manager {
      */
     public static function total_count() {
         global $wpdb;
-        $table = esc_sql( YTC_DB::videos_table() );
+        $table = esc_sql( SDAWCHFO_DB::videos_table() );
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
         return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table}" );
     }
@@ -285,7 +285,7 @@ class YTC_Video_Manager {
      */
     public static function get_live_video_ids() {
         global $wpdb;
-        $table = esc_sql( YTC_DB::videos_table() );
+        $table = esc_sql( SDAWCHFO_DB::videos_table() );
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
         return $wpdb->get_col( "SELECT video_id FROM {$table} WHERE live_status IN ('live','upcoming')" );
     }
@@ -297,7 +297,7 @@ class YTC_Video_Manager {
      */
     public static function get_recent_video_ids() {
         global $wpdb;
-        $table = esc_sql( YTC_DB::videos_table() );
+        $table = esc_sql( SDAWCHFO_DB::videos_table() );
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
         return $wpdb->get_col( "SELECT video_id FROM {$table} WHERE published_at >= DATE_SUB(NOW(), INTERVAL 48 HOUR)" );
     }
@@ -309,7 +309,7 @@ class YTC_Video_Manager {
      */
     public static function count_live() {
         global $wpdb;
-        $table = esc_sql( YTC_DB::videos_table() );
+        $table = esc_sql( SDAWCHFO_DB::videos_table() );
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
         return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table} WHERE live_status IN ('live','upcoming')" );
     }

@@ -1,8 +1,8 @@
 {
     "$schema": "https://schemas.wp.org/trunk/block.json",
     "apiVersion": 3,
-    "name": "ytc/youtube-channel",
-    "version": "1.4.6",
+    "name": "sdawchfo/youtube-channel",
+    "version": "1.4.7",
     "title": "YouTube Channel",
     "category": "embed",
     "icon": "video-alt3",

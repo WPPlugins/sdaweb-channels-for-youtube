@@ -3,23 +3,23 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-class YTC_REST_API {
+class SDAWCHFO_REST_API {
 
-    const REST_NAMESPACE = 'ytc/v1';
+    const REST_NAMESPACE = 'sdawchfo/v1';
 
     public static function register() {
         add_action( 'rest_api_init', array( __CLASS__, 'register_routes' ) );
     }
 
     public static function register_routes() {
-        // GET /ytc/v1/channels — list all channels (public).
+        // GET /sdawchfo/v1/channels — list all channels (public).
         register_rest_route( self::REST_NAMESPACE, '/channels', array(
             'methods'             => WP_REST_Server::READABLE,
             'callback'            => array( __CLASS__, 'get_channels' ),
             'permission_callback' => '__return_true',
         ) );
 
-        // GET /ytc/v1/videos — query videos (public).
+        // GET /sdawchfo/v1/videos — query videos (public).
         register_rest_route( self::REST_NAMESPACE, '/videos', array(
             'methods'             => WP_REST_Server::READABLE,
             'callback'            => array( __CLASS__, 'get_videos' ),
@@ -59,7 +59,7 @@ class YTC_REST_API {
             ),
         ) );
 
-        // POST /ytc/v1/channels/add — add channel (admin only).
+        // POST /sdawchfo/v1/channels/add — add channel (admin only).
         register_rest_route( self::REST_NAMESPACE, '/channels/add', array(
             'methods'             => WP_REST_Server::CREATABLE,
             'callback'            => array( __CLASS__, 'add_channel' ),
@@ -78,7 +78,7 @@ class YTC_REST_API {
             ),
         ) );
 
-        // POST /ytc/v1/channels/{id}/refresh — refresh channel (admin only).
+        // POST /sdawchfo/v1/channels/{id}/refresh — refresh channel (admin only).
         register_rest_route( self::REST_NAMESPACE, '/channels/(?P<id>\d+)/refresh', array(
             'methods'             => WP_REST_Server::CREATABLE,
             'callback'            => array( __CLASS__, 'refresh_channel' ),
@@ -91,7 +91,7 @@ class YTC_REST_API {
             ),
         ) );
 
-        // POST /ytc/v1/channels/reorder — update sort order (admin only).
+        // POST /sdawchfo/v1/channels/reorder — update sort order (admin only).
         register_rest_route( self::REST_NAMESPACE, '/channels/reorder', array(
             'methods'             => WP_REST_Server::CREATABLE,
             'callback'            => array( __CLASS__, 'reorder_channels' ),
@@ -117,7 +117,7 @@ class YTC_REST_API {
      * GET /channels
      */
     public static function get_channels( $request ) {
-        $channels = YTC_Channel_Manager::get_channels();
+        $channels = SDAWCHFO_Channel_Manager::get_channels();
         $data     = array();
 
         foreach ( $channels as $ch ) {
@@ -156,12 +156,12 @@ class YTC_REST_API {
 
         $original_count = $args['count'];
         $args['count']  = $original_count + 1;
-        $videos         = YTC_Video_Manager::get_videos( $args );
+        $videos         = SDAWCHFO_Video_Manager::get_videos( $args );
         $has_more       = count( $videos ) > $original_count;
         $videos         = array_slice( $videos, 0, $original_count );
 
         // Render HTML for load-more.
-        $thumb_quality = get_option( 'ytc_thumbnail_quality', 'high' );
+        $thumb_quality = get_option( 'sdawchfo_thumbnail_quality', 'high' );
         $show_channel  = empty( $channel_id );
 
         // Pre-fetch channel data to avoid per-card queries.
@@ -169,7 +169,7 @@ class YTC_REST_API {
         if ( $show_channel ) {
             $cids = array_unique( array_column( $videos, 'channel_id' ) );
             foreach ( $cids as $cid ) {
-                $ch = YTC_Channel_Manager::get_channel_by_yt_id( $cid );
+                $ch = SDAWCHFO_Channel_Manager::get_channel_by_yt_id( $cid );
                 if ( $ch ) {
                     $channels_map[ $cid ] = $ch;
                 }
@@ -192,7 +192,7 @@ class YTC_REST_API {
                 'thumb_quality' => $thumb_quality,
                 'channels_map'  => $channels_map,
             );
-            YTC_Shortcodes::render_template( 'video-card', $data );
+            SDAWCHFO_Shortcodes::render_template( 'video-card', $data );
             $html .= ob_get_clean();
         }
 
@@ -210,14 +210,14 @@ class YTC_REST_API {
         $input = $request->get_param( 'input' );
         $label = $request->get_param( 'label' );
 
-        $result = YTC_Channel_Manager::add_channel( $input, $label );
+        $result = SDAWCHFO_Channel_Manager::add_channel( $input, $label );
 
         if ( is_wp_error( $result ) ) {
             return $result;
         }
 
         // Trigger initial fetch.
-        YTC_Cache::force_refresh( $result );
+        SDAWCHFO_Cache::force_refresh( $result );
 
         return rest_ensure_response( array(
             'id'      => $result,
@@ -230,7 +230,7 @@ class YTC_REST_API {
      */
     public static function refresh_channel( $request ) {
         $id     = $request->get_param( 'id' );
-        $result = YTC_Cache::force_refresh( $id );
+        $result = SDAWCHFO_Cache::force_refresh( $id );
 
         if ( is_wp_error( $result ) ) {
             return $result;
@@ -247,7 +247,7 @@ class YTC_REST_API {
      */
     public static function reorder_channels( $request ) {
         $order = $request->get_param( 'order' );
-        YTC_Channel_Manager::reorder_channels( array_map( 'absint', $order ) );
+        SDAWCHFO_Channel_Manager::reorder_channels( array_map( 'absint', $order ) );
 
         return rest_ensure_response( array(
             'message' => __( 'Order updated.', 'sdaweb-channels-for-youtube' ),

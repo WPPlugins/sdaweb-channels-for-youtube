@@ -15,7 +15,7 @@
     var useState          = element.useState;
     var useEffect         = element.useEffect;
 
-    registerBlockType( 'ytc/youtube-channel', {
+    registerBlockType( 'sdawchfo/youtube-channel', {
         edit: function( props ) {
             var attributes    = props.attributes;
             var setAttributes = props.setAttributes;
@@ -31,7 +31,7 @@
 
             // Fetch channels from REST API.
             useEffect( function() {
-                wp.apiFetch( { path: '/ytc/v1/channels' } ).then( function( data ) {
+                wp.apiFetch( { path: '/sdawchfo/v1/channels' } ).then( function( data ) {
                     setChannels( data || [] );
                     setLoading( false );
                 } ).catch( function() {
@@ -156,7 +156,7 @@
             return el( 'div', blockProps,
                 inspectorControls,
                 el( ServerSideRender, {
-                    block: 'ytc/youtube-channel',
+                    block: 'sdawchfo/youtube-channel',
                     attributes: attributes,
                     EmptyResponsePlaceholder: function() {
                         return el( 'div', {

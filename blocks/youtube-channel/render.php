@@ -26,7 +26,7 @@ $live_only    = $attributes['liveOnly'] ?? false;
 if ( empty( $channel_ids ) ) {
     // Show combined feed from all channels.
     $shortcode = sprintf(
-        '[feed_yt count="%d" columns="%d" sort="%s" show_channel="%s" show_stats="%s" show_duration="%s" player="%s" pagination="%s" live_only="%s"]',
+        '[sdawchfo_feed count="%d" columns="%d" sort="%s" show_channel="%s" show_stats="%s" show_duration="%s" player="%s" pagination="%s" live_only="%s"]',
         $count,
         $columns,
         esc_attr( $sort ),
@@ -39,7 +39,7 @@ if ( empty( $channel_ids ) ) {
     );
 } elseif ( count( $channel_ids ) === 1 ) {
     $shortcode = sprintf(
-        '[channel_yt id="%s" count="%d" layout="%s" columns="%d" sort="%s" show_channel="%s" show_stats="%s" show_duration="%s" player="%s" pagination="%s" live_only="%s"]',
+        '[sdawchfo_channel id="%s" count="%d" layout="%s" columns="%d" sort="%s" show_channel="%s" show_stats="%s" show_duration="%s" player="%s" pagination="%s" live_only="%s"]',
         esc_attr( $channel_ids[0] ),
         $count,
         esc_attr( $layout ),
@@ -54,7 +54,7 @@ if ( empty( $channel_ids ) ) {
     );
 } else {
     $shortcode = sprintf(
-        '[channels_yt ids="%s" count="%d" layout="%s" columns="%d" sort="%s" show_channel="%s" show_stats="%s" show_duration="%s" player="%s" pagination="%s" live_only="%s"]',
+        '[sdawchfo_channels ids="%s" count="%d" layout="%s" columns="%d" sort="%s" show_channel="%s" show_stats="%s" show_duration="%s" player="%s" pagination="%s" live_only="%s"]',
         esc_attr( implode( ',', $channel_ids ) ),
         $count,
         esc_attr( $layout ),
@@ -72,6 +72,6 @@ if ( empty( $channel_ids ) ) {
 $wrapper_attributes = get_block_wrapper_attributes();
 // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- get_block_wrapper_attributes() is safe.
 echo '<div ' . $wrapper_attributes . '>';
-// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Shortcode output is escaped internally by YTC_Shortcodes.
+// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Shortcode output is escaped internally by SDAWCHFO_Shortcodes.
 echo do_shortcode( $shortcode );
 echo '</div>';

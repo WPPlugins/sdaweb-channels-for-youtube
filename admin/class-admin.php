@@ -3,7 +3,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-class YTC_Admin {
+class SDAWCHFO_Admin {
 
     private static $initiated = false;
 
@@ -18,17 +18,17 @@ class YTC_Admin {
         add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue_assets' ) );
 
         // AJAX handlers.
-        add_action( 'wp_ajax_ytc_add_channel', array( __CLASS__, 'ajax_add_channel' ) );
-        add_action( 'wp_ajax_ytc_refresh_channel', array( __CLASS__, 'ajax_refresh_channel' ) );
-        add_action( 'wp_ajax_ytc_refresh_all', array( __CLASS__, 'ajax_refresh_all' ) );
-        add_action( 'wp_ajax_ytc_get_channel_ids', array( __CLASS__, 'ajax_get_channel_ids' ) );
-        add_action( 'wp_ajax_ytc_delete_channel', array( __CLASS__, 'ajax_delete_channel' ) );
-        add_action( 'wp_ajax_ytc_reorder_channels', array( __CLASS__, 'ajax_reorder_channels' ) );
-        add_action( 'wp_ajax_ytc_test_api_key', array( __CLASS__, 'ajax_test_api_key' ) );
-        add_action( 'wp_ajax_ytc_import', array( __CLASS__, 'ajax_import' ) );
+        add_action( 'wp_ajax_sdawchfo_add_channel', array( __CLASS__, 'ajax_add_channel' ) );
+        add_action( 'wp_ajax_sdawchfo_refresh_channel', array( __CLASS__, 'ajax_refresh_channel' ) );
+        add_action( 'wp_ajax_sdawchfo_refresh_all', array( __CLASS__, 'ajax_refresh_all' ) );
+        add_action( 'wp_ajax_sdawchfo_get_channel_ids', array( __CLASS__, 'ajax_get_channel_ids' ) );
+        add_action( 'wp_ajax_sdawchfo_delete_channel', array( __CLASS__, 'ajax_delete_channel' ) );
+        add_action( 'wp_ajax_sdawchfo_reorder_channels', array( __CLASS__, 'ajax_reorder_channels' ) );
+        add_action( 'wp_ajax_sdawchfo_test_api_key', array( __CLASS__, 'ajax_test_api_key' ) );
+        add_action( 'wp_ajax_sdawchfo_import', array( __CLASS__, 'ajax_import' ) );
 
         // Admin-post handler for file download (export).
-        add_action( 'admin_post_ytc_export', array( __CLASS__, 'handle_export' ) );
+        add_action( 'admin_post_sdawchfo_export', array( __CLASS__, 'handle_export' ) );
     }
 
     public static function register_menu() {
@@ -36,77 +36,77 @@ class YTC_Admin {
             __( 'YouTube Channels', 'sdaweb-channels-for-youtube' ),
             __( 'YouTube Channels', 'sdaweb-channels-for-youtube' ),
             'manage_options',
-            'ytc-dashboard',
+            'sdawchfo-dashboard',
             array( __CLASS__, 'render_dashboard' ),
             'dashicons-video-alt3',
             30
         );
 
         add_submenu_page(
-            'ytc-dashboard',
+            'sdawchfo-dashboard',
             __( 'Dashboard', 'sdaweb-channels-for-youtube' ),
             __( 'Dashboard', 'sdaweb-channels-for-youtube' ),
             'manage_options',
-            'ytc-dashboard',
+            'sdawchfo-dashboard',
             array( __CLASS__, 'render_dashboard' )
         );
 
         add_submenu_page(
-            'ytc-dashboard',
+            'sdawchfo-dashboard',
             __( 'Channels', 'sdaweb-channels-for-youtube' ),
             __( 'Channels', 'sdaweb-channels-for-youtube' ),
             'manage_options',
-            'ytc-channels',
+            'sdawchfo-channels',
             array( __CLASS__, 'render_channels' )
         );
 
         add_submenu_page(
-            'ytc-dashboard',
+            'sdawchfo-dashboard',
             __( 'Settings', 'sdaweb-channels-for-youtube' ),
             __( 'Settings', 'sdaweb-channels-for-youtube' ),
             'manage_options',
-            'ytc-settings',
+            'sdawchfo-settings',
             array( __CLASS__, 'render_settings' )
         );
     }
 
     public static function register_settings() {
-        register_setting( 'ytc_settings', 'ytc_api_key', array(
+        register_setting( 'sdawchfo_settings', 'sdawchfo_api_key', array(
             'sanitize_callback' => 'sanitize_text_field',
         ) );
-        register_setting( 'ytc_settings', 'ytc_default_count', array(
+        register_setting( 'sdawchfo_settings', 'sdawchfo_default_count', array(
             'sanitize_callback' => array( __CLASS__, 'sanitize_default_count' ),
         ) );
-        register_setting( 'ytc_settings', 'ytc_default_layout', array(
+        register_setting( 'sdawchfo_settings', 'sdawchfo_default_layout', array(
             'sanitize_callback' => array( __CLASS__, 'sanitize_default_layout' ),
         ) );
-        register_setting( 'ytc_settings', 'ytc_cache_interval', array(
+        register_setting( 'sdawchfo_settings', 'sdawchfo_cache_interval', array(
             'sanitize_callback' => array( __CLASS__, 'sanitize_cache_interval' ),
         ) );
-        register_setting( 'ytc_settings', 'ytc_thumbnail_quality', array(
+        register_setting( 'sdawchfo_settings', 'sdawchfo_thumbnail_quality', array(
             'sanitize_callback' => array( __CLASS__, 'sanitize_thumbnail_quality' ),
         ) );
-        register_setting( 'ytc_settings', 'ytc_labels', array(
+        register_setting( 'sdawchfo_settings', 'sdawchfo_labels', array(
             'sanitize_callback' => array( __CLASS__, 'sanitize_labels' ),
         ) );
-        register_setting( 'ytc_settings', 'ytc_styles', array(
+        register_setting( 'sdawchfo_settings', 'sdawchfo_styles', array(
             'sanitize_callback' => array( __CLASS__, 'sanitize_styles' ),
         ) );
-        register_setting( 'ytc_settings', 'ytc_boost', array(
+        register_setting( 'sdawchfo_settings', 'sdawchfo_boost', array(
             'sanitize_callback' => array( __CLASS__, 'sanitize_boost' ),
         ) );
 
         // Clear shortcode output cache when any display setting changes.
-        $cache_settings = array( 'ytc_default_count', 'ytc_default_layout', 'ytc_thumbnail_quality', 'ytc_labels', 'ytc_styles' );
+        $cache_settings = array( 'sdawchfo_default_count', 'sdawchfo_default_layout', 'sdawchfo_thumbnail_quality', 'sdawchfo_labels', 'sdawchfo_styles' );
         foreach ( $cache_settings as $option ) {
-            add_action( "update_option_{$option}", array( 'YTC_Channel_Manager', 'clear_transients' ) );
+            add_action( "update_option_{$option}", array( 'SDAWCHFO_Channel_Manager', 'clear_transients' ) );
         }
 
         // Reschedule cron when the cache interval changes.
-        add_action( 'update_option_ytc_cache_interval', array( 'YTC_Cache', 'reschedule_cron' ) );
+        add_action( 'update_option_sdawchfo_cache_interval', array( 'SDAWCHFO_Cache', 'reschedule_cron' ) );
 
         // Reschedule live-check cron when boost settings change.
-        add_action( 'update_option_ytc_boost', array( 'YTC_Cache', 'reschedule_live_cron' ) );
+        add_action( 'update_option_sdawchfo_boost', array( 'SDAWCHFO_Cache', 'reschedule_live_cron' ) );
     }
 
     public static function sanitize_default_count( $input ) {
@@ -130,7 +130,7 @@ class YTC_Admin {
     }
 
     /**
-     * Sanitize the ytc_labels option.
+     * Sanitize the sdawchfo_labels option.
      *
      * @param mixed $input Raw input array.
      * @return array Sanitized labels (empty strings removed).
@@ -151,7 +151,7 @@ class YTC_Admin {
     }
 
     /**
-     * Sanitize the ytc_styles option.
+     * Sanitize the sdawchfo_styles option.
      *
      * @param mixed $input Raw input array.
      * @return array Sanitized styles.
@@ -195,7 +195,7 @@ class YTC_Admin {
     }
 
     /**
-     * Sanitize the ytc_boost option.
+     * Sanitize the sdawchfo_boost option.
      */
     public static function sanitize_boost( $input ) {
         if ( ! is_array( $input ) ) {
@@ -223,7 +223,7 @@ class YTC_Admin {
 
     public static function enqueue_assets( $hook ) {
         // Only load on our admin pages.
-        if ( strpos( $hook, 'ytc-' ) === false ) {
+        if ( strpos( $hook, 'sdawchfo-' ) === false ) {
             return;
         }
 
@@ -231,32 +231,32 @@ class YTC_Admin {
         $admin_js_deps  = array( 'jquery', 'jquery-ui-sortable' );
 
         // Enqueue color picker on settings page.
-        if ( strpos( $hook, 'ytc-settings' ) !== false ) {
+        if ( strpos( $hook, 'sdawchfo-settings' ) !== false ) {
             wp_enqueue_style( 'wp-color-picker' );
             $admin_css_deps[] = 'wp-color-picker';
             $admin_js_deps[]  = 'wp-color-picker';
         }
 
         wp_enqueue_style(
-            'ytc-admin',
-            YTC_PLUGIN_URL . 'admin/css/admin.css',
+            'sdawchfo-admin',
+            SDAWCHFO_PLUGIN_URL . 'admin/css/admin.css',
             $admin_css_deps,
-            YTC_VERSION
+            SDAWCHFO_VERSION
         );
 
         wp_enqueue_script( 'jquery-ui-sortable' );
 
         wp_enqueue_script(
-            'ytc-admin',
-            YTC_PLUGIN_URL . 'admin/js/admin.js',
+            'sdawchfo-admin',
+            SDAWCHFO_PLUGIN_URL . 'admin/js/admin.js',
             $admin_js_deps,
-            YTC_VERSION,
+            SDAWCHFO_VERSION,
             true
         );
 
-        wp_localize_script( 'ytc-admin', 'ytcAdmin', array(
+        wp_localize_script( 'sdawchfo-admin', 'sdawchfoAdmin', array(
             'ajaxUrl' => admin_url( 'admin-ajax.php' ),
-            'nonce'   => wp_create_nonce( 'ytc_admin_nonce' ),
+            'nonce'   => wp_create_nonce( 'sdawchfo_admin_nonce' ),
             'i18n'    => array(
                 'confirmDelete'  => __( 'Are you sure you want to delete this channel? All cached videos will be removed.', 'sdaweb-channels-for-youtube' ),
                 'refreshing'     => __( 'Refreshing...', 'sdaweb-channels-for-youtube' ),
@@ -274,7 +274,7 @@ class YTC_Admin {
     }
 
     public static function render_dashboard() {
-        include YTC_PLUGIN_DIR . 'admin/views/dashboard.php';
+        include SDAWCHFO_PLUGIN_DIR . 'admin/views/dashboard.php';
     }
 
     public static function render_channels() {
@@ -284,21 +284,21 @@ class YTC_Admin {
 
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Admin page routing, no data modification.
         if ( $action === 'edit' && ! empty( absint( $_GET['channel_id'] ?? 0 ) ) ) {
-            include YTC_PLUGIN_DIR . 'admin/views/channel-edit.php';
+            include SDAWCHFO_PLUGIN_DIR . 'admin/views/channel-edit.php';
             return;
         }
 
-        include YTC_PLUGIN_DIR . 'admin/views/channel-list.php';
+        include SDAWCHFO_PLUGIN_DIR . 'admin/views/channel-list.php';
     }
 
     public static function render_settings() {
-        include YTC_PLUGIN_DIR . 'admin/views/settings-page.php';
+        include SDAWCHFO_PLUGIN_DIR . 'admin/views/settings-page.php';
     }
 
     // ---- AJAX Handlers ----
 
     public static function ajax_add_channel() {
-        check_ajax_referer( 'ytc_admin_nonce', 'nonce' );
+        check_ajax_referer( 'sdawchfo_admin_nonce', 'nonce' );
 
         if ( ! current_user_can( 'manage_options' ) ) {
             wp_send_json_error( __( 'Permission denied.', 'sdaweb-channels-for-youtube' ) );
@@ -311,14 +311,14 @@ class YTC_Admin {
             wp_send_json_error( __( 'Please enter a channel URL, ID, or handle.', 'sdaweb-channels-for-youtube' ) );
         }
 
-        $result = YTC_Channel_Manager::add_channel( $input, $custom_label );
+        $result = SDAWCHFO_Channel_Manager::add_channel( $input, $custom_label );
 
         if ( is_wp_error( $result ) ) {
             wp_send_json_error( $result->get_error_message() );
         }
 
         // Trigger initial video fetch.
-        YTC_Cache::force_refresh( $result );
+        SDAWCHFO_Cache::force_refresh( $result );
 
         wp_send_json_success( array(
             'message'    => __( 'Channel added successfully!', 'sdaweb-channels-for-youtube' ),
@@ -327,7 +327,7 @@ class YTC_Admin {
     }
 
     public static function ajax_refresh_channel() {
-        check_ajax_referer( 'ytc_admin_nonce', 'nonce' );
+        check_ajax_referer( 'sdawchfo_admin_nonce', 'nonce' );
 
         if ( ! current_user_can( 'manage_options' ) ) {
             wp_send_json_error( __( 'Permission denied.', 'sdaweb-channels-for-youtube' ) );
@@ -338,7 +338,7 @@ class YTC_Admin {
             wp_send_json_error( __( 'Invalid channel ID.', 'sdaweb-channels-for-youtube' ) );
         }
 
-        $result = YTC_Cache::force_refresh( $id );
+        $result = SDAWCHFO_Cache::force_refresh( $id );
 
         if ( is_wp_error( $result ) ) {
             wp_send_json_error( $result->get_error_message() );
@@ -352,13 +352,13 @@ class YTC_Admin {
     }
 
     public static function ajax_refresh_all() {
-        check_ajax_referer( 'ytc_admin_nonce', 'nonce' );
+        check_ajax_referer( 'sdawchfo_admin_nonce', 'nonce' );
 
         if ( ! current_user_can( 'manage_options' ) ) {
             wp_send_json_error( __( 'Permission denied.', 'sdaweb-channels-for-youtube' ) );
         }
 
-        $results = YTC_Cache::force_refresh_all();
+        $results = SDAWCHFO_Cache::force_refresh_all();
         $total   = 0;
         $errors  = array();
 
@@ -381,13 +381,13 @@ class YTC_Admin {
      * Return list of channel DB IDs for batch refresh.
      */
     public static function ajax_get_channel_ids() {
-        check_ajax_referer( 'ytc_admin_nonce', 'nonce' );
+        check_ajax_referer( 'sdawchfo_admin_nonce', 'nonce' );
 
         if ( ! current_user_can( 'manage_options' ) ) {
             wp_send_json_error( __( 'Permission denied.', 'sdaweb-channels-for-youtube' ) );
         }
 
-        $channels = YTC_Channel_Manager::get_channels();
+        $channels = SDAWCHFO_Channel_Manager::get_channels();
         $ids      = array();
         foreach ( $channels as $ch ) {
             $ids[] = (int) $ch->id;
@@ -397,7 +397,7 @@ class YTC_Admin {
     }
 
     public static function ajax_delete_channel() {
-        check_ajax_referer( 'ytc_admin_nonce', 'nonce' );
+        check_ajax_referer( 'sdawchfo_admin_nonce', 'nonce' );
 
         if ( ! current_user_can( 'manage_options' ) ) {
             wp_send_json_error( __( 'Permission denied.', 'sdaweb-channels-for-youtube' ) );
@@ -408,7 +408,7 @@ class YTC_Admin {
             wp_send_json_error( __( 'Invalid channel ID.', 'sdaweb-channels-for-youtube' ) );
         }
 
-        $result = YTC_Channel_Manager::remove_channel( $id );
+        $result = SDAWCHFO_Channel_Manager::remove_channel( $id );
 
         if ( is_wp_error( $result ) ) {
             wp_send_json_error( $result->get_error_message() );
@@ -418,7 +418,7 @@ class YTC_Admin {
     }
 
     public static function ajax_reorder_channels() {
-        check_ajax_referer( 'ytc_admin_nonce', 'nonce' );
+        check_ajax_referer( 'sdawchfo_admin_nonce', 'nonce' );
 
         if ( ! current_user_can( 'manage_options' ) ) {
             wp_send_json_error( __( 'Permission denied.', 'sdaweb-channels-for-youtube' ) );
@@ -429,12 +429,12 @@ class YTC_Admin {
             wp_send_json_error( __( 'No order data.', 'sdaweb-channels-for-youtube' ) );
         }
 
-        YTC_Channel_Manager::reorder_channels( $order );
+        SDAWCHFO_Channel_Manager::reorder_channels( $order );
         wp_send_json_success();
     }
 
     public static function ajax_test_api_key() {
-        check_ajax_referer( 'ytc_admin_nonce', 'nonce' );
+        check_ajax_referer( 'sdawchfo_admin_nonce', 'nonce' );
 
         if ( ! current_user_can( 'manage_options' ) ) {
             wp_send_json_error( __( 'Permission denied.', 'sdaweb-channels-for-youtube' ) );
@@ -446,7 +446,7 @@ class YTC_Admin {
             wp_send_json_error( __( 'Please enter an API key.', 'sdaweb-channels-for-youtube' ) );
         }
 
-        $result = YTC_API::test_connection( $api_key );
+        $result = SDAWCHFO_API::test_connection( $api_key );
 
         if ( is_wp_error( $result ) ) {
             wp_send_json_error( $result->get_error_message() );
@@ -463,9 +463,9 @@ class YTC_Admin {
             wp_die( esc_html__( 'Permission denied.', 'sdaweb-channels-for-youtube' ) );
         }
 
-        check_admin_referer( 'ytc_export' );
+        check_admin_referer( 'sdawchfo_export' );
 
-        $channels = YTC_Channel_Manager::get_channels();
+        $channels = SDAWCHFO_Channel_Manager::get_channels();
         $export_channels = array();
 
         foreach ( $channels as $ch ) {
@@ -486,20 +486,20 @@ class YTC_Admin {
 
         $export = array(
             'plugin'      => 'sdaweb-channels-for-youtube',
-            'version'     => YTC_VERSION,
+            'version'     => SDAWCHFO_VERSION,
             'exported_at' => gmdate( 'c' ),
             'channels'    => $export_channels,
             'settings'    => array(
-                'default_count'     => (int) get_option( 'ytc_default_count', 50 ),
-                'default_layout'    => get_option( 'ytc_default_layout', 'grid' ),
-                'cache_interval'    => (int) get_option( 'ytc_cache_interval', 6 ),
-                'thumbnail_quality' => get_option( 'ytc_thumbnail_quality', 'high' ),
-                'labels'            => get_option( 'ytc_labels', array() ),
-                'styles'            => get_option( 'ytc_styles', array() ),
+                'default_count'     => (int) get_option( 'sdawchfo_default_count', 50 ),
+                'default_layout'    => get_option( 'sdawchfo_default_layout', 'grid' ),
+                'cache_interval'    => (int) get_option( 'sdawchfo_cache_interval', 6 ),
+                'thumbnail_quality' => get_option( 'sdawchfo_thumbnail_quality', 'high' ),
+                'labels'            => get_option( 'sdawchfo_labels', array() ),
+                'styles'            => get_option( 'sdawchfo_styles', array() ),
             ),
         );
 
-        $filename = 'ytc-export-' . gmdate( 'Y-m-d' ) . '.json';
+        $filename = 'sdawchfo-export-' . gmdate( 'Y-m-d' ) . '.json';
 
         header( 'Content-Type: application/json; charset=utf-8' );
         header( 'Content-Disposition: attachment; filename="' . $filename . '"' );
@@ -513,18 +513,18 @@ class YTC_Admin {
      * Handle import — reads an uploaded JSON file and restores data.
      */
     public static function ajax_import() {
-        check_ajax_referer( 'ytc_admin_nonce', 'nonce' );
+        check_ajax_referer( 'sdawchfo_admin_nonce', 'nonce' );
 
         if ( ! current_user_can( 'manage_options' ) ) {
             wp_send_json_error( __( 'Permission denied.', 'sdaweb-channels-for-youtube' ) );
         }
 
-        if ( empty( $_FILES['ytc_import_file'] ) ) {
+        if ( empty( $_FILES['sdawchfo_import_file'] ) ) {
             wp_send_json_error( __( 'No file uploaded.', 'sdaweb-channels-for-youtube' ) );
         }
 
         // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- File array is validated below; tmp_name is read via WP_Filesystem, not output.
-        $file = $_FILES['ytc_import_file'];
+        $file = $_FILES['sdawchfo_import_file'];
 
         if ( $file['error'] !== UPLOAD_ERR_OK ) {
             wp_send_json_error( __( 'File upload error.', 'sdaweb-channels-for-youtube' ) );
@@ -547,8 +547,8 @@ class YTC_Admin {
         }
 
         global $wpdb;
-        $channels_table = esc_sql( YTC_DB::channels_table() );
-        $cache_table    = esc_sql( YTC_DB::cache_meta_table() );
+        $channels_table = esc_sql( SDAWCHFO_DB::channels_table() );
+        $cache_table    = esc_sql( SDAWCHFO_DB::cache_meta_table() );
         $imported       = 0;
         $skipped        = 0;
 
@@ -607,26 +607,26 @@ class YTC_Admin {
         if ( ! empty( $data['settings'] ) && is_array( $data['settings'] ) ) {
             $s = $data['settings'];
             if ( isset( $s['default_count'] ) ) {
-                update_option( 'ytc_default_count', absint( $s['default_count'] ) );
+                update_option( 'sdawchfo_default_count', absint( $s['default_count'] ) );
             }
             if ( isset( $s['default_layout'] ) ) {
-                update_option( 'ytc_default_layout', sanitize_text_field( $s['default_layout'] ) );
+                update_option( 'sdawchfo_default_layout', sanitize_text_field( $s['default_layout'] ) );
             }
             if ( isset( $s['cache_interval'] ) ) {
-                update_option( 'ytc_cache_interval', absint( $s['cache_interval'] ) );
+                update_option( 'sdawchfo_cache_interval', absint( $s['cache_interval'] ) );
             }
             if ( isset( $s['thumbnail_quality'] ) ) {
-                update_option( 'ytc_thumbnail_quality', sanitize_text_field( $s['thumbnail_quality'] ) );
+                update_option( 'sdawchfo_thumbnail_quality', sanitize_text_field( $s['thumbnail_quality'] ) );
             }
             if ( isset( $s['labels'] ) && is_array( $s['labels'] ) ) {
-                update_option( 'ytc_labels', self::sanitize_labels( $s['labels'] ) );
+                update_option( 'sdawchfo_labels', self::sanitize_labels( $s['labels'] ) );
             }
             if ( isset( $s['styles'] ) && is_array( $s['styles'] ) ) {
-                update_option( 'ytc_styles', self::sanitize_styles( $s['styles'] ) );
+                update_option( 'sdawchfo_styles', self::sanitize_styles( $s['styles'] ) );
             }
         }
 
-        YTC_Channel_Manager::clear_transients();
+        SDAWCHFO_Channel_Manager::clear_transients();
 
         wp_send_json_success( array(
             'message' => sprintf(
@@ -641,5 +641,5 @@ class YTC_Admin {
 
 // Initialize admin.
 if ( is_admin() ) {
-    YTC_Admin::init();
+    SDAWCHFO_Admin::init();
 }

@@ -4,7 +4,7 @@ Tags: youtube, video, channel, live stream, embed
 Requires at least: 5.8
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.4.6
+Stable tag: 1.4.7
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -31,7 +31,7 @@ SDAweb Channels for YouTube is a lightweight, privacy-friendly way to showcase Y
 
 * Automatic detection of live broadcasts and scheduled upcoming streams
 * Smart sort order: live streams first, then all streams sorted by proximity to the current time — the most relevant broadcasts always appear first
-* Dedicated `[live_yt]` shortcode for live and upcoming content
+* Dedicated `[sdawchfo_live]` shortcode for live and upcoming content
 * Live badge with concurrent viewer count and pulse animation
 * Upcoming badge with scheduled start time countdown
 * 5-minute background polling keeps live status current (1-minute with Broadcast Boost)
@@ -52,10 +52,10 @@ SDAweb Channels for YouTube is a lightweight, privacy-friendly way to showcase Y
 
 Four shortcodes cover every use case:
 
-* `[channel_yt]` — Videos from a single channel (by id, handle, or label)
-* `[channels_yt]` — Multiple channels in grid, tabs, or slider layout
-* `[feed_yt]` — Combined feed mixing videos from all channels
-* `[live_yt]` — Live and upcoming streams with empty-state message
+* `[sdawchfo_channel]` — Videos from a single channel (by id, handle, or label)
+* `[sdawchfo_channels]` — Multiple channels in grid, tabs, or slider layout
+* `[sdawchfo_feed]` — Combined feed mixing videos from all channels
+* `[sdawchfo_live]` — Live and upcoming streams with empty-state message
 
 All shortcodes support these attributes: `count`, `columns`, `layout`, `sort`, `player`, `pagination`, `per_page`, `show_stats`, `show_duration`, `show_channel`, and `live_only`.
 
@@ -137,11 +137,11 @@ The plugin checks for live and upcoming broadcasts every 5 minutes using the You
 
 = Do live streams appear in regular shortcodes? =
 
-No. Live and upcoming streams are automatically excluded from `[channel_yt]`, `[channels_yt]`, and `[feed_yt]`. Use `[live_yt]` to display them separately, or add `live_only="true"` to any shortcode to show only live content.
+No. Live and upcoming streams are automatically excluded from `[sdawchfo_channel]`, `[sdawchfo_channels]`, and `[sdawchfo_feed]`. Use `[sdawchfo_live]` to display them separately, or add `live_only="true"` to any shortcode to show only live content.
 
 = How do I control the tab order? =
 
-Drag channels into the desired order on the Channels page. This order is used for tabs and sections site-wide. To set a different order on a specific page, list channel IDs in the shortcode: `[channels_yt layout="tabs" ids="UCabc,UCxyz"]`.
+Drag channels into the desired order on the Channels page. This order is used for tabs and sections site-wide. To set a different order on a specific page, list channel IDs in the shortcode: `[sdawchfo_channels layout="tabs" ids="UCabc,UCxyz"]`.
 
 = Can I display more than 50 videos? =
 
@@ -235,7 +235,7 @@ Vivaldi's mobile browser (both iOS and Android) includes a built-in tracker and 
 * Fixed duration calculation for videos longer than 24 hours
 * Fixed channel handle lookup using exact match instead of fuzzy LIKE
 * Fixed timezone mismatch between MySQL and PHP in cache staleness check
-* Fixed shortcode cache key collision between channels_yt and feed_yt
+* Fixed shortcode cache key collision between sdawchfo_channels and sdawchfo_feed
 * Fixed RSS feed priority in live check — new broadcasts no longer cut off at 50-video limit
 * Fixed purge of cached videos when all channel videos are made private
 * Fixed Test API Key button now tests the entered key, not the previously saved one
@@ -243,7 +243,7 @@ Vivaldi's mobile browser (both iOS and Android) includes a built-in tracker and 
 * Improved cron scheduling: delayed first run after activation to allow setup time
 * Added slider layout option to Gutenberg block
 * Added lightbox focus trap and focus restoration for keyboard accessibility
-* Added CSS custom property --ytc-card-bg for dark theme compatibility
+* Added CSS custom property --sdawchfo-card-bg for dark theme compatibility
 * Removed duplicate stopAllInline() function in frontend JS
 
 = 1.4.1 =
@@ -260,7 +260,7 @@ Vivaldi's mobile browser (both iOS and Android) includes a built-in tracker and 
 * Cron improvements: custom schedules, automatic reschedule on settings change, up to 3 channels refreshed per cron run
 * Added customizable labels: "Channels" heading and "Tap a channel to switch" hint
 * Added channel name truncation setting (show beginning or end) for the avatar strip
-* Fixed missing `ytc_one_minute` cron schedule registration that prevented Broadcast Boost from working
+* Fixed missing `sdawchfo_one_minute` cron schedule registration that prevented Broadcast Boost from working
 
 = 1.3.1 =
 * Live and upcoming streams are now sorted by proximity to the current time — streams closest to now appear first
@@ -269,7 +269,7 @@ Vivaldi's mobile browser (both iOS and Android) includes a built-in tracker and 
 
 = 1.3.0 =
 * Added live and upcoming stream support with automatic 5-minute status polling
-* Added `[live_yt]` shortcode for displaying live and upcoming broadcasts
+* Added `[sdawchfo_live]` shortcode for displaying live and upcoming broadcasts
 * Added `live_only` attribute to all shortcodes for filtering to live content
 * Added live badge with concurrent viewer count and pulse animation
 * Added upcoming badge with scheduled start time countdown
@@ -278,7 +278,7 @@ Vivaldi's mobile browser (both iOS and Android) includes a built-in tracker and 
 * Live and upcoming streams are now automatically excluded from regular shortcodes
 * Added customizable labels: upcoming, starts in, live for, no live videos
 * Added `per_page` shortcode attribute to control Load More batch size
-* Shortcode Builder: added `[live_yt]` type card and per-page selector
+* Shortcode Builder: added `[sdawchfo_live]` type card and per-page selector
 * Gutenberg block: added Live Only toggle in inspector panel
 * Database: added live_status, scheduled_at, actual_start_at, concurrent_viewers columns
 
@@ -333,7 +333,7 @@ New Auto player adapts to screen size (lightbox on desktop, inline on mobile). L
 Smarter live stream ordering: streams closest to the current time now appear first, so imminent broadcasts are no longer buried below old or far-future scheduled streams.
 
 = 1.3.0 =
-Live stream support: automatic detection of live and upcoming broadcasts, dedicated [live_yt] shortcode, RSS feed discovery, and import/export for easy migration.
+Live stream support: automatic detection of live and upcoming broadcasts, dedicated [sdawchfo_live] shortcode, RSS feed discovery, and import/export for easy migration.
 
 = 1.2.0 =
 Mobile experience upgrade: bottom sheet player, better touch navigation, and thumbnail loading fix for tabbed layouts.
