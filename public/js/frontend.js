@@ -852,12 +852,14 @@
             });
         }
 
+        var landscapeMobile = window.matchMedia('(orientation: landscape) and (max-height: 500px)');
+
         document.addEventListener('click', function(e) {
             var trigger = e.target.closest('.ytc-auto-trigger');
             if (!trigger) return;
             e.preventDefault();
 
-            if (window.innerWidth > autoBreakpoint) {
+            if (window.innerWidth > autoBreakpoint && !landscapeMobile.matches) {
                 // Wide screen — use lightbox.
                 var lightbox = document.getElementById('ytc-lightbox');
                 if (lightbox && lightbox._openLightbox) {
@@ -866,7 +868,7 @@
                     lightbox._openLightbox(videoId, title);
                 }
             } else {
-                // Narrow screen — play inline.
+                // Narrow screen or landscape mobile — play inline.
                 playInline(trigger);
             }
         });

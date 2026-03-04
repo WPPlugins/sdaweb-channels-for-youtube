@@ -1301,6 +1301,34 @@
         flex-direction: column;
         justify-content: center;
     }
+
+    /* Expand button always visible on touch (no hover) */
+    .ytc-expand-btn {
+        opacity: 0.85;
+    }
+
+    /* Lightbox: fit player within short viewport */
+    .ytc-lightbox-content {
+        width: 95%;
+        max-width: none;
+    }
+
+    .ytc-lightbox-player {
+        padding-bottom: 0;
+        height: 70vh;
+    }
+
+    .ytc-lightbox-close {
+        top: -32px;
+    }
+
+    .ytc-lightbox-footer {
+        margin: 6px 0 0;
+    }
+
+    .ytc-lightbox-title {
+        font-size: 13px;
+    }
 }
 
 @media (max-width: 480px) {

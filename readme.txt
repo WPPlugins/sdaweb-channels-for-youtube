@@ -4,7 +4,7 @@ Tags: youtube, video, channel, live stream, embed
 Requires at least: 5.8
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.4.5
+Stable tag: 1.4.6
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -204,6 +204,11 @@ Vivaldi's mobile browser (both iOS and Android) includes a built-in tracker and 
 
 == Changelog ==
 
+= 1.4.6 =
+* Fixed landscape mobile: auto player now uses inline playback instead of broken lightbox on phones in landscape
+* Fixed expand-to-lightbox button always visible on landscape mobile (no hover needed)
+* Added landscape-specific lightbox CSS so player fits within the short viewport
+
 = 1.4.5 =
 * Security: Channel reorder now uses $wpdb->update() to pass Plugin Check validation
 
@@ -302,6 +307,9 @@ Vivaldi's mobile browser (both iOS and Android) includes a built-in tracker and 
 * Initial release
 
 == Upgrade Notice ==
+
+= 1.4.6 =
+Fixes landscape mobile: play and lightbox buttons now work correctly on phones in landscape orientation.
 
 = 1.4.5 =
 Channel reorder SQL now passes Plugin Check security validation.
