@@ -48,5 +48,5 @@ if ( empty( $videos ) ) {
 </div>
 
 <?php if ( in_array( $player, array( 'lightbox', 'inline', 'auto' ), true ) ) :
-    SDAWCHFO_Shortcodes::render_template( 'lightbox' );
+    SDAWCHFO_Shortcodes::flag_lightbox();
 endif; ?>

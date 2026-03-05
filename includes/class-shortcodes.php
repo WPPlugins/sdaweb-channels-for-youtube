@@ -6,6 +6,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 class SDAWCHFO_Shortcodes {
 
     private static $has_shortcode = false;
+    private static $needs_lightbox = false;
 
     public static function register() {
         add_shortcode( 'sdawchfo_channel', array( __CLASS__, 'render_channel' ) );
@@ -17,6 +18,7 @@ class SDAWCHFO_Shortcodes {
         // We use wp_enqueue_scripts to register, and wp_footer as a late-enqueue fallback.
         add_action( 'wp_enqueue_scripts', array( __CLASS__, 'register_assets' ) );
         add_action( 'wp_footer', array( __CLASS__, 'maybe_enqueue_assets' ), 1 );
+        add_action( 'wp_footer', array( __CLASS__, 'maybe_render_lightbox' ), 20 );
     }
 
     /**
@@ -35,6 +37,22 @@ class SDAWCHFO_Shortcodes {
                 'stopVideo' => sdawchfo_label( 'stop_video' ),
             ),
         ) );
+    }
+
+    /**
+     * Flag that the lightbox markup is needed on this page.
+     */
+    public static function flag_lightbox() {
+        self::$needs_lightbox = true;
+    }
+
+    /**
+     * Render the lightbox markup in wp_footer, outside all theme containers.
+     */
+    public static function maybe_render_lightbox() {
+        if ( self::$needs_lightbox ) {
+            self::render_template( 'lightbox' );
+        }
     }
 
     /**

@@ -79,6 +79,7 @@ class SDAWCHFO_Plugin {
         $db_version = get_option( 'sdawchfo_db_version', '0' );
         if ( version_compare( $db_version, SDAWCHFO_VERSION, '<' ) ) {
             SDAWCHFO_DB::create_tables();
+            SDAWCHFO_Channel_Manager::clear_transients();
             update_option( 'sdawchfo_db_version', SDAWCHFO_VERSION );
         }
 

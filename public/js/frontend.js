@@ -71,10 +71,6 @@
         var lightbox = document.getElementById('sdawchfo-lightbox');
         if (!lightbox) return;
 
-        // Move lightbox to body to escape any stacking context created by
-        // theme containers (transform, filter, will-change break position:fixed).
-        document.body.appendChild(lightbox);
-
         var iframe    = document.getElementById('sdawchfo-lightbox-iframe');
         var titleEl   = document.getElementById('sdawchfo-lightbox-title');
         var counterEl = document.getElementById('sdawchfo-lightbox-counter');
@@ -193,6 +189,9 @@
             previousFocus = document.activeElement;
             lightbox.hidden = false;
             document.body.style.overflow = 'hidden';
+            // Neutralize any CSS transform on body (e.g. vc_transform from themes)
+            // so that position:fixed on the lightbox works correctly.
+            document.body.style.setProperty('transform', 'none', 'important');
             // Focus the close button for keyboard users.
             var closeBtn = lightbox.querySelector('.sdawchfo-lightbox-close');
             if (closeBtn) closeBtn.focus();
@@ -203,6 +202,7 @@
             iframe.src = '';
             lightbox.hidden = true;
             document.body.style.overflow = '';
+            document.body.style.removeProperty('transform');
             currentIndex = -1;
             // Reset any drag-induced inline styles
             if (content) {

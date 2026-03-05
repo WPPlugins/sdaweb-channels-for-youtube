@@ -4,7 +4,7 @@ Tags: youtube, video, channel, live stream, embed
 Requires at least: 5.8
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.4.10
+Stable tag: 1.4.11
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -205,6 +205,11 @@ As of version 1.4.9, the plugin uses YouTube's privacy-enhanced embed domain (`y
 
 == Changelog ==
 
+= 1.4.11 =
+* Fixed lightbox not visible on themes with CSS transform on body (e.g. The7, Visual Composer vc_transform)
+* Lightbox now rendered via wp_footer outside all theme containers
+* Shortcode transient caches are cleared automatically on plugin upgrade
+
 = 1.4.10 =
 * Fixed lightbox not appearing on themes that use CSS transforms on content containers (stacking context issue)
 
@@ -324,6 +329,9 @@ As of version 1.4.9, the plugin uses YouTube's privacy-enhanced embed domain (`y
 * Initial release
 
 == Upgrade Notice ==
+
+= 1.4.11 =
+Fixes lightbox not visible on themes with CSS transform on body (The7, Visual Composer). Lightbox now renders outside all theme containers.
 
 = 1.4.10 =
 Fixes lightbox player not appearing on themes with CSS transforms on content wrappers.
