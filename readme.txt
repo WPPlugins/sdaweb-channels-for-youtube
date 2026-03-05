@@ -4,7 +4,7 @@ Tags: youtube, video, channel, live stream, embed
 Requires at least: 5.8
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.4.9
+Stable tag: 1.4.10
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -205,6 +205,9 @@ As of version 1.4.9, the plugin uses YouTube's privacy-enhanced embed domain (`y
 
 == Changelog ==
 
+= 1.4.10 =
+* Fixed lightbox not appearing on themes that use CSS transforms on content containers (stacking context issue)
+
 = 1.4.9 =
 * Switched YouTube embeds to privacy-enhanced domain (youtube-nocookie.com) for better compatibility with privacy-focused browsers like Vivaldi
 * Updated FAQ for Vivaldi playback
@@ -321,6 +324,9 @@ As of version 1.4.9, the plugin uses YouTube's privacy-enhanced embed domain (`y
 * Initial release
 
 == Upgrade Notice ==
+
+= 1.4.10 =
+Fixes lightbox player not appearing on themes with CSS transforms on content wrappers.
 
 = 1.4.9 =
 YouTube embeds now use the privacy-enhanced youtube-nocookie.com domain, fixing playback in Vivaldi and other privacy-focused browsers.

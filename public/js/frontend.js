@@ -71,6 +71,10 @@
         var lightbox = document.getElementById('sdawchfo-lightbox');
         if (!lightbox) return;
 
+        // Move lightbox to body to escape any stacking context created by
+        // theme containers (transform, filter, will-change break position:fixed).
+        document.body.appendChild(lightbox);
+
         var iframe    = document.getElementById('sdawchfo-lightbox-iframe');
         var titleEl   = document.getElementById('sdawchfo-lightbox-title');
         var counterEl = document.getElementById('sdawchfo-lightbox-counter');
