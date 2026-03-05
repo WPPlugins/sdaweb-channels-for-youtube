@@ -477,7 +477,7 @@
         formData.append('sdawchfo_import_file', file);
 
         $btn.prop('disabled', true);
-        $status.text('Importing...').css('color', '').removeClass('success error');
+        $status.text(sdawchfoAdmin.i18n.importing).css('color', '').removeClass('success error');
 
         $.ajax({
             url: sdawchfoAdmin.ajaxUrl,
@@ -491,12 +491,12 @@
                     $status.text(response.data.message).css('color', '#00a32a');
                     setTimeout(function() { location.reload(); }, 2000);
                 } else {
-                    $status.text(response.data || 'Import failed.').css('color', '#d63638');
+                    $status.text(response.data || sdawchfoAdmin.i18n.importFailed).css('color', '#d63638');
                 }
             },
             error: function() {
                 $btn.prop('disabled', false);
-                $status.text('Import failed.').css('color', '#d63638');
+                $status.text(sdawchfoAdmin.i18n.importFailed).css('color', '#d63638');
             }
         });
     });

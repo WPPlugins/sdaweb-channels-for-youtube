@@ -8,7 +8,7 @@
         if (!/^[a-zA-Z0-9_-]{11}$/.test(videoId)) {
             return '';
         }
-        return 'https://www.youtube.com/embed/' + videoId + '?autoplay=1&rel=0&mute=' + (isMuted ? '1' : '0');
+        return 'https://www.youtube-nocookie.com/embed/' + videoId + '?autoplay=1&rel=0&mute=' + (isMuted ? '1' : '0');
     }
 
     function stopAllInline() {
@@ -805,7 +805,7 @@
                 }
             })
             .catch(function() {
-                btn.textContent = 'Load More';
+                btn.textContent = sdawchfoFront.labels.loadMore;
                 btn.disabled = false;
             });
         });

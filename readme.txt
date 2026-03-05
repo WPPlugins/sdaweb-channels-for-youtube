@@ -4,7 +4,7 @@ Tags: youtube, video, channel, live stream, embed
 Requires at least: 5.8
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.4.8
+Stable tag: 1.4.9
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -79,6 +79,7 @@ All shortcodes support these attributes: `count`, `columns`, `layout`, `sort`, `
 * All video data is cached in your local database
 * Visitor page views make zero external API calls
 * No cookies are set and no visitor data is sent to third parties
+* YouTube embeds use the privacy-enhanced `youtube-nocookie.com` domain
 * YouTube embeds load only when a visitor clicks play
 
 == Third-Party Services ==
@@ -189,9 +190,9 @@ WordPress uses a pseudo-cron that only runs when someone visits your site, which
 
 The plugin's Settings page shows your current cron status and provides the exact command for your site.
 
-= Videos don't play in Vivaldi on iOS. What's wrong? =
+= Videos don't play in Vivaldi. What's wrong? =
 
-Vivaldi's mobile browser (both iOS and Android) includes a built-in tracker and ad blocker. When enabled, this blocker can prevent YouTube embeds from loading because it blocks third-party scripts and cookies that the YouTube iframe player requires. Other mobile browsers like Safari and Chrome do not have this issue. To fix playback in Vivaldi, tap the shield icon in the address bar and disable the blocker for your site. This is a browser-level restriction, not a plugin bug.
+As of version 1.4.9, the plugin uses YouTube's privacy-enhanced embed domain (`youtube-nocookie.com`) which resolves most Vivaldi playback issues. If you still experience problems, Vivaldi's built-in tracker and ad blocker may be blocking the embed. Click the shield icon in the address bar and disable the blocker for your site.
 
 == Screenshots ==
 
@@ -203,6 +204,10 @@ Vivaldi's mobile browser (both iOS and Android) includes a built-in tracker and 
 6. Admin settings page with customizable labels
 
 == Changelog ==
+
+= 1.4.9 =
+* Switched YouTube embeds to privacy-enhanced domain (youtube-nocookie.com) for better compatibility with privacy-focused browsers like Vivaldi
+* Updated FAQ for Vivaldi playback
 
 = 1.4.8 =
 * Fixed shortcode reference: player attribute default now correctly shows "auto" instead of "lightbox"
@@ -316,6 +321,9 @@ Vivaldi's mobile browser (both iOS and Android) includes a built-in tracker and 
 * Initial release
 
 == Upgrade Notice ==
+
+= 1.4.9 =
+YouTube embeds now use the privacy-enhanced youtube-nocookie.com domain, fixing playback in Vivaldi and other privacy-focused browsers.
 
 = 1.4.8 =
 Fixes incorrect player default in admin shortcode reference. Adds Getting Started guide for new users on the Dashboard.

@@ -116,5 +116,6 @@ class SDAWCHFO_DB {
         delete_option( 'sdawchfo_db_version' );
         delete_option( 'sdawchfo_labels' );
         delete_option( 'sdawchfo_styles' );
+        delete_option( 'sdawchfo_boost' );
     }
 }

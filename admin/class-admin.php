@@ -269,6 +269,8 @@ class SDAWCHFO_Admin {
                 'error'              => __( 'An error occurred.', 'sdaweb-channels-for-youtube' ),
                 'refreshingProgress' => __( 'Refreshing channel {progress}...', 'sdaweb-channels-for-youtube' ),
                 'refreshAllDone'     => __( 'All channels refreshed. {videos} videos fetched. {errors} errors.', 'sdaweb-channels-for-youtube' ),
+                'importing'          => __( 'Importing...', 'sdaweb-channels-for-youtube' ),
+                'importFailed'       => __( 'Import failed.', 'sdaweb-channels-for-youtube' ),
             ),
         ) );
     }
@@ -607,16 +609,16 @@ class SDAWCHFO_Admin {
         if ( ! empty( $data['settings'] ) && is_array( $data['settings'] ) ) {
             $s = $data['settings'];
             if ( isset( $s['default_count'] ) ) {
-                update_option( 'sdawchfo_default_count', absint( $s['default_count'] ) );
+                update_option( 'sdawchfo_default_count', self::sanitize_default_count( $s['default_count'] ) );
             }
             if ( isset( $s['default_layout'] ) ) {
-                update_option( 'sdawchfo_default_layout', sanitize_text_field( $s['default_layout'] ) );
+                update_option( 'sdawchfo_default_layout', self::sanitize_default_layout( $s['default_layout'] ) );
             }
             if ( isset( $s['cache_interval'] ) ) {
-                update_option( 'sdawchfo_cache_interval', absint( $s['cache_interval'] ) );
+                update_option( 'sdawchfo_cache_interval', self::sanitize_cache_interval( $s['cache_interval'] ) );
             }
             if ( isset( $s['thumbnail_quality'] ) ) {
-                update_option( 'sdawchfo_thumbnail_quality', sanitize_text_field( $s['thumbnail_quality'] ) );
+                update_option( 'sdawchfo_thumbnail_quality', self::sanitize_thumbnail_quality( $s['thumbnail_quality'] ) );
             }
             if ( isset( $s['labels'] ) && is_array( $s['labels'] ) ) {
                 update_option( 'sdawchfo_labels', self::sanitize_labels( $s['labels'] ) );

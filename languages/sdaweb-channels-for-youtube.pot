@@ -2,7 +2,7 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: SDAweb Channels for YouTube 1.4.8\n"
+"Project-Id-Version: SDAweb Channels for YouTube 1.4.9\n"
 "Report-Msgid-Bugs-To: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -678,9 +678,17 @@ msgstr ""
 msgid "Import / Export"
 msgstr ""
 
+#: admin/class-admin.php:272
+msgid "Import failed."
+msgstr ""
+
 #, php-format
 #: admin/class-admin.php:578
 msgid "Import complete. %1$d channels imported, %2$d skipped (already exist). Settings restored. Refresh channels to fetch videos."
+msgstr ""
+
+#: admin/class-admin.php:271
+msgid "Importing..."
 msgstr ""
 
 #: admin/views/settings-page.php:695
