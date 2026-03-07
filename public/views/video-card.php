@@ -30,7 +30,8 @@ $is_lightbox = $player === 'lightbox';
 $is_inline   = $player === 'inline';
 $is_auto     = $player === 'auto';
 ?>
-<div class="sdawchfo-video-card" data-video-id="<?php echo esc_attr( $video->video_id ); ?>">
+<?php $card_live_status = isset( $video->live_status ) ? $video->live_status : 'none'; ?>
+<div class="sdawchfo-video-card" data-video-id="<?php echo esc_attr( $video->video_id ); ?>"<?php if ( in_array( $card_live_status, array( 'live', 'upcoming' ), true ) ) echo ' data-live-status="' . esc_attr( $card_live_status ) . '"'; ?>>
     <div class="sdawchfo-thumbnail-wrap">
         <?php if ( $is_auto ) : ?>
             <a href="#" class="sdawchfo-auto-trigger" data-video-id="<?php echo esc_attr( $video->video_id ); ?>"
@@ -63,6 +64,14 @@ $is_auto     = $player === 'auto';
                 </svg>
             </button>
         <?php endif; ?>
+
+        <a href="<?php echo esc_url( $youtube_url ); ?>" class="sdawchfo-yt-link"
+           target="_blank" rel="noopener noreferrer"
+           aria-label="<?php echo esc_attr( sdawchfo_label( 'watch_on_yt' ) ); ?>">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                <path d="M21.58 7.19c-.23-.86-.91-1.54-1.77-1.77C18.25 5 12 5 12 5s-6.25 0-7.81.42c-.86.23-1.54.91-1.77 1.77C2 8.75 2 12 2 12s0 3.25.42 4.81c.23.86.91 1.54 1.77 1.77C5.75 19 12 19 12 19s6.25 0 7.81-.42c.86-.23 1.54-.91 1.77-1.77C22 15.25 22 12 22 12s0-3.25-.42-4.81zM10 15V9l5.2 3L10 15z"/>
+            </svg>
+        </a>
 
         <?php
         $live_status = isset( $video->live_status ) ? $video->live_status : 'none';

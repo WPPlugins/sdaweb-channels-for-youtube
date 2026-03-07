@@ -616,10 +616,35 @@ class SDAWCHFO_Shortcodes {
                 'sort'             => 'recent',
             );
 
-            self::render_template( 'grid', array(
-                'videos' => $videos,
-                'atts'   => $display_atts,
-            ) );
+            // Separate live and upcoming videos.
+            $live_videos     = array();
+            $upcoming_videos = array();
+            foreach ( $videos as $v ) {
+                $status = isset( $v->live_status ) ? $v->live_status : 'none';
+                if ( 'live' === $status ) {
+                    $live_videos[] = $v;
+                } else {
+                    $upcoming_videos[] = $v;
+                }
+            }
+
+            if ( ! empty( $live_videos ) ) {
+                if ( ! empty( $upcoming_videos ) ) {
+                    echo '<h3 class="sdawchfo-live-section-heading">' . esc_html( sdawchfo_label( 'live_now' ) ) . '</h3>';
+                }
+                self::render_template( 'grid', array(
+                    'videos' => $live_videos,
+                    'atts'   => $display_atts,
+                ) );
+            }
+
+            if ( ! empty( $upcoming_videos ) ) {
+                echo '<h3 class="sdawchfo-live-section-heading sdawchfo-upcoming-heading">' . esc_html( sdawchfo_label( 'coming_up' ) ) . '</h3>';
+                self::render_template( 'grid', array(
+                    'videos' => $upcoming_videos,
+                    'atts'   => $display_atts,
+                ) );
+            }
         }
         echo '</div>';
 

@@ -4,7 +4,7 @@ Tags: youtube, video, channel, live stream, embed
 Requires at least: 5.8
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.4.11
+Stable tag: 1.4.12
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -204,6 +204,15 @@ As of version 1.4.9, the plugin uses YouTube's privacy-enhanced embed domain (`y
 6. Admin settings page with customizable labels
 
 == Changelog ==
+
+= 1.4.12 =
+* Added YouTube link button on video cards — opens video on YouTube in a new tab
+* Live shortcode now groups live and upcoming streams with section headings
+* Compact horizontal card layout for live streams on mobile (≤600px)
+* Lightbox playlist now scoped to the nearest container — navigates only within the same grid/section
+* Swipe hints in lightbox now show clean arrows instead of hand icons
+* Added bottom padding to live-wrap to prevent overlap with external accessibility widgets
+* New translatable labels: "Watch on YouTube", "Live now", "Coming up"
 
 = 1.4.11 =
 * Fixed lightbox not visible on themes with CSS transform on body (e.g. The7, Visual Composer vc_transform)

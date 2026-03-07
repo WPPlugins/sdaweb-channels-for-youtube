@@ -97,10 +97,13 @@
             return mobileQuery.matches;
         }
 
+        var playlistScope = null;
+
         function collectPlaylist() {
             playlist = [];
             var seen = {};
-            var triggers = document.querySelectorAll('.sdawchfo-lightbox-trigger');
+            var scope = playlistScope || document;
+            var triggers = scope.querySelectorAll('.sdawchfo-lightbox-trigger');
             triggers.forEach(function(el) {
                 var videoId = el.getAttribute('data-video-id');
                 if (videoId && !seen[videoId]) {
@@ -136,9 +139,8 @@
         var swipeHintShown = false;
         var player = lightbox.querySelector('.sdawchfo-lightbox-player');
 
-        var svgHand = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 1a2 2 0 0 1 2 2v5a2 2 0 0 1 4 0v2a2 2 0 0 1 4 0v3c0 4.418-3.582 8-8 8h-1c-3.866 0-7-3.134-7-7v-4a2 2 0 0 1 4 0V3a2 2 0 0 1 2-2z"/></svg>';
-        var svgArrowLeft  = '<svg class="sdawchfo-swipe-hint-arrow" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5"/><path d="M12 5l-7 7 7 7"/></svg>';
-        var svgArrowRight = '<svg class="sdawchfo-swipe-hint-arrow" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>';
+        var svgArrowLeft  = '<svg class="sdawchfo-swipe-hint-arrow" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5"/><path d="M12 5l-7 7 7 7"/></svg>';
+        var svgArrowRight = '<svg class="sdawchfo-swipe-hint-arrow" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>';
 
         function showSwipeHint() {
             if (swipeHintShown || !player) return;
@@ -149,11 +151,11 @@
 
             var hintLeft = document.createElement('div');
             hintLeft.className = 'sdawchfo-swipe-hint sdawchfo-swipe-hint-left';
-            hintLeft.innerHTML = svgArrowLeft + svgHand;
+            hintLeft.innerHTML = svgArrowLeft;
 
             var hintRight = document.createElement('div');
             hintRight.className = 'sdawchfo-swipe-hint sdawchfo-swipe-hint-right';
-            hintRight.innerHTML = svgHand + svgArrowRight;
+            hintRight.innerHTML = svgArrowRight;
 
             player.appendChild(hintLeft);
             player.appendChild(hintRight);
@@ -248,8 +250,9 @@
             }
         }
 
-        // Expose openLightbox for the auto player.
+        // Expose openLightbox and scope setter for the auto player.
         lightbox._openLightbox = openLightbox;
+        lightbox._setScope = function(scope) { playlistScope = scope; };
 
         // Delegate click events for lightbox triggers.
         document.addEventListener('click', function(e) {
@@ -258,6 +261,9 @@
                 e.preventDefault();
                 var videoId = trigger.getAttribute('data-video-id');
                 var title   = trigger.getAttribute('data-title');
+                // Scope playlist to the nearest grid/slider/live-wrap container.
+                var container = trigger.closest('.sdawchfo-live-wrap, .sdawchfo-grid, .sdawchfo-slider-track, .sdawchfo-tab-panel');
+                playlistScope = container || document;
                 openLightbox(videoId, title);
             }
         });
@@ -869,6 +875,8 @@
                 if (lightbox && lightbox._openLightbox) {
                     var videoId = trigger.getAttribute('data-video-id');
                     var title = trigger.getAttribute('data-title') || '';
+                    var container = trigger.closest('.sdawchfo-live-wrap, .sdawchfo-grid, .sdawchfo-slider-track, .sdawchfo-tab-panel');
+                    lightbox._setScope(container || document);
                     lightbox._openLightbox(videoId, title);
                 }
             } else {

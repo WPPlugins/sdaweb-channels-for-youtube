@@ -2,7 +2,7 @@
 /**
  * Plugin Name: SDAweb Channels for YouTube
  * Description: Curate YouTube channels and display their videos on your site with grids, tabs, and lightbox playback.
- * Version:     1.4.11
+ * Version:     1.4.12
  * Author:      SDAweb.no — Vinjar Romsvik, Christer Andvik, Rune Stavdal
  * Author URI:  https://sdaweb.no
  * License:     GPL-2.0-or-later
@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-define( 'SDAWCHFO_VERSION', '1.4.11' );
+define( 'SDAWCHFO_VERSION', '1.4.12' );
 define( 'SDAWCHFO_PLUGIN_FILE', __FILE__ );
 define( 'SDAWCHFO_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'SDAWCHFO_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
@@ -58,6 +58,9 @@ function sdawchfo_label( $key ) {
             'live_for'       => __( 'Live for {time}', 'sdaweb-channels-for-youtube' ),
             'channels'       => __( 'Channels', 'sdaweb-channels-for-youtube' ),
             'avatar_hint'    => __( 'Tap a channel to switch', 'sdaweb-channels-for-youtube' ),
+            'watch_on_yt'    => __( 'Watch on YouTube', 'sdaweb-channels-for-youtube' ),
+            'live_now'       => __( 'Live now', 'sdaweb-channels-for-youtube' ),
+            'coming_up'      => __( 'Coming up', 'sdaweb-channels-for-youtube' ),
         );
         $saved  = get_option( 'sdawchfo_labels', array() );
         $labels = array_merge( $defaults, array_filter( (array) $saved, function( $v ) { return '' !== $v; } ) );
