@@ -4,7 +4,7 @@ Tags: youtube, video, channel, live stream, embed
 Requires at least: 5.8
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.4.12
+Stable tag: 1.4.13
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -204,6 +204,12 @@ As of version 1.4.9, the plugin uses YouTube's privacy-enhanced embed domain (`y
 6. Admin settings page with customizable labels
 
 == Changelog ==
+
+= 1.4.13 =
+* Play button redesigned: YouTube-style dark rounded rectangle, turns red on hover — visible on all thumbnail backgrounds
+* Subtle dark scrim overlay on thumbnails for guaranteed contrast on icons and badges
+* YouTube link icon moved to top-right, always visible with drop-shadow, turns red on hover
+* YouTube link icon enlarged (20px) with native tooltip on hover
 
 = 1.4.12 =
 * Added YouTube link button on video cards — opens video on YouTube in a new tab

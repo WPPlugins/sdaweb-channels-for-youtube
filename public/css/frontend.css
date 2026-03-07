@@ -38,6 +38,7 @@
     inset: 0;
     display: block;
     text-decoration: none;
+    z-index: 2;
 }
 
 .sdawchfo-thumbnail {
@@ -58,36 +59,50 @@
     opacity: 1;
 }
 
-/* Play button overlay — frosted glass circle */
+/* Subtle scrim over thumbnail for guaranteed icon contrast */
+.sdawchfo-thumbnail-wrap::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.12);
+    pointer-events: none;
+    z-index: 1;
+    transition: background 0.2s ease;
+}
+
+.sdawchfo-thumbnail-wrap:hover::after {
+    background: rgba(0, 0, 0, 0.18);
+}
+
+/* Play button overlay — YouTube-style rounded rectangle */
 .sdawchfo-play-btn {
     position: absolute;
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.3);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
+    width: 68px;
+    height: 48px;
+    border-radius: 14px;
+    background: rgba(0, 0, 0, 0.65);
     display: flex;
     align-items: center;
     justify-content: center;
-    opacity: 0.85;
-    transition: opacity 0.2s ease, background 0.2s ease;
+    opacity: 0.9;
+    transition: opacity 0.25s cubic-bezier(0, 0, 0.2, 1), background 0.25s cubic-bezier(0, 0, 0.2, 1);
     pointer-events: none;
+    z-index: 2;
+    filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.3));
 }
 
 .sdawchfo-thumbnail-wrap:hover .sdawchfo-play-btn {
     opacity: 1;
-    background: rgba(255, 255, 255, 0.5);
+    background: #f00;
 }
 
 .sdawchfo-play-btn svg {
-    width: 18px;
-    height: 18px;
-    margin-left: 2px;
-    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.3));
+    width: 22px;
+    height: 22px;
+    margin-left: 3px;
 }
 
 /* Duration badge */
@@ -95,6 +110,7 @@
     position: absolute;
     bottom: 8px;
     right: 8px;
+    z-index: 2;
     background: rgba(0, 0, 0, 0.8);
     color: #fff;
     font-size: 12px;
@@ -109,6 +125,7 @@
     position: absolute;
     bottom: 8px;
     left: 8px;
+    z-index: 2;
     background: #e53e3e;
     color: #fff;
     font-size: 11px;
@@ -146,6 +163,7 @@
     position: absolute;
     bottom: 8px;
     left: 8px;
+    z-index: 2;
     background: #3182ce;
     color: #fff;
     font-size: 11px;
@@ -230,6 +248,7 @@
     position: absolute;
     top: 8px;
     left: 8px;
+    z-index: 2;
     background: rgba(0, 0, 0, 0.7);
     color: #fff;
     font-size: 11px;
@@ -673,23 +692,24 @@
     display: none;
 }
 
-/* YouTube external link */
+/* YouTube external link — top-right, always visible */
 .sdawchfo-yt-link {
     position: absolute;
     top: 8px;
     right: 8px;
     z-index: 3;
-    background: rgba(0, 0, 0, 0.7);
+    background: none;
     color: #fff;
-    width: 32px;
-    height: 32px;
+    width: 28px;
+    height: 28px;
     border-radius: 4px;
     display: flex;
     align-items: center;
     justify-content: center;
-    opacity: 0;
-    transition: opacity 0.2s, background 0.2s;
+    opacity: 0.75;
+    transition: opacity 0.2s, transform 0.2s;
     text-decoration: none;
+    filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.6));
 }
 
 /* When expand button is also present, stack YouTube link below it */
@@ -702,20 +722,13 @@
 }
 
 .sdawchfo-yt-link:hover {
-    background: #cc0000;
+    opacity: 1;
+    transform: scale(1.15);
     color: #fff;
 }
 
-/* Always show YouTube link on live/upcoming cards */
-.sdawchfo-video-card[data-live-status] .sdawchfo-yt-link {
-    opacity: 0.85;
-}
-
-/* Touch devices: always show YouTube link */
-@media (pointer: coarse) {
-    .sdawchfo-yt-link {
-        opacity: 0.85;
-    }
+.sdawchfo-yt-link:hover svg {
+    fill: #f00;
 }
 
 /* Hide YouTube link when inline video is playing */
