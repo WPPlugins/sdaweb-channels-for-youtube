@@ -2,7 +2,7 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: SDAweb Channels for YouTube 1.4.14\n"
+"Project-Id-Version: SDAweb Channels for YouTube 1.4.15\n"
 "Report-Msgid-Bugs-To: \n"
 "Last-Translator: \n"
 "Language-Team: \n"

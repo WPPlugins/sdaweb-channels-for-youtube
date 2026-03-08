@@ -167,8 +167,9 @@ class SDAWCHFO_Video_Manager {
         if ( $args['live_only'] ) {
             $where .= " AND live_status IN ('live','upcoming')";
             // Exclude stale entries: upcoming older than 6h, live older than 24h.
-            $where .= " AND NOT (live_status = 'upcoming' AND scheduled_at IS NOT NULL AND scheduled_at < DATE_SUB(NOW(), INTERVAL 6 HOUR))";
-            $where .= " AND NOT (live_status = 'live' AND actual_start_at IS NOT NULL AND actual_start_at < DATE_SUB(NOW(), INTERVAL 24 HOUR))";
+            // Uses COALESCE to fall back to published_at when scheduled_at/actual_start_at is NULL.
+            $where .= " AND NOT (live_status = 'upcoming' AND COALESCE(scheduled_at, published_at) < DATE_SUB(NOW(), INTERVAL 6 HOUR))";
+            $where .= " AND NOT (live_status = 'live' AND COALESCE(actual_start_at, published_at) < DATE_SUB(NOW(), INTERVAL 24 HOUR))";
         } elseif ( ! empty( $args['live_status'] ) ) {
             $where .= ' AND live_status = %s';
             $params[] = $args['live_status'];
@@ -326,9 +327,19 @@ class SDAWCHFO_Video_Manager {
             "UPDATE {$table} SET live_status = 'none', is_live = 0 WHERE live_status = 'upcoming' AND scheduled_at IS NOT NULL AND scheduled_at < DATE_SUB(NOW(), INTERVAL 6 HOUR)"
         );
 
+        // Upcoming streams with no scheduled_at — fall back to published_at (6 hours).
+        $affected += (int) $wpdb->query(
+            "UPDATE {$table} SET live_status = 'none', is_live = 0 WHERE live_status = 'upcoming' AND scheduled_at IS NULL AND published_at < DATE_SUB(NOW(), INTERVAL 6 HOUR)"
+        );
+
         // Live streams that started more than 24 hours ago.
         $affected += (int) $wpdb->query(
             "UPDATE {$table} SET live_status = 'none', is_live = 0 WHERE live_status = 'live' AND actual_start_at IS NOT NULL AND actual_start_at < DATE_SUB(NOW(), INTERVAL 24 HOUR)"
+        );
+
+        // Live streams with no actual_start_at — fall back to published_at (24 hours).
+        $affected += (int) $wpdb->query(
+            "UPDATE {$table} SET live_status = 'none', is_live = 0 WHERE live_status = 'live' AND actual_start_at IS NULL AND published_at < DATE_SUB(NOW(), INTERVAL 24 HOUR)"
         );
         // phpcs:enable
 
