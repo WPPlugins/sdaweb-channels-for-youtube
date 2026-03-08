@@ -4,7 +4,7 @@ Tags: youtube, video, channel, live stream, embed
 Requires at least: 5.8
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.4.13
+Stable tag: 1.4.14
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -204,6 +204,11 @@ As of version 1.4.9, the plugin uses YouTube's privacy-enhanced embed domain (`y
 6. Admin settings page with customizable labels
 
 == Changelog ==
+
+= 1.4.14 =
+* Fix: stale upcoming/live streams now auto-expire — upcoming resets after 6 hours past scheduled time, live resets after 24 hours
+* Stale guard runs on every live check cron cycle as a safety net against missed API updates
+* Shortcode query also filters out stale entries for instant effect without waiting for cron
 
 = 1.4.13 =
 * Play button redesigned: YouTube-style dark rounded rectangle, turns red on hover — visible on all thumbnail backgrounds

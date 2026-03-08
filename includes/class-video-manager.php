@@ -166,6 +166,9 @@ class SDAWCHFO_Video_Manager {
 
         if ( $args['live_only'] ) {
             $where .= " AND live_status IN ('live','upcoming')";
+            // Exclude stale entries: upcoming older than 6h, live older than 24h.
+            $where .= " AND NOT (live_status = 'upcoming' AND scheduled_at IS NOT NULL AND scheduled_at < DATE_SUB(NOW(), INTERVAL 6 HOUR))";
+            $where .= " AND NOT (live_status = 'live' AND actual_start_at IS NOT NULL AND actual_start_at < DATE_SUB(NOW(), INTERVAL 24 HOUR))";
         } elseif ( ! empty( $args['live_status'] ) ) {
             $where .= ' AND live_status = %s';
             $params[] = $args['live_status'];
@@ -300,6 +303,36 @@ class SDAWCHFO_Video_Manager {
         $table = esc_sql( SDAWCHFO_DB::videos_table() );
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
         return $wpdb->get_col( "SELECT video_id FROM {$table} WHERE published_at >= DATE_SUB(NOW(), INTERVAL 48 HOUR)" );
+    }
+
+    /**
+     * Expire stale live/upcoming statuses that the API failed to update.
+     *
+     * Upcoming streams whose scheduled_at is more than 6 hours in the past,
+     * and live streams whose actual_start_at is more than 24 hours in the past,
+     * are almost certainly finished. Reset them to 'none' as a safety net.
+     *
+     * @return int Number of rows updated.
+     */
+    public static function expire_stale_live_statuses() {
+        global $wpdb;
+        $table = esc_sql( SDAWCHFO_DB::videos_table() );
+
+        // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+        $affected = 0;
+
+        // Upcoming streams that should have started more than 6 hours ago.
+        $affected += (int) $wpdb->query(
+            "UPDATE {$table} SET live_status = 'none', is_live = 0 WHERE live_status = 'upcoming' AND scheduled_at IS NOT NULL AND scheduled_at < DATE_SUB(NOW(), INTERVAL 6 HOUR)"
+        );
+
+        // Live streams that started more than 24 hours ago.
+        $affected += (int) $wpdb->query(
+            "UPDATE {$table} SET live_status = 'none', is_live = 0 WHERE live_status = 'live' AND actual_start_at IS NOT NULL AND actual_start_at < DATE_SUB(NOW(), INTERVAL 24 HOUR)"
+        );
+        // phpcs:enable
+
+        return $affected;
     }
 
     /**

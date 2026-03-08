@@ -340,6 +340,12 @@ class SDAWCHFO_Cache {
             set_transient( 'sdawchfo_last_live_check', $now, HOUR_IN_SECONDS );
         }
 
+        // 0. Expire stale live/upcoming entries that the API missed.
+        $expired = SDAWCHFO_Video_Manager::expire_stale_live_statuses();
+        if ( $expired > 0 ) {
+            self::clear_transients();
+        }
+
         // 1. Gather known live/upcoming + recent video IDs from DB.
         $live_ids   = SDAWCHFO_Video_Manager::get_live_video_ids();
         $recent_ids = SDAWCHFO_Video_Manager::get_recent_video_ids();
