@@ -628,8 +628,12 @@ class SDAWCHFO_Shortcodes {
                 }
             }
 
+            $saved_labels     = get_option( 'sdawchfo_labels', array() );
+            $show_live_now    = ! isset( $saved_labels['show_live_now_heading'] ) || '1' === $saved_labels['show_live_now_heading'];
+            $show_coming_up   = ! isset( $saved_labels['show_coming_up_heading'] ) || '1' === $saved_labels['show_coming_up_heading'];
+
             if ( ! empty( $live_videos ) ) {
-                if ( ! empty( $upcoming_videos ) ) {
+                if ( $show_live_now && ! empty( $upcoming_videos ) ) {
                     echo '<h3 class="sdawchfo-live-section-heading">' . esc_html( sdawchfo_label( 'live_now' ) ) . '</h3>';
                 }
                 self::render_template( 'grid', array(
@@ -639,7 +643,9 @@ class SDAWCHFO_Shortcodes {
             }
 
             if ( ! empty( $upcoming_videos ) ) {
-                echo '<h3 class="sdawchfo-live-section-heading sdawchfo-upcoming-heading">' . esc_html( sdawchfo_label( 'coming_up' ) ) . '</h3>';
+                if ( $show_coming_up ) {
+                    echo '<h3 class="sdawchfo-live-section-heading sdawchfo-upcoming-heading">' . esc_html( sdawchfo_label( 'coming_up' ) ) . '</h3>';
+                }
                 self::render_template( 'grid', array(
                     'videos' => $upcoming_videos,
                     'atts'   => $display_atts,

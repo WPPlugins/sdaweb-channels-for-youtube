@@ -225,7 +225,12 @@ if ( ! defined( 'ABSPATH' ) ) {
         $label_descriptions = array(
             'upcoming'   => __( 'Badge text shown on upcoming stream thumbnails.', 'sdaweb-channels-for-youtube' ),
             'coming_up'  => __( 'Section heading displayed above the list of upcoming streams.', 'sdaweb-channels-for-youtube' ),
-            'live_now'   => __( 'Badge text shown on live stream thumbnails.', 'sdaweb-channels-for-youtube' ),
+            'live_now'   => __( 'Section heading displayed above live streams (only shown when both live and upcoming exist).', 'sdaweb-channels-for-youtube' ),
+        );
+
+        $label_toggles = array(
+            'live_now'   => 'show_live_now_heading',
+            'coming_up'  => 'show_coming_up_heading',
         );
         ?>
         <table class="form-table">
@@ -241,6 +246,16 @@ if ( ! defined( 'ABSPATH' ) ) {
                                value="<?php echo esc_attr( isset( $saved_labels[ $key ] ) ? $saved_labels[ $key ] : '' ); ?>"
                                placeholder="<?php echo esc_attr( $default ); ?>"
                                class="regular-text" />
+                        <?php if ( isset( $label_toggles[ $key ] ) ) :
+                            $toggle_key = $label_toggles[ $key ];
+                            $is_checked = isset( $saved_labels[ $toggle_key ] ) ? ( '1' === $saved_labels[ $toggle_key ] ) : true;
+                        ?>
+                            <label style="margin-left: 8px;">
+                                <input type="hidden" name="sdawchfo_labels[<?php echo esc_attr( $toggle_key ); ?>]" value="0" />
+                                <input type="checkbox" name="sdawchfo_labels[<?php echo esc_attr( $toggle_key ); ?>]" value="1" <?php checked( $is_checked ); ?> />
+                                <?php esc_html_e( 'Show heading', 'sdaweb-channels-for-youtube' ); ?>
+                            </label>
+                        <?php endif; ?>
                         <?php if ( isset( $label_descriptions[ $key ] ) ) : ?>
                             <p class="description"><?php echo esc_html( $label_descriptions[ $key ] ); ?></p>
                         <?php endif; ?>

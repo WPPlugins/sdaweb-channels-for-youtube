@@ -2,7 +2,7 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: SDAweb Channels for YouTube 1.4.16\n"
+"Project-Id-Version: SDAweb Channels for YouTube 1.4.17\n"
 "Report-Msgid-Bugs-To: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -1453,7 +1453,11 @@ msgid "Section heading displayed above the list of upcoming streams."
 msgstr ""
 
 #: admin/views/settings-page.php:232
-msgid "Badge text shown on live stream thumbnails."
+msgid "Section heading displayed above live streams (only shown when both live and upcoming exist)."
+msgstr ""
+
+#: admin/views/settings-page.php:241
+msgid "Show heading"
 msgstr ""
 
 #: admin/views/settings-page.php:146
