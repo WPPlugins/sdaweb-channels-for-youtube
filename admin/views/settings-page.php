@@ -214,11 +214,18 @@ if ( ! defined( 'ABSPATH' ) ) {
             'next_video'     => __( 'Next video', 'sdaweb-channels-for-youtube' ),
             'stop_video'     => __( 'Stop video', 'sdaweb-channels-for-youtube' ),
             'upcoming'       => __( 'UPCOMING', 'sdaweb-channels-for-youtube' ),
+            'coming_up'      => __( 'Coming up', 'sdaweb-channels-for-youtube' ),
             'no_live_videos' => __( 'No live or upcoming streams right now.', 'sdaweb-channels-for-youtube' ),
             'starts_in'      => __( 'Starts in {time}', 'sdaweb-channels-for-youtube' ),
             'live_for'       => __( 'Live for {time}', 'sdaweb-channels-for-youtube' ),
             'channels'       => __( 'Channels', 'sdaweb-channels-for-youtube' ),
             'avatar_hint'    => __( 'Tap a channel to switch', 'sdaweb-channels-for-youtube' ),
+        );
+
+        $label_descriptions = array(
+            'upcoming'   => __( 'Badge text shown on upcoming stream thumbnails.', 'sdaweb-channels-for-youtube' ),
+            'coming_up'  => __( 'Section heading displayed above the list of upcoming streams.', 'sdaweb-channels-for-youtube' ),
+            'live_now'   => __( 'Badge text shown on live stream thumbnails.', 'sdaweb-channels-for-youtube' ),
         );
         ?>
         <table class="form-table">
@@ -234,6 +241,9 @@ if ( ! defined( 'ABSPATH' ) ) {
                                value="<?php echo esc_attr( isset( $saved_labels[ $key ] ) ? $saved_labels[ $key ] : '' ); ?>"
                                placeholder="<?php echo esc_attr( $default ); ?>"
                                class="regular-text" />
+                        <?php if ( isset( $label_descriptions[ $key ] ) ) : ?>
+                            <p class="description"><?php echo esc_html( $label_descriptions[ $key ] ); ?></p>
+                        <?php endif; ?>
                     </td>
                 </tr>
             <?php endforeach; ?>
