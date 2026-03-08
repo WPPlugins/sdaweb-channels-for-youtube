@@ -281,6 +281,171 @@
     max-width: 720px;
 }
 
+/* Quick links bar */
+.sdawchfo-quick-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 8px 0 16px;
+}
+
+.sdawchfo-quick-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 14px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #2271b1;
+    background: #f0f6fc;
+    border: 1px solid #c5d9ed;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    line-height: 1;
+}
+
+.sdawchfo-quick-link:hover {
+    background: #2271b1;
+    color: #fff;
+    border-color: #2271b1;
+    box-shadow: 0 2px 6px rgba(34, 113, 177, 0.25);
+}
+
+.sdawchfo-quick-link:hover .dashicons {
+    color: #fff;
+}
+
+.sdawchfo-quick-link .dashicons {
+    font-size: 15px;
+    width: 15px;
+    height: 15px;
+    color: #2271b1;
+    transition: color 0.15s ease;
+}
+
+/* Overview tabs */
+.sdawchfo-ov-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin: 0 0 20px;
+    border-bottom: 2px solid #e0e0e0;
+    padding-bottom: 0;
+}
+
+.sdawchfo-ov-tab {
+    padding: 8px 16px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #646970;
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -2px;
+    cursor: pointer;
+    transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    border-radius: 4px 4px 0 0;
+    white-space: nowrap;
+}
+
+.sdawchfo-ov-tab:hover {
+    color: #2271b1;
+    background: #f0f6fc;
+}
+
+.sdawchfo-ov-tab.sdawchfo-ov-tab-active {
+    color: #2271b1;
+    font-weight: 600;
+    border-bottom-color: #2271b1;
+}
+
+.sdawchfo-ov-panel {
+    display: none;
+}
+
+.sdawchfo-ov-panel.sdawchfo-ov-panel-active {
+    display: block;
+}
+
+.sdawchfo-ov-intro {
+    font-size: 13px;
+    color: #646970;
+    margin: 0 0 16px;
+    font-style: italic;
+}
+
+/* Tooltip icon */
+.sdawchfo-tip {
+    display: inline-block;
+    color: #8c8f94;
+    cursor: help;
+    font-size: 13px;
+    font-style: normal;
+    font-weight: 400;
+    position: relative;
+    vertical-align: middle;
+    margin-left: 2px;
+}
+
+.sdawchfo-tip:hover {
+    color: #2271b1;
+}
+
+.sdawchfo-tip::after {
+    content: attr(data-tip);
+    position: absolute;
+    left: 0;
+    bottom: calc(100% + 8px);
+    background: #1d2327;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.5;
+    padding: 8px 12px;
+    border-radius: 6px;
+    white-space: normal;
+    width: 260px;
+    max-width: 90vw;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.15s ease, visibility 0.15s ease;
+    z-index: 100;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.sdawchfo-tip::before {
+    content: '';
+    position: absolute;
+    left: 6px;
+    bottom: calc(100% + 2px);
+    border: 6px solid transparent;
+    border-top-color: #1d2327;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.15s ease, visibility 0.15s ease;
+    z-index: 100;
+}
+
+.sdawchfo-tip:hover::after,
+.sdawchfo-tip:hover::before {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* Flip tooltip to the left when near right edge */
+.sdawchfo-tip.sdawchfo-tip-left::after {
+    left: auto;
+    right: 0;
+}
+
+.sdawchfo-tip.sdawchfo-tip-left::before {
+    left: auto;
+    right: 6px;
+}
+
 /* Features grid */
 .sdawchfo-features-grid {
     display: grid;
@@ -307,6 +472,33 @@
     font-size: 16px;
     width: 16px;
     height: 16px;
+}
+
+/* Rich feature with title + description */
+.sdawchfo-feature-rich {
+    align-items: flex-start;
+    padding: 12px 14px;
+}
+
+.sdawchfo-feature-rich .dashicons {
+    margin-top: 2px;
+}
+
+.sdawchfo-feature-rich div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.sdawchfo-feature-rich strong {
+    font-size: 13px;
+    color: #1d2327;
+}
+
+.sdawchfo-feature-rich div > span {
+    font-size: 12px;
+    color: #646970;
+    line-height: 1.5;
 }
 
 /* Shortcode cards */
@@ -1450,5 +1642,18 @@
     .sdawchfo-style-option {
         min-width: 70px;
         padding: 10px 10px 8px;
+    }
+
+    .sdawchfo-ov-tabs {
+        gap: 2px;
+    }
+
+    .sdawchfo-ov-tab {
+        padding: 6px 10px;
+        font-size: 12px;
+    }
+
+    .sdawchfo-tip::after {
+        width: 220px;
     }
 }

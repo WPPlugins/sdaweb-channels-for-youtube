@@ -234,7 +234,7 @@
         };
 
         var playerDescs = {
-            auto: 'Adapts to screen size: lightbox on desktop & tablet, inline on mobile phones. Best for mixed audiences.',
+            auto: 'Adapts to screen size: inline on desktop, lightbox on mobile phones. Best for mixed audiences.',
             lightbox: 'Always opens a fullscreen overlay. Navigate between videos with arrows. Best for desktop-heavy audiences.',
             inline: 'Always plays inside the card. Tap the expand icon for fullscreen. Best for mobile-heavy audiences.',
             link: 'Opens the video on YouTube in a new tab. No on-site playback.'
@@ -455,6 +455,46 @@
         $header.toggleClass('sdawchfo-open');
         $body.toggleClass('sdawchfo-visible');
     });
+
+    // Quick links: scroll to section and open if collapsed
+    $(document).on('click', '.sdawchfo-quick-link', function() {
+        var target  = $(this).data('scroll-to');
+        var $body   = $('#' + target);
+        var $header = $body.prev('.sdawchfo-card-header');
+
+        // Open the card if it's not already open
+        if (!$header.hasClass('sdawchfo-open')) {
+            $header.addClass('sdawchfo-open');
+            $body.addClass('sdawchfo-visible');
+        }
+
+        // Smooth scroll to the card
+        $('html, body').animate({
+            scrollTop: $header.closest('.sdawchfo-card').offset().top - 40
+        }, 400);
+    });
+
+    // Tooltip positioning: flip to left when near right edge
+    $(document).on('mouseenter', '.sdawchfo-tip', function() {
+        var $el   = $(this);
+        var rect  = this.getBoundingClientRect();
+        var space = window.innerWidth - rect.right;
+        $el.toggleClass('sdawchfo-tip-left', space < 280);
+    });
+
+    // Overview tab navigation
+    $(document).on('click', '.sdawchfo-ov-tab', function() {
+        var $tab   = $(this);
+        var target = $tab.data('ov-tab');
+        var $wrap  = $tab.closest('.sdawchfo-card-body');
+
+        $wrap.find('.sdawchfo-ov-tab').removeClass('sdawchfo-ov-tab-active');
+        $tab.addClass('sdawchfo-ov-tab-active');
+
+        $wrap.find('.sdawchfo-ov-panel').removeClass('sdawchfo-ov-panel-active');
+        $wrap.find('.sdawchfo-ov-panel[data-ov-panel="' + target + '"]').addClass('sdawchfo-ov-panel-active');
+    });
+
 
     // ---- Import / Export ----
 

@@ -4,7 +4,7 @@ Tags: youtube, video, channel, live stream, embed
 Requires at least: 5.8
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.4.17
+Stable tag: 1.4.18
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -19,8 +19,8 @@ SDAweb Channels for YouTube is a lightweight, privacy-friendly way to showcase Y
 * **Grid** — Responsive multi-column grid (1–4 columns)
 * **Tabs** — Channel-tabbed interface with 3 navigation modes: scroll, wrapping pills, and avatar strip
 * **Slider** — Horizontal carousel with arrow navigation
-* **Auto player** (default) — Adapts to screen size: lightbox on desktop & tablet, inline on mobile phones
-* **Lightbox player** — Fullscreen overlay with keyboard and swipe navigation
+* **Auto player** (default) — Adapts to screen size: inline on desktop, lightbox on mobile phones
+* **Lightbox player** — Fullscreen overlay with keyboard shortcuts (arrow keys, Escape), swipe gestures, and prev/next navigation
 * **Inline player** — Play directly inside the video card with expand-to-lightbox
 * **Link mode** — Opens videos on YouTube in a new tab
 * **Avatar strip** — Compact row of channel avatars with labeled names and smart truncation
@@ -34,6 +34,8 @@ SDAweb Channels for YouTube is a lightweight, privacy-friendly way to showcase Y
 * Dedicated `[sdawchfo_live]` shortcode for live and upcoming content
 * Live badge with concurrent viewer count and pulse animation
 * Upcoming badge with scheduled start time countdown
+* Toggleable "Live now" and "Coming up" section headings
+* Stale guard: upcoming streams auto-expire after 6 hours, live after 24 hours — no stuck statuses
 * 5-minute background polling keeps live status current (1-minute with Broadcast Boost)
 * Live Broadcast Boost — configurable day/time window for 1-minute polling during scheduled broadcasts
 * Zero-quota RSS feed discovery catches scheduled broadcasts not in the uploads playlist
@@ -63,16 +65,20 @@ All shortcodes support these attributes: `count`, `columns`, `layout`, `sort`, `
 
 * Gutenberg block with live preview and inspector controls
 * Shortcode builder in the admin dashboard — no coding required
-* Customizable frontend labels for full translation support
+* Customizable frontend labels (26 strings) for full translation support
+* Customizable appearance: badge styles, button styles, tab colors, and time text colors with color pickers
 * Load More pagination with configurable batch size
 * Video stats: views, likes, duration, publish date
 * Detects and labels YouTube Shorts
 * Up to 100 videos per channel with automatic API pagination
 * Import/export for easy migration between sites
 * Tab navigation modes: scroll, wrapping pills, or avatar strip
+* REST API endpoints for custom and headless integrations
 * Server cron setup guidance in the admin settings
 * Channel name truncation setting for the avatar strip
 * Automatic cleanup of private and deleted videos from cache
+* Dark theme support via CSS custom property (--sdawchfo-card-bg)
+* Admin settings: tabbed Plugin Overview with 7 sections, quick-access links, and info tooltips explaining technical terms
 
 = Privacy & Performance =
 
@@ -81,6 +87,7 @@ All shortcodes support these attributes: `count`, `columns`, `layout`, `sort`, `
 * No cookies are set and no visitor data is sent to third parties
 * YouTube embeds use the privacy-enhanced `youtube-nocookie.com` domain
 * YouTube embeds load only when a visitor clicks play
+* Lazy loading: thumbnail images load only when they scroll into view
 
 == Third-Party Services ==
 
@@ -160,7 +167,7 @@ Yes. The plugin uses WordPress transients for its own internal cache, which is c
 
 The plugin offers four player modes, selectable in the Shortcode Builder or via the `player` attribute:
 
-* **Auto** (default) — Adapts to screen size: opens a lightbox on desktop and tablet, plays inline on mobile phones. Best for sites with mixed audiences.
+* **Auto** (default) — Adapts to screen size: plays inline on desktop, opens a lightbox on mobile phones. Best for sites with mixed audiences.
 * **Lightbox** — Always opens a fullscreen overlay with prev/next navigation. Best for desktop-heavy audiences.
 * **Inline** — Always plays directly inside the video card with an expand-to-lightbox button. Best for mobile-heavy audiences.
 * **Link** — Opens the video on YouTube in a new tab. No on-site playback.
@@ -204,6 +211,14 @@ As of version 1.4.9, the plugin uses YouTube's privacy-enhanced embed domain (`y
 6. Admin settings page with customizable labels
 
 == Changelog ==
+
+= 1.4.18 =
+* Redesigned Plugin Overview in admin: tabbed interface with 7 sections (Layouts, Players, Live Streams, Customize, Privacy, Management, Shortcodes)
+* Added quick-access pill buttons at the top of Settings for Overview, API Key Guide, and Import/Export — click to scroll and expand
+* Added info tooltips explaining technical terms (API quota, cron, cache, lightbox, RSS, lazy loading, etc.)
+* Added missing features to overview: stale guard, lazy loading, REST API, dark theme, Shorts detection, privacy-enhanced embeds, heading toggles
+* Fixed auto player description: inline on desktop, lightbox on mobile (was incorrectly reversed)
+* Updated wordpress.org description with appearance customization, stale guard, REST API, lazy loading, and dark theme support
 
 = 1.4.17 =
 * Added toggles to show/hide "Live now" and "Coming up" section headings in Settings > Labels
