@@ -2,13 +2,21 @@
 /**
  * Single video card partial.
  *
- * @var object $video         Video row from DB.
- * @var array  $atts          Display attributes.
- * @var string $thumb_quality Thumbnail quality setting.
+ * @var array $data {
+ *     @type object $video         Video row from DB.
+ *     @type array  $atts          Display attributes.
+ *     @type string $thumb_quality Thumbnail quality setting.
+ *     @type array  $channels_map  Channel ID => channel object.
+ * }
  */
 if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
+
+$video         = $data['video'];
+$atts          = isset( $data['atts'] ) ? $data['atts'] : array();
+$thumb_quality = isset( $data['thumb_quality'] ) ? $data['thumb_quality'] : get_option( 'sdawchfo_thumbnail_quality', 'high' );
+$channels_map  = isset( $data['channels_map'] ) ? $data['channels_map'] : array();
 
 $player    = isset( $atts['player'] ) ? $atts['player'] : 'lightbox';
 $show_stats    = isset( $atts['show_stats'] ) ? $atts['show_stats'] : true;
@@ -17,7 +25,6 @@ $show_channel  = isset( $atts['show_channel'] ) ? $atts['show_channel'] : false;
 $show_description = isset( $atts['show_description'] ) ? $atts['show_description'] : false;
 
 // Pick thumbnail based on quality setting.
-$thumb_quality = isset( $thumb_quality ) ? $thumb_quality : get_option( 'sdawchfo_thumbnail_quality', 'high' );
 $thumb = $video->thumbnail_high;
 if ( $thumb_quality === 'maxres' && ! empty( $video->thumbnail_maxres ) ) {
     $thumb = $video->thumbnail_maxres;

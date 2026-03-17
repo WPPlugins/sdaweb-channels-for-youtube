@@ -1063,8 +1063,8 @@
 
 /* Avatar sizing and transitions */
 .sdawchfo-tabs[data-desktop-nav="avatars"] .sdawchfo-tab-avatar {
-    width: 48px;
-    height: 48px;
+    width: 64px;
+    height: 64px;
     transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
                 box-shadow 0.2s ease,
                 opacity 0.2s ease;
@@ -1169,8 +1169,8 @@
     }
 
     .sdawchfo-tabs[data-desktop-nav="avatars"] .sdawchfo-tab-avatar {
-        width: 44px;
-        height: 44px;
+        width: 64px;
+        height: 64px;
     }
 
     .sdawchfo-tabs[data-desktop-nav="avatars"] .sdawchfo-tab-btn {

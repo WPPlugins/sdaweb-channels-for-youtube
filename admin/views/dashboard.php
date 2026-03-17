@@ -67,6 +67,7 @@ $channels      = SDAWCHFO_Channel_Manager::get_channels();
                                     <?php
                                     printf(
                                         wp_kses(
+                                            /* translators: %s: URL to the plugin settings page */
                                             __( 'Go to <a href="%s">Settings</a> and enter your YouTube Data API v3 key. The Settings page includes a complete step-by-step guide for getting a free API key from Google.', 'sdaweb-channels-for-youtube' ),
                                             array( 'a' => array( 'href' => array() ) )
                                         ),
@@ -88,6 +89,7 @@ $channels      = SDAWCHFO_Channel_Manager::get_channels();
                                     <?php
                                     printf(
                                         wp_kses(
+                                            /* translators: %s: URL to the channels management page */
                                             __( 'Go to <a href="%s">Channels</a> and paste a YouTube channel URL, handle (@username), or channel ID. The plugin will find the channel and start caching its videos.', 'sdaweb-channels-for-youtube' ),
                                             array( 'a' => array( 'href' => array() ) )
                                         ),
@@ -101,7 +103,7 @@ $channels      = SDAWCHFO_Channel_Manager::get_channels();
                                     printf(
                                         /* translators: %d: number of channels */
                                         esc_html( _n( 'Done! You have %d channel.', 'Done! You have %d channels.', $channel_count, 'sdaweb-channels-for-youtube' ) ),
-                                        $channel_count
+                                        (int) $channel_count
                                     );
                                     ?>
                                 </p>

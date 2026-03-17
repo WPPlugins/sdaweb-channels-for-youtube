@@ -39,6 +39,7 @@ class SDAWCHFO_Plugin {
         register_deactivation_hook( SDAWCHFO_PLUGIN_FILE, array( $this, 'deactivate' ) );
 
         add_action( 'init', array( $this, 'init' ) );
+        add_action( 'admin_init', array( $this, 'add_privacy_policy_content' ) );
         // Textdomain is loaded automatically by WordPress since 4.6.
     }
 
@@ -119,6 +120,10 @@ class SDAWCHFO_Plugin {
 
         wp_set_script_translations( 'sdawchfo-block-editor', 'sdaweb-channels-for-youtube' );
 
+        wp_localize_script( 'sdawchfo-block-editor', 'sdawchfoBlockDefaults', array(
+            'count' => (int) get_option( 'sdawchfo_default_count', 50 ),
+        ) );
+
         register_block_type( $block_dir, array(
             'editor_script' => 'sdawchfo-block-editor',
         ) );
@@ -157,10 +162,10 @@ class SDAWCHFO_Plugin {
             $new_name = $wpdb->prefix . 'sdawchfo_' . $t;
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange
             if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $old_name ) ) === $old_name ) {
-                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-                $wpdb->query( "DROP TABLE IF EXISTS `{$new_name}`" );
-                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-                $wpdb->query( "RENAME TABLE `{$old_name}` TO `{$new_name}`" );
+                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQLPlaceholders.UnquotedComplexPlaceholder -- Table identifiers cannot use quoted %s.
+                $wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS `%1s`', $new_name ) );
+                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQLPlaceholders.UnquotedComplexPlaceholder -- Table identifiers cannot use quoted %s.
+                $wpdb->query( $wpdb->prepare( 'RENAME TABLE `%1s` TO `%1s`', $old_name, $new_name ) );
             }
         }
 
@@ -192,7 +197,11 @@ class SDAWCHFO_Plugin {
         // 4. Clean up old transients.
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
         $wpdb->query(
-            "DELETE FROM {$wpdb->options} WHERE option_name LIKE '_transient_ytc_%' OR option_name LIKE '_transient_timeout_ytc_%'"
+            $wpdb->prepare(
+                "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s",
+                '_transient_ytc_%',
+                '_transient_timeout_ytc_%'
+            )
         );
 
         // 5. Mark migration as done.
@@ -204,5 +213,31 @@ class SDAWCHFO_Plugin {
      */
     public static function get_option( $key, $default = '' ) {
         return get_option( 'sdawchfo_' . $key, $default );
+    }
+
+    /**
+     * Register suggested privacy policy content.
+     */
+    public function add_privacy_policy_content() {
+        if ( ! function_exists( 'wp_add_privacy_policy_content' ) ) {
+            return;
+        }
+
+        $content = '<h2>' . esc_html__( 'YouTube Video Embeds', 'sdaweb-channels-for-youtube' ) . '</h2>' .
+            '<p>' . esc_html__( 'This site uses the SDAweb Channels for YouTube plugin to display YouTube videos. The plugin connects to the following third-party services:', 'sdaweb-channels-for-youtube' ) . '</p>' .
+            '<h3>' . esc_html__( 'YouTube Data API v3', 'sdaweb-channels-for-youtube' ) . '</h3>' .
+            '<p>' . esc_html__( 'The plugin uses the YouTube Data API to fetch channel information and video metadata (titles, thumbnails, view counts, live status). API requests are made from the server and do not transmit visitor data to Google. Requests are cached and refreshed periodically via WordPress cron.', 'sdaweb-channels-for-youtube' ) . '</p>' .
+            '<h3>' . esc_html__( 'YouTube Video Player', 'sdaweb-channels-for-youtube' ) . '</h3>' .
+            '<p>' . esc_html__( 'When a visitor plays a video, an iframe from youtube-nocookie.com (privacy-enhanced mode) is loaded. At that point, YouTube may set cookies and collect data according to its privacy policy.', 'sdaweb-channels-for-youtube' ) . '</p>' .
+            '<p>' . esc_html__( 'For more information, see:', 'sdaweb-channels-for-youtube' ) . '</p>' .
+            '<ul>' .
+            '<li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Google Privacy Policy', 'sdaweb-channels-for-youtube' ) . '</a></li>' .
+            '<li><a href="https://developers.google.com/youtube/terms/api-services-terms-of-service" target="_blank" rel="noopener noreferrer">' . esc_html__( 'YouTube API Terms of Service', 'sdaweb-channels-for-youtube' ) . '</a></li>' .
+            '</ul>';
+
+        wp_add_privacy_policy_content(
+            'SDAweb Channels for YouTube',
+            wp_kses_post( $content )
+        );
     }
 }

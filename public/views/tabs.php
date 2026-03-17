@@ -2,13 +2,19 @@
 /**
  * Tabs layout template.
  *
- * @var array $channels   Array of channel objects.
- * @var array $videos_map Channel ID => array of video objects.
- * @var array $atts       Display attributes.
+ * @var array $data {
+ *     @type array $channels   Array of channel objects.
+ *     @type array $videos_map Channel ID => array of video objects.
+ *     @type array $atts       Display attributes.
+ * }
  */
 if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
+
+$channels   = isset( $data['channels'] ) ? $data['channels'] : array();
+$videos_map = isset( $data['videos_map'] ) ? $data['videos_map'] : array();
+$atts       = isset( $data['atts'] ) ? $data['atts'] : array();
 
 if ( empty( $channels ) ) {
     return;
@@ -46,7 +52,7 @@ $desktop_nav = sdawchfo_style( 'desktop_nav' );
     </div>
 
     <?php foreach ( $channels as $i => $ch ) :
-        $videos = isset( $videos_map[ $ch->channel_id ] ) ? $videos_map[ $ch->channel_id ] : array();
+        $tab_videos = isset( $videos_map[ $ch->channel_id ] ) ? $videos_map[ $ch->channel_id ] : array();
         $hidden = $i === 0 ? '' : ' hidden';
     ?>
         <div class="sdawchfo-tab-panel<?php echo esc_attr( $hidden ? ' sdawchfo-tab-hidden' : '' ); ?>"
@@ -59,7 +65,7 @@ $desktop_nav = sdawchfo_style( 'desktop_nav' );
             SDAWCHFO_Shortcodes::render_template( 'channel-header', array( 'channel' => $ch, 'atts' => $atts ) );
 
             SDAWCHFO_Shortcodes::render_template( 'grid', array(
-                'videos' => $videos,
+                'videos' => $tab_videos,
                 'atts'   => array_merge( $atts, array( 'channel' => $ch ) ),
             ) );
             ?>

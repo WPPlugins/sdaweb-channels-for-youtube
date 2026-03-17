@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 $channel_ids = $attributes['channelIds'] ?? array();
-$count       = $attributes['count'] ?? 12;
+$count       = ! empty( $attributes['count'] ) ? $attributes['count'] : (int) get_option( 'sdawchfo_default_count', 50 );
 $layout      = $attributes['layout'] ?? 'grid';
 $columns     = $attributes['columns'] ?? 3;
 $sort        = $attributes['sort'] ?? 'recent';

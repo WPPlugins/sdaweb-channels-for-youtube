@@ -77,6 +77,17 @@ class SDAWCHFO_Shortcodes {
      * @param float  $alpha Opacity (0–1).
      * @return string rgba() value.
      */
+    /**
+     * Sanitize a hex color at output time (defense-in-depth).
+     *
+     * @param string $color Hex color value.
+     * @return string Sanitized hex color, or empty string if invalid.
+     */
+    private static function safe_color( $color ) {
+        $sanitized = sanitize_hex_color( $color );
+        return $sanitized ? $sanitized : '';
+    }
+
     private static function hex_to_rgba( $hex, $alpha = 1.0 ) {
         $hex = ltrim( $hex, '#' );
         if ( strlen( $hex ) === 3 ) {
@@ -99,11 +110,15 @@ class SDAWCHFO_Shortcodes {
         $css = '';
 
         // --- Load More button ---
-        $lm_color = sdawchfo_style( 'load_more_color' );
-        $lm_hover_color = sdawchfo_style( 'load_more_hover' );
-        $lm_style = sdawchfo_style( 'load_more_style' );
+        $lm_color       = self::safe_color( sdawchfo_style( 'load_more_color' ) );
+        $lm_hover_color = self::safe_color( sdawchfo_style( 'load_more_hover' ) );
+        $lm_style       = sdawchfo_style( 'load_more_style' );
         $lm_color_changed = ( '#6366f1' !== $lm_color );
-        $lm_hover_changed = ( '#4f46e5' !== $lm_hover_color );
+
+        if ( ! $lm_color || ! $lm_hover_color ) {
+            $lm_color       = $lm_color ? $lm_color : '#6366f1';
+            $lm_hover_color = $lm_hover_color ? $lm_hover_color : '#4f46e5';
+        }
 
         $lm_rules = '';
         $lm_hover = '';
@@ -138,29 +153,30 @@ class SDAWCHFO_Shortcodes {
         }
 
         // --- Live badge ---
-        $live_color = sdawchfo_style( 'live_badge_color' );
+        $live_color = self::safe_color( sdawchfo_style( 'live_badge_color' ) );
         $live_style = sdawchfo_style( 'live_badge_style' );
 
         $css .= self::generate_badge_css(
             '.sdawchfo-live-badge',
-            $live_color,
+            $live_color ? $live_color : '#e53e3e',
             '#e53e3e',
             $live_style
         );
 
         // --- Upcoming badge ---
-        $up_color = sdawchfo_style( 'upcoming_badge_color' );
+        $up_color = self::safe_color( sdawchfo_style( 'upcoming_badge_color' ) );
         $up_style = sdawchfo_style( 'upcoming_badge_style' );
 
         $css .= self::generate_badge_css(
             '.sdawchfo-upcoming-badge',
-            $up_color,
+            $up_color ? $up_color : '#3182ce',
             '#3182ce',
             $up_style
         );
 
         // --- Active tab ---
-        $tab_color = sdawchfo_style( 'tab_active_color' );
+        $tab_color = self::safe_color( sdawchfo_style( 'tab_active_color' ) );
+        $tab_color = $tab_color ? $tab_color : '#6366f1';
         $tab_style = sdawchfo_style( 'tab_style' );
 
         switch ( $tab_style ) {
@@ -181,27 +197,26 @@ class SDAWCHFO_Shortcodes {
         // --- Nav mode: avatar ring and wrapping pill active color ---
         $desktop_nav = sdawchfo_style( 'desktop_nav' );
         if ( 'avatars' === $desktop_nav ) {
-            // Convert hex color to rgba for the hover ring.
-            $r = hexdec( substr( $tab_color, 1, 2 ) );
-            $g = hexdec( substr( $tab_color, 3, 2 ) );
-            $b = hexdec( substr( $tab_color, 5, 2 ) );
+            $rgba_ring = self::hex_to_rgba( $tab_color, 0.3 );
             $css .= ".sdawchfo-tabs[data-desktop-nav=\"avatars\"] .sdawchfo-tab-btn.sdawchfo-tab-active .sdawchfo-tab-avatar{box-shadow:0 0 0 2px #fff,0 0 0 4px {$tab_color};transform:scale(1.05);}";
-            $css .= ".sdawchfo-tabs[data-desktop-nav=\"avatars\"] .sdawchfo-tab-btn:not(.sdawchfo-tab-active):hover .sdawchfo-tab-avatar{box-shadow:0 0 0 2px #fff,0 0 0 3px rgba({$r},{$g},{$b},0.3);}";
+            $css .= ".sdawchfo-tabs[data-desktop-nav=\"avatars\"] .sdawchfo-tab-btn:not(.sdawchfo-tab-active):hover .sdawchfo-tab-avatar{box-shadow:0 0 0 2px #fff,0 0 0 3px {$rgba_ring};}";
             $css .= ".sdawchfo-tabs[data-desktop-nav=\"avatars\"] .sdawchfo-tab-btn.sdawchfo-tab-active .sdawchfo-tab-label{color:{$tab_color};}";
             $css .= ".sdawchfo-avatar-active-name-inner .sdawchfo-active-name-dot{background:{$tab_color};}";
         }
         if ( 'wrapping' === $desktop_nav ) {
-            $css .= ".sdawchfo-tabs[data-desktop-nav=\"{$desktop_nav}\"] .sdawchfo-tab-btn.sdawchfo-tab-active{border-color:{$tab_color};}";
+            $css .= ".sdawchfo-tabs[data-desktop-nav=\"wrapping\"] .sdawchfo-tab-btn.sdawchfo-tab-active{border-color:{$tab_color};}";
         }
 
         // --- Scheduled time text ---
-        $sched_color = sdawchfo_style( 'scheduled_time_color' );
+        $sched_color = self::safe_color( sdawchfo_style( 'scheduled_time_color' ) );
+        $sched_color = $sched_color ? $sched_color : '#3182ce';
         if ( '#3182ce' !== $sched_color ) {
             $css .= ".sdawchfo-scheduled-time{color:{$sched_color};}";
         }
 
         // --- Live since text ---
-        $live_since_color = sdawchfo_style( 'live_since_color' );
+        $live_since_color = self::safe_color( sdawchfo_style( 'live_since_color' ) );
+        $live_since_color = $live_since_color ? $live_since_color : '#e53e3e';
         if ( '#e53e3e' !== $live_since_color ) {
             $css .= ".sdawchfo-live-since{color:{$live_since_color};}";
         }
@@ -668,9 +683,6 @@ class SDAWCHFO_Shortcodes {
     public static function render_template( $name, $data = array() ) {
         $file = SDAWCHFO_PLUGIN_DIR . 'public/views/' . $name . '.php';
         if ( file_exists( $file ) ) {
-            // Make individual variables available to the template.
-            // phpcs:ignore WordPress.PHP.DontExtract.extract_extract -- Template rendering; all data is internal.
-            extract( $data );
             include $file;
         }
     }

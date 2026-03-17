@@ -14,6 +14,7 @@
     var useSelect         = data.useSelect;
     var useState          = element.useState;
     var useEffect         = element.useEffect;
+    var adminDefaultCount = ( typeof sdawchfoBlockDefaults !== 'undefined' ) ? sdawchfoBlockDefaults.count : 50;
 
     registerBlockType( 'sdawchfo/youtube-channel', {
         edit: function( props ) {
@@ -91,9 +92,10 @@
                     } ),
                     el( RangeControl, {
                         label: __( 'Video Count', 'sdaweb-channels-for-youtube' ),
-                        value: attributes.count,
+                        value: attributes.count || adminDefaultCount,
                         min: 1,
                         max: 50,
+                        help: attributes.count === 0 ? __( 'Using site default', 'sdaweb-channels-for-youtube' ) : '',
                         onChange: function( val ) { setAttributes( { count: val } ); }
                     } ),
                     el( SelectControl, {

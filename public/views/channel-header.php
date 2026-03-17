@@ -2,14 +2,17 @@
 /**
  * Channel branding header partial.
  *
- * @var object $channel Channel row from DB.
- * @var array  $atts    Display attributes.
+ * @var array $data {
+ *     @type object $channel Channel row from DB.
+ *     @type array  $atts    Display attributes.
+ * }
  */
 if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-$label = ! empty( $channel->custom_label ) ? $channel->custom_label : $channel->title;
+$channel = $data['channel'];
+$label   = ! empty( $channel->custom_label ) ? $channel->custom_label : $channel->title;
 ?>
 <div class="sdawchfo-channel-header">
     <?php if ( ! empty( $channel->avatar_url ) ) : ?>

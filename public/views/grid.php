@@ -2,12 +2,17 @@
 /**
  * Grid layout template.
  *
- * @var array  $videos Array of video objects.
- * @var array  $atts   Display attributes.
+ * @var array $data {
+ *     @type array  $videos Array of video objects.
+ *     @type array  $atts   Display attributes.
+ * }
  */
 if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
+
+$videos = isset( $data['videos'] ) ? $data['videos'] : array();
+$atts   = isset( $data['atts'] ) ? $data['atts'] : array();
 
 $columns   = isset( $atts['columns'] ) ? (int) $atts['columns'] : 3;
 $player    = isset( $atts['player'] ) ? $atts['player'] : 'lightbox';
@@ -15,15 +20,13 @@ $pagination = isset( $atts['pagination'] ) ? $atts['pagination'] : 'none';
 $thumb_quality = get_option( 'sdawchfo_thumbnail_quality', 'high' );
 
 // Pre-fetch channel data to avoid per-card queries.
-if ( ! isset( $channels_map ) ) {
-    $channels_map = array();
-    if ( ! empty( $atts['show_channel'] ) ) {
-        $channel_ids = array_unique( array_column( $videos, 'channel_id' ) );
-        foreach ( $channel_ids as $cid ) {
-            $ch = SDAWCHFO_Channel_Manager::get_channel_by_yt_id( $cid );
-            if ( $ch ) {
-                $channels_map[ $cid ] = $ch;
-            }
+$channels_map = array();
+if ( ! empty( $atts['show_channel'] ) ) {
+    $channel_ids = array_unique( array_column( $videos, 'channel_id' ) );
+    foreach ( $channel_ids as $cid ) {
+        $ch = SDAWCHFO_Channel_Manager::get_channel_by_yt_id( $cid );
+        if ( $ch ) {
+            $channels_map[ $cid ] = $ch;
         }
     }
 }
@@ -35,13 +38,13 @@ if ( empty( $videos ) ) {
 ?>
 <div class="sdawchfo-grid" style="--sdawchfo-columns: <?php echo esc_attr( $columns ); ?>;" data-player="<?php echo esc_attr( $player ); ?>">
     <?php foreach ( $videos as $video ) :
-        $data = array(
+        $card_data = array(
             'video'          => $video,
             'atts'           => $atts,
             'thumb_quality'  => $thumb_quality,
             'channels_map'   => $channels_map,
         );
-        SDAWCHFO_Shortcodes::render_template( 'video-card', $data );
+        SDAWCHFO_Shortcodes::render_template( 'video-card', $card_data );
     endforeach; ?>
 </div>
 

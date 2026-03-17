@@ -4,7 +4,7 @@ Tags: youtube, video, channel, live stream, embed
 Requires at least: 5.8
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.4.18
+Stable tag: 1.4.19
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -211,6 +211,15 @@ As of version 1.4.9, the plugin uses YouTube's privacy-enhanced embed domain (`y
 6. Admin settings page with customizable labels
 
 == Changelog ==
+
+= 1.4.19 =
+* Increased avatar-strip profile image size on mobile and desktop for better visibility
+* Replaced extract() in template rendering with explicit data array access
+* Added defense-in-depth CSS color escaping with sanitize_hex_color() at output time
+* Migration SQL now uses $wpdb->prepare() for all queries
+* Added translators comments for placeholder strings in dashboard
+* Added privacy policy suggestion via wp_add_privacy_policy_content()
+* Gutenberg block video count now respects the admin Default Video Count setting
 
 = 1.4.18 =
 * Redesigned Plugin Overview in admin: tabbed interface with 7 sections (Layouts, Players, Live Streams, Customize, Privacy, Management, Shortcodes)
