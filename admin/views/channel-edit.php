@@ -2,6 +2,7 @@
 if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- template variables set by renderer
 
 // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Admin page routing, no data modification.
 $channel_id = isset( $_GET['channel_id'] ) ? absint( $_GET['channel_id'] ) : 0;

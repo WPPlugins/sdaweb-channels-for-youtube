@@ -11,6 +11,7 @@
 if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- template variables set by renderer
 
 $channels   = isset( $data['channels'] ) ? $data['channels'] : array();
 $videos_map = isset( $data['videos_map'] ) ? $data['videos_map'] : array();

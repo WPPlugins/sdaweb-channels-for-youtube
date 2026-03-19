@@ -2,6 +2,7 @@
 if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- template variables set by renderer
 ?>
 <div class="wrap sdawchfo-settings">
     <h1><?php esc_html_e( 'YouTube Channels — Settings', 'sdaweb-channels-for-youtube' ); ?></h1>

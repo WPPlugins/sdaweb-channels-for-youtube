@@ -6,6 +6,7 @@
 if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- template variables set by renderer
 
 // Only render lightbox once per page.
 static $lightbox_rendered = false;

@@ -4,7 +4,7 @@ Tags: youtube, video, channel, live stream, embed
 Requires at least: 5.8
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.4.19
+Stable tag: 1.4.20
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -211,6 +211,13 @@ As of version 1.4.9, the plugin uses YouTube's privacy-enhanced embed domain (`y
 6. Admin settings page with customizable labels
 
 == Changelog ==
+
+= 1.4.20 =
+* Fixed author header format to match WordPress.org SDAweb standard
+* Added Tested up to header in main plugin file
+* Added constant definition guards to prevent redefinition conflicts
+* Added phpcs:disable comments to all template files to suppress false-positive global variable warnings
+* Added justification comments on public REST API permission callbacks
 
 = 1.4.19 =
 * Increased avatar-strip profile image size on mobile and desktop for better visibility

@@ -12,18 +12,18 @@ class SDAWCHFO_REST_API {
     }
 
     public static function register_routes() {
-        // GET /sdawchfo/v1/channels — list all channels (public).
+        // GET /sdawchfo/v1/channels — list all channels (public, read-only).
         register_rest_route( self::REST_NAMESPACE, '/channels', array(
             'methods'             => WP_REST_Server::READABLE,
             'callback'            => array( __CLASS__, 'get_channels' ),
-            'permission_callback' => '__return_true',
+            'permission_callback' => '__return_true', // Public read-only endpoint — serves cached channel data, no data modification
         ) );
 
-        // GET /sdawchfo/v1/videos — query videos (public).
+        // GET /sdawchfo/v1/videos — query videos (public, read-only).
         register_rest_route( self::REST_NAMESPACE, '/videos', array(
             'methods'             => WP_REST_Server::READABLE,
             'callback'            => array( __CLASS__, 'get_videos' ),
-            'permission_callback' => '__return_true',
+            'permission_callback' => '__return_true', // Public read-only endpoint — serves cached video data, no data modification
             'args'                => array(
                 'channel_id' => array(
                     'type'              => 'string',

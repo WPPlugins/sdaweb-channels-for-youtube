@@ -2,6 +2,7 @@
 if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- template variables set by renderer
 
 $channel_count = SDAWCHFO_Channel_Manager::count();
 $video_count   = SDAWCHFO_Video_Manager::total_count();

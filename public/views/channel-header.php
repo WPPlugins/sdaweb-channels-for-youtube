@@ -10,6 +10,7 @@
 if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- template variables set by renderer
 
 $channel = $data['channel'];
 $label   = ! empty( $channel->custom_label ) ? $channel->custom_label : $channel->title;

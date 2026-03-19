@@ -2,8 +2,8 @@
 /**
  * Plugin Name: SDAweb Channels for YouTube
  * Description: Curate YouTube channels and display their videos on your site with grids, tabs, and lightbox playback.
- * Version:     1.4.19
- * Author:      SDAweb.no — Vinjar Romsvik, Christer Andvik, Rune Stavdal
+ * Version:     1.4.20
+ * Author:      SDAweb - Rune Stavdal, Vinjar Romsvik, Christer Andvik
  * Author URI:  https://sdaweb.no
  * License:     GPL-2.0-or-later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -11,17 +11,18 @@
  * Domain Path: /languages
  * Requires at least: 5.8
  * Requires PHP: 7.4
+ * Tested up to: 6.9
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-define( 'SDAWCHFO_VERSION', '1.4.19' );
-define( 'SDAWCHFO_PLUGIN_FILE', __FILE__ );
-define( 'SDAWCHFO_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
-define( 'SDAWCHFO_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
-define( 'SDAWCHFO_PLUGIN_BASENAME', plugin_basename( __FILE__ ) );
+if ( ! defined( 'SDAWCHFO_VERSION' ) )         define( 'SDAWCHFO_VERSION', '1.4.20' );
+if ( ! defined( 'SDAWCHFO_PLUGIN_FILE' ) )     define( 'SDAWCHFO_PLUGIN_FILE', __FILE__ );
+if ( ! defined( 'SDAWCHFO_PLUGIN_DIR' ) )      define( 'SDAWCHFO_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
+if ( ! defined( 'SDAWCHFO_PLUGIN_URL' ) )      define( 'SDAWCHFO_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
+if ( ! defined( 'SDAWCHFO_PLUGIN_BASENAME' ) ) define( 'SDAWCHFO_PLUGIN_BASENAME', plugin_basename( __FILE__ ) );
 
 require_once SDAWCHFO_PLUGIN_DIR . 'includes/class-plugin.php';
 

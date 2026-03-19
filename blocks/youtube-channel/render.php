@@ -9,6 +9,7 @@
 if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- template variables set by renderer
 
 $channel_ids = $attributes['channelIds'] ?? array();
 $count       = ! empty( $attributes['count'] ) ? $attributes['count'] : (int) get_option( 'sdawchfo_default_count', 50 );
