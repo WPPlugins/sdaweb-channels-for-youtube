@@ -1241,6 +1241,7 @@ if ( ! defined( 'ABSPATH' ) ) {
                             <li><?php esc_html_e( 'Under "API restrictions", select "Restrict key" and choose only "YouTube Data API v3".', 'sdaweb-channels-for-youtube' ); ?></li>
                             <li><?php esc_html_e( 'Click "Save".', 'sdaweb-channels-for-youtube' ); ?></li>
                         </ol>
+                        <p class="sdawchfo-step-note"><strong><?php esc_html_e( 'Note:', 'sdaweb-channels-for-youtube' ); ?></strong> <?php esc_html_e( 'Google may show a warning about configuring the OAuth consent screen — you can safely ignore this. This plugin uses a simple API key, not OAuth authentication.', 'sdaweb-channels-for-youtube' ); ?></p>
                     </div>
                 </div>
             </div>

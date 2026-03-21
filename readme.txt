@@ -4,7 +4,7 @@ Tags: youtube, video, channel, live stream, embed
 Requires at least: 5.8
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.4.24
+Stable tag: 1.4.25
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -219,6 +219,9 @@ As of version 1.4.9, the plugin uses YouTube's privacy-enhanced embed domain (`y
 6. Admin settings page with customizable labels
 
 == Changelog ==
+
+= 1.4.25 =
+* Added OAuth consent screen dismissal note to API Key Guide in admin settings
 
 = 1.4.24 =
 * Fixed API key not saving on some browsers due to password manager interference — field now uses CSS masking instead of type="password"
