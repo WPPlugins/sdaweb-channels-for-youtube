@@ -168,38 +168,6 @@ class SDAWCHFO_Cache {
     }
 
     /**
-     * Check if a channel needs refresh and do it if stale.
-     */
-    public static function maybe_refresh( $channel_id ) {
-        global $wpdb;
-
-        $interval_hours = (int) get_option( 'sdawchfo_cache_interval', 6 );
-        $cache_table    = esc_sql( SDAWCHFO_DB::cache_meta_table() );
-
-        // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-        $meta = $wpdb->get_row( $wpdb->prepare(
-            "SELECT * FROM {$cache_table} WHERE channel_id = %s",
-            $channel_id
-        ) );
-        // phpcs:enable
-
-        if ( ! $meta || ! $meta->last_fetch ) {
-            self::refresh_channel( $channel_id );
-            return true;
-        }
-
-        $last  = strtotime( $meta->last_fetch );
-        $stale = time() - ( $interval_hours * HOUR_IN_SECONDS );
-
-        if ( $last < $stale ) {
-            self::refresh_channel( $channel_id );
-            return true;
-        }
-
-        return false;
-    }
-
-    /**
      * Force-refresh a single channel.
      */
     public static function force_refresh( $channel_db_id ) {

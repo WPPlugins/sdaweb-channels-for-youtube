@@ -27,8 +27,9 @@ $live_only    = $attributes['liveOnly'] ?? false;
 if ( empty( $channel_ids ) ) {
     // Show combined feed from all channels.
     $shortcode = sprintf(
-        '[sdawchfo_feed count="%d" columns="%d" sort="%s" show_channel="%s" show_stats="%s" show_duration="%s" player="%s" pagination="%s" live_only="%s"]',
+        '[sdawchfo_feed count="%d" layout="%s" columns="%d" sort="%s" show_channel="%s" show_stats="%s" show_duration="%s" player="%s" pagination="%s" live_only="%s"]',
         $count,
+        esc_attr( $layout ),
         $columns,
         esc_attr( $sort ),
         $show_channel ? 'true' : 'false',

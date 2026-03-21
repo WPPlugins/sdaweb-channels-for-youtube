@@ -191,6 +191,19 @@
         });
     }
 
+    // Toggle API key visibility
+    $(document).on('click', '.sdawchfo-toggle-key-btn', function() {
+        var $input = $('#sdawchfo_api_key');
+        var $icon  = $(this).find('.dashicons');
+        if ($input.css('-webkit-text-security') === 'disc' || $input.css('text-security') === 'disc') {
+            $input.css({ '-webkit-text-security': 'none', 'text-security': 'none' });
+            $icon.removeClass('dashicons-visibility').addClass('dashicons-hidden');
+        } else {
+            $input.css({ '-webkit-text-security': 'disc', 'text-security': 'disc' });
+            $icon.removeClass('dashicons-hidden').addClass('dashicons-visibility');
+        }
+    });
+
     // Test API key
     $(document).on('click', '.sdawchfo-test-api-btn', function() {
         var $btn    = $(this);

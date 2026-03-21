@@ -31,9 +31,13 @@ if ( ! defined( 'ABSPATH' ) ) {
                     <label for="sdawchfo_api_key"><?php esc_html_e( 'YouTube API Key', 'sdaweb-channels-for-youtube' ); ?></label>
                 </th>
                 <td>
-                    <input type="password" name="sdawchfo_api_key" id="sdawchfo_api_key"
+                    <input type="text" name="sdawchfo_api_key" id="sdawchfo_api_key"
                            value="<?php echo esc_attr( get_option( 'sdawchfo_api_key', '' ) ); ?>"
-                           class="regular-text" autocomplete="off" />
+                           class="regular-text sdawchfo-api-key-input" autocomplete="off"
+                           style="-webkit-text-security: disc; text-security: disc;" />
+                    <button type="button" class="button sdawchfo-toggle-key-btn" aria-label="<?php esc_attr_e( 'Show/hide API key', 'sdaweb-channels-for-youtube' ); ?>">
+                        <span class="dashicons dashicons-visibility"></span>
+                    </button>
                     <button type="button" class="button sdawchfo-test-api-btn">
                         <?php esc_html_e( 'Test Connection', 'sdaweb-channels-for-youtube' ); ?>
                     </button>
@@ -288,6 +292,96 @@ if ( ! defined( 'ABSPATH' ) ) {
         <?php $saved_styles = get_option( 'sdawchfo_styles', array() ); ?>
 
         <table class="form-table sdawchfo-appearance-table">
+            <!-- Play Button -->
+            <tr>
+                <th scope="row"><?php esc_html_e( 'Play Button', 'sdaweb-channels-for-youtube' ); ?></th>
+                <td>
+                    <?php
+                    $play_visible = isset( $saved_styles['play_btn_visible'] ) ? $saved_styles['play_btn_visible'] : '1';
+                    $play_size    = isset( $saved_styles['play_btn_size'] ) ? $saved_styles['play_btn_size'] : 'medium';
+                    $play_shape   = isset( $saved_styles['play_btn_shape'] ) ? $saved_styles['play_btn_shape'] : 'rounded';
+                    ?>
+
+                    <div class="sdawchfo-appearance-row">
+                        <div class="sdawchfo-color-fields">
+                            <div class="sdawchfo-color-field">
+                                <label><?php esc_html_e( 'Color', 'sdaweb-channels-for-youtube' ); ?></label>
+                                <input type="text"
+                                       name="sdawchfo_styles[play_btn_color]"
+                                       value="<?php echo esc_attr( isset( $saved_styles['play_btn_color'] ) ? $saved_styles['play_btn_color'] : 'rgba(0, 0, 0, 0.65)' ); ?>"
+                                       class="sdawchfo-color-picker"
+                                       data-alpha-enabled="true"
+                                       data-alpha-color-type="rgba"
+                                       data-default-color="rgba(0, 0, 0, 0.65)" />
+                            </div>
+                            <div class="sdawchfo-color-field">
+                                <label><?php esc_html_e( 'Hover Color', 'sdaweb-channels-for-youtube' ); ?></label>
+                                <input type="text"
+                                       name="sdawchfo_styles[play_btn_hover]"
+                                       value="<?php echo esc_attr( isset( $saved_styles['play_btn_hover'] ) ? $saved_styles['play_btn_hover'] : '#ff0000' ); ?>"
+                                       class="sdawchfo-color-picker"
+                                       data-default-color="#ff0000" />
+                            </div>
+                        </div>
+
+                        <div class="sdawchfo-style-field">
+                            <label><?php esc_html_e( 'Shape', 'sdaweb-channels-for-youtube' ); ?></label>
+                            <div class="sdawchfo-style-options" data-name="sdawchfo_styles[play_btn_shape]">
+                                <label class="sdawchfo-style-option<?php echo esc_attr( $play_shape === 'rounded' ? ' selected' : '' ); ?>">
+                                    <input type="radio" name="sdawchfo_styles[play_btn_shape]" value="rounded" <?php checked( $play_shape, 'rounded' ); ?> />
+                                    <span class="sdawchfo-style-preview sdawchfo-preview-play-rounded">
+                                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none"><polygon points="10,7 10,17 17,12" fill="currentColor"/></svg>
+                                    </span>
+                                    <span class="sdawchfo-style-label"><?php esc_html_e( 'Rounded', 'sdaweb-channels-for-youtube' ); ?></span>
+                                </label>
+                                <label class="sdawchfo-style-option<?php echo esc_attr( $play_shape === 'circle' ? ' selected' : '' ); ?>">
+                                    <input type="radio" name="sdawchfo_styles[play_btn_shape]" value="circle" <?php checked( $play_shape, 'circle' ); ?> />
+                                    <span class="sdawchfo-style-preview sdawchfo-preview-play-circle">
+                                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none"><polygon points="10,7 10,17 17,12" fill="currentColor"/></svg>
+                                    </span>
+                                    <span class="sdawchfo-style-label"><?php esc_html_e( 'Circle', 'sdaweb-channels-for-youtube' ); ?></span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="sdawchfo-style-field">
+                            <label><?php esc_html_e( 'Size', 'sdaweb-channels-for-youtube' ); ?></label>
+                            <div class="sdawchfo-style-options" data-name="sdawchfo_styles[play_btn_size]">
+                                <label class="sdawchfo-style-option<?php echo esc_attr( $play_size === 'small' ? ' selected' : '' ); ?>">
+                                    <input type="radio" name="sdawchfo_styles[play_btn_size]" value="small" <?php checked( $play_size, 'small' ); ?> />
+                                    <span class="sdawchfo-style-preview sdawchfo-preview-play-sm">
+                                        <svg viewBox="0 0 24 24" width="12" height="12" fill="none"><polygon points="10,7 10,17 17,12" fill="currentColor"/></svg>
+                                    </span>
+                                    <span class="sdawchfo-style-label"><?php esc_html_e( 'Small', 'sdaweb-channels-for-youtube' ); ?></span>
+                                </label>
+                                <label class="sdawchfo-style-option<?php echo esc_attr( $play_size === 'medium' ? ' selected' : '' ); ?>">
+                                    <input type="radio" name="sdawchfo_styles[play_btn_size]" value="medium" <?php checked( $play_size, 'medium' ); ?> />
+                                    <span class="sdawchfo-style-preview sdawchfo-preview-play-md">
+                                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none"><polygon points="10,7 10,17 17,12" fill="currentColor"/></svg>
+                                    </span>
+                                    <span class="sdawchfo-style-label"><?php esc_html_e( 'Medium', 'sdaweb-channels-for-youtube' ); ?></span>
+                                </label>
+                                <label class="sdawchfo-style-option<?php echo esc_attr( $play_size === 'large' ? ' selected' : '' ); ?>">
+                                    <input type="radio" name="sdawchfo_styles[play_btn_size]" value="large" <?php checked( $play_size, 'large' ); ?> />
+                                    <span class="sdawchfo-style-preview sdawchfo-preview-play-lg">
+                                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none"><polygon points="10,7 10,17 17,12" fill="currentColor"/></svg>
+                                    </span>
+                                    <span class="sdawchfo-style-label"><?php esc_html_e( 'Large', 'sdaweb-channels-for-youtube' ); ?></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 12px;">
+                        <label>
+                            <input type="checkbox" name="sdawchfo_styles[play_btn_visible]" value="1" <?php checked( $play_visible, '1' ); ?> />
+                            <?php esc_html_e( 'Show play button on thumbnails', 'sdaweb-channels-for-youtube' ); ?>
+                        </label>
+                        <p class="description"><?php esc_html_e( 'Uncheck to hide the play button overlay. Thumbnails remain clickable.', 'sdaweb-channels-for-youtube' ); ?></p>
+                    </div>
+                </td>
+            </tr>
+
             <!-- Load More Button -->
             <tr>
                 <th scope="row"><?php esc_html_e( 'Load More Button', 'sdaweb-channels-for-youtube' ); ?></th>

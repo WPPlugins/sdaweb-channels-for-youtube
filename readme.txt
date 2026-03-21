@@ -4,7 +4,7 @@ Tags: youtube, video, channel, live stream, embed
 Requires at least: 5.8
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.4.20
+Stable tag: 1.4.24
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -116,6 +116,14 @@ This plugin fetches public YouTube RSS feeds (`https://www.youtube.com/feeds/vid
 * [YouTube Terms of Service](https://www.youtube.com/t/terms)
 * [Google Privacy Policy](https://policies.google.com/privacy)
 
+= YouTube Embeds =
+
+When a visitor clicks play on a video, an iframe loads from YouTube's privacy-enhanced domain (`youtube-nocookie.com`). No embed loads until the visitor initiates playback. No cookies are set by this domain.
+
+* Service provider: Google LLC (YouTube)
+* [YouTube Terms of Service](https://www.youtube.com/t/terms)
+* [Google Privacy Policy](https://policies.google.com/privacy)
+
 == Installation ==
 
 1. Upload the `sdaweb-channels-for-youtube` folder to `/wp-content/plugins/`
@@ -211,6 +219,29 @@ As of version 1.4.9, the plugin uses YouTube's privacy-enhanced embed domain (`y
 6. Admin settings page with customizable labels
 
 == Changelog ==
+
+= 1.4.24 =
+* Fixed API key not saving on some browsers due to password manager interference — field now uses CSS masking instead of type="password"
+* Added show/hide toggle button for API key field
+* Fixed block render: layout attribute now passed to combined feed shortcode
+* Removed dead maybe_refresh() method from cache class
+* Fixed orphaned docblock on hex_to_rgba/safe_color methods
+* Added YouTube Embeds disclosure to Third-Party Services in readme
+* Updated POT file version
+
+= 1.4.23 =
+* Added play button customization: color with transparency, hover color, size (small/medium/large), shape (rounded/circle), and visibility toggle
+* Added wp-color-picker-alpha for RGBA color picker support in admin settings
+* Admin preview cards for play button shape and size options
+
+= 1.4.22 =
+* Added play button color picker with transparency (RGBA) support in Settings > Appearance
+* New RGBA sanitization for server-side color validation
+
+= 1.4.21 =
+* Mobile live/upcoming view redesigned: YouTube-app-style vertical stacked cards replace cramped horizontal layout
+* Full-width thumbnail with rounded corners, channel avatar left of title/meta below
+* New .sdawchfo-video-info-text wrapper and .sdawchfo-video-channel-name element for mobile layout
 
 = 1.4.20 =
 * Fixed author header format to match WordPress.org SDAweb standard

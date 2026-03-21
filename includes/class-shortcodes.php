@@ -71,23 +71,30 @@ class SDAWCHFO_Shortcodes {
     }
 
     /**
+     * Sanitize a hex or rgba color at output time (defense-in-depth).
+     *
+     * @param string $color Color value (hex or rgba).
+     * @return string Sanitized color, or empty string if invalid.
+     */
+    private static function safe_color( $color ) {
+        // Allow rgba() values through.
+        if ( strpos( $color, 'rgba(' ) === 0 ) {
+            if ( preg_match( '/^rgba\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*[0-1](?:\.\d+)?\s*\)$/', $color ) ) {
+                return $color;
+            }
+            return '';
+        }
+        $sanitized = sanitize_hex_color( $color );
+        return $sanitized ? $sanitized : '';
+    }
+
+    /**
      * Convert hex color to rgba string.
      *
      * @param string $hex   Hex color (e.g. #e53e3e).
      * @param float  $alpha Opacity (0–1).
      * @return string rgba() value.
      */
-    /**
-     * Sanitize a hex color at output time (defense-in-depth).
-     *
-     * @param string $color Hex color value.
-     * @return string Sanitized hex color, or empty string if invalid.
-     */
-    private static function safe_color( $color ) {
-        $sanitized = sanitize_hex_color( $color );
-        return $sanitized ? $sanitized : '';
-    }
-
     private static function hex_to_rgba( $hex, $alpha = 1.0 ) {
         $hex = ltrim( $hex, '#' );
         if ( strlen( $hex ) === 3 ) {
@@ -108,6 +115,49 @@ class SDAWCHFO_Shortcodes {
      */
     private static function generate_inline_styles() {
         $css = '';
+
+        // --- Play button ---
+        $play_visible = sdawchfo_style( 'play_btn_visible' );
+        if ( '0' === $play_visible ) {
+            $css .= '.sdawchfo-play-btn{display:none!important;}';
+        } else {
+            $play_color = self::safe_color( sdawchfo_style( 'play_btn_color' ) );
+            if ( $play_color && 'rgba(0, 0, 0, 0.65)' !== $play_color ) {
+                $css .= ".sdawchfo-play-btn{background:{$play_color};}";
+            }
+
+            $play_hover = self::safe_color( sdawchfo_style( 'play_btn_hover' ) );
+            if ( $play_hover && '#ff0000' !== strtolower( $play_hover ) ) {
+                $css .= ".sdawchfo-thumbnail-wrap:hover .sdawchfo-play-btn{background:{$play_hover};}";
+            }
+
+            $play_shape = sdawchfo_style( 'play_btn_shape' );
+            if ( 'circle' === $play_shape ) {
+                $css .= '.sdawchfo-play-btn{width:56px;height:56px;border-radius:50%;}';
+            }
+
+            $play_size = sdawchfo_style( 'play_btn_size' );
+            switch ( $play_size ) {
+                case 'small':
+                    if ( 'circle' === $play_shape ) {
+                        $css .= '.sdawchfo-play-btn{width:40px;height:40px;}';
+                        $css .= '.sdawchfo-play-btn svg{width:16px;height:16px;}';
+                    } else {
+                        $css .= '.sdawchfo-play-btn{width:52px;height:36px;}';
+                        $css .= '.sdawchfo-play-btn svg{width:17px;height:17px;}';
+                    }
+                    break;
+                case 'large':
+                    if ( 'circle' === $play_shape ) {
+                        $css .= '.sdawchfo-play-btn{width:72px;height:72px;}';
+                        $css .= '.sdawchfo-play-btn svg{width:28px;height:28px;}';
+                    } else {
+                        $css .= '.sdawchfo-play-btn{width:84px;height:60px;}';
+                        $css .= '.sdawchfo-play-btn svg{width:28px;height:28px;}';
+                    }
+                    break;
+            }
+        }
 
         // --- Load More button ---
         $lm_color       = self::safe_color( sdawchfo_style( 'load_more_color' ) );

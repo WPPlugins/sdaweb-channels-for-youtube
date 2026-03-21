@@ -163,9 +163,10 @@ class SDAWCHFO_Admin {
 
         $clean = array();
 
+        // Hex-only color keys.
         $color_keys = array(
             'load_more_color', 'load_more_hover', 'live_badge_color', 'upcoming_badge_color',
-            'tab_active_color', 'scheduled_time_color', 'live_since_color',
+            'tab_active_color', 'scheduled_time_color', 'live_since_color', 'play_btn_hover',
         );
         foreach ( $color_keys as $key ) {
             if ( isset( $input[ $key ] ) ) {
@@ -176,6 +177,23 @@ class SDAWCHFO_Admin {
             }
         }
 
+        // Color keys that support RGBA (alpha transparency).
+        $rgba_keys = array( 'play_btn_color' );
+        foreach ( $rgba_keys as $key ) {
+            if ( isset( $input[ $key ] ) ) {
+                $color = self::sanitize_color_with_alpha( $input[ $key ] );
+                if ( $color ) {
+                    $clean[ $key ] = $color;
+                }
+            }
+        }
+
+        // Checkbox/toggle keys (stored as '1' or '0').
+        $toggle_keys = array( 'play_btn_visible' );
+        foreach ( $toggle_keys as $key ) {
+            $clean[ $key ] = ! empty( $input[ $key ] ) ? '1' : '0';
+        }
+
         $style_options = array(
             'load_more_style'      => array( 'outline', 'filled', 'rounded', 'minimal' ),
             'live_badge_style'     => array( 'pill', 'square', 'outline', 'dot-only' ),
@@ -184,6 +202,8 @@ class SDAWCHFO_Admin {
             'desktop_nav'          => array( 'scroll', 'wrapping', 'avatars' ),
             'avatar_label_dir'     => array( 'start', 'end' ),
             'upcoming_icon'        => array( 'none', 'signal', 'clock', 'calendar', 'bell', 'play' ),
+            'play_btn_size'        => array( 'small', 'medium', 'large' ),
+            'play_btn_shape'       => array( 'rounded', 'circle' ),
         );
         foreach ( $style_options as $key => $allowed ) {
             if ( isset( $input[ $key ] ) && in_array( $input[ $key ], $allowed, true ) ) {
@@ -192,6 +212,33 @@ class SDAWCHFO_Admin {
         }
 
         return $clean;
+    }
+
+    /**
+     * Sanitize a color value that may be hex or rgba.
+     *
+     * @param string $color The color value.
+     * @return string Sanitized color or empty string if invalid.
+     */
+    private static function sanitize_color_with_alpha( $color ) {
+        $color = trim( $color );
+
+        // RGBA format: rgba(r, g, b, a)
+        if ( strpos( $color, 'rgba(' ) === 0 ) {
+            if ( preg_match( '/^rgba\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(0|1|0?\.\d+|1\.0*)\s*\)$/', $color, $m ) ) {
+                $r = (int) $m[1];
+                $g = (int) $m[2];
+                $b = (int) $m[3];
+                $a = (float) $m[4];
+                if ( $r <= 255 && $g <= 255 && $b <= 255 && $a >= 0 && $a <= 1 ) {
+                    return sprintf( 'rgba(%d, %d, %d, %s)', $r, $g, $b, rtrim( rtrim( number_format( $a, 2 ), '0' ), '.' ) );
+                }
+            }
+            return '';
+        }
+
+        // Fall back to hex.
+        return sanitize_hex_color( $color ) ?: '';
     }
 
     /**
@@ -235,6 +282,16 @@ class SDAWCHFO_Admin {
             wp_enqueue_style( 'wp-color-picker' );
             $admin_css_deps[] = 'wp-color-picker';
             $admin_js_deps[]  = 'wp-color-picker';
+
+            // Alpha (transparency) support for color pickers.
+            wp_enqueue_script(
+                'wp-color-picker-alpha',
+                SDAWCHFO_PLUGIN_URL . 'admin/js/wp-color-picker-alpha.min.js',
+                array( 'wp-color-picker' ),
+                '3.0.4',
+                true
+            );
+            $admin_js_deps[] = 'wp-color-picker-alpha';
         }
 
         wp_enqueue_style(

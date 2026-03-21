@@ -297,6 +297,14 @@
     flex-shrink: 0;
 }
 
+/* Channel name below title (used in YouTube-app-style mobile layout) */
+.sdawchfo-video-channel-name {
+    display: none;
+    font-size: 12px;
+    color: #606060;
+    margin-bottom: 2px;
+}
+
 /* Video meta (views, date) */
 .sdawchfo-video-meta {
     font-size: 12px;
@@ -1426,43 +1434,82 @@
     }
 }
 
-/* Compact horizontal cards for live on small screens */
+/* YouTube-app-style vertical cards for live on small screens */
 @media (max-width: 600px) {
     .sdawchfo-live-wrap .sdawchfo-grid {
         grid-template-columns: 1fr;
-        gap: 12px;
+        gap: 0;
     }
 
     .sdawchfo-live-wrap .sdawchfo-video-card {
-        display: flex;
-        flex-direction: row;
+        display: block;
+        border-radius: 0;
+        background: transparent;
+    }
+
+    .sdawchfo-live-wrap .sdawchfo-video-card:hover {
+        transform: none;
+        box-shadow: none;
     }
 
     .sdawchfo-live-wrap .sdawchfo-video-card .sdawchfo-thumbnail-wrap {
-        flex: 0 0 45%;
         aspect-ratio: 16 / 9;
+        border-radius: 12px;
     }
 
     .sdawchfo-live-wrap .sdawchfo-video-card .sdawchfo-video-info {
-        flex: 1;
         display: flex;
-        flex-direction: column;
-        justify-content: center;
-        padding: 8px 10px;
+        flex-direction: row;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 12px 0 20px;
+    }
+
+    /* Avatar floats left, text block to the right — YouTube style */
+    .sdawchfo-live-wrap .sdawchfo-video-card .sdawchfo-video-channel {
+        order: -1;
+        display: block;
+        margin-bottom: 0;
+        flex-shrink: 0;
+    }
+
+    .sdawchfo-live-wrap .sdawchfo-video-card .sdawchfo-video-channel span {
+        display: none;
+    }
+
+    .sdawchfo-live-wrap .sdawchfo-video-card .sdawchfo-video-channel-avatar {
+        width: 36px;
+        height: 36px;
+        margin-top: 2px;
+    }
+
+    .sdawchfo-live-wrap .sdawchfo-video-info-text {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .sdawchfo-live-wrap .sdawchfo-video-channel-name {
+        display: block;
+        font-size: 12px;
+        color: #606060;
+        margin-bottom: 2px;
     }
 
     .sdawchfo-live-wrap .sdawchfo-video-title {
-        font-size: 13px;
+        font-size: 14px;
+        font-weight: 500;
         -webkit-line-clamp: 2;
         margin-bottom: 4px;
+        line-height: 1.4;
     }
 
-    .sdawchfo-live-wrap .sdawchfo-video-channel {
-        font-size: 12px;
+    .sdawchfo-live-wrap .sdawchfo-video-title a {
+        color: #0f0f0f;
     }
 
     .sdawchfo-live-wrap .sdawchfo-video-meta {
-        font-size: 11px;
+        font-size: 12px;
+        color: #606060;
     }
 
     .sdawchfo-live-section-heading {

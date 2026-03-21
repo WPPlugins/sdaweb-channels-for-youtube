@@ -131,19 +131,6 @@ $is_auto     = $player === 'auto';
     </div>
 
     <div class="sdawchfo-video-info">
-        <h3 class="sdawchfo-video-title">
-            <?php if ( $is_lightbox || $is_inline || $is_auto ) : ?>
-                <a href="#" class="sdawchfo-lightbox-trigger" data-video-id="<?php echo esc_attr( $video->video_id ); ?>"
-                   data-title="<?php echo esc_attr( $video->title ); ?>">
-                    <?php echo esc_html( $video->title ); ?>
-                </a>
-            <?php else : ?>
-                <a href="<?php echo esc_url( $youtube_url ); ?>" target="_blank" rel="noopener noreferrer">
-                    <?php echo esc_html( $video->title ); ?>
-                </a>
-            <?php endif; ?>
-        </h3>
-
         <?php if ( $show_channel ) :
             $channel_row = isset( $channels_map[ $video->channel_id ] ) ? $channels_map[ $video->channel_id ] : SDAWCHFO_Channel_Manager::get_channel_by_yt_id( $video->channel_id );
             if ( $channel_row ) :
@@ -157,41 +144,60 @@ $is_auto     = $player === 'auto';
             </div>
         <?php endif; endif; ?>
 
-        <?php if ( $show_stats ) : ?>
-            <div class="sdawchfo-video-meta">
-                <?php if ( $live_status === 'upcoming' && ! empty( $video->scheduled_at ) ) : ?>
-                    <span class="sdawchfo-scheduled-time"><?php
-                        $diff  = human_time_diff( time(), strtotime( $video->scheduled_at ) );
-                        $label = sdawchfo_label( 'starts_in' );
-                        if ( strpos( $label, '{time}' ) !== false || strpos( $label, '%s' ) !== false ) {
-                            echo esc_html( str_replace( array( '{time}', '%s' ), $diff, $label ) );
-                        } else {
-                            echo esc_html( $label . ' ' . $diff );
-                        }
-                    ?></span>
-                <?php elseif ( $live_status === 'live' && ! empty( $video->actual_start_at ) ) : ?>
-                    <span class="sdawchfo-live-since"><?php
-                        $diff  = human_time_diff( strtotime( $video->actual_start_at ), time() );
-                        $label = sdawchfo_label( 'live_for' );
-                        if ( strpos( $label, '{time}' ) !== false || strpos( $label, '%s' ) !== false ) {
-                            echo esc_html( str_replace( array( '{time}', '%s' ), $diff, $label ) );
-                        } else {
-                            echo esc_html( $label . ' ' . $diff );
-                        }
-                    ?></span>
+        <div class="sdawchfo-video-info-text">
+            <h3 class="sdawchfo-video-title">
+                <?php if ( $is_lightbox || $is_inline || $is_auto ) : ?>
+                    <a href="#" class="sdawchfo-lightbox-trigger" data-video-id="<?php echo esc_attr( $video->video_id ); ?>"
+                       data-title="<?php echo esc_attr( $video->title ); ?>">
+                        <?php echo esc_html( $video->title ); ?>
+                    </a>
                 <?php else : ?>
-                    <?php if ( $video->view_count > 0 ) : ?>
-                        <span class="sdawchfo-views"><?php echo esc_html( sdawchfo_format_count( $video->view_count ) ); ?> <?php echo esc_html( sdawchfo_label( 'views' ) ); ?></span>
-                    <?php endif; ?>
-                    <?php if ( $video->published_at ) : ?>
-                        <span class="sdawchfo-date"><?php echo esc_html( human_time_diff( strtotime( $video->published_at ), time() ) ); ?> <?php echo esc_html( sdawchfo_label( 'ago' ) ); ?></span>
-                    <?php endif; ?>
+                    <a href="<?php echo esc_url( $youtube_url ); ?>" target="_blank" rel="noopener noreferrer">
+                        <?php echo esc_html( $video->title ); ?>
+                    </a>
                 <?php endif; ?>
-            </div>
-        <?php endif; ?>
+            </h3>
 
-        <?php if ( $show_description && ! empty( $video->description ) ) : ?>
-            <p class="sdawchfo-video-desc"><?php echo esc_html( wp_trim_words( $video->description, 20 ) ); ?></p>
-        <?php endif; ?>
+            <?php if ( $show_channel && isset( $channel_row ) && $channel_row ) : ?>
+                <div class="sdawchfo-video-channel-name"><?php echo esc_html( $channel_row->custom_label ?: $channel_row->title ); ?></div>
+            <?php endif; ?>
+
+            <?php if ( $show_stats ) : ?>
+                <div class="sdawchfo-video-meta">
+                    <?php if ( $live_status === 'upcoming' && ! empty( $video->scheduled_at ) ) : ?>
+                        <span class="sdawchfo-scheduled-time"><?php
+                            $diff  = human_time_diff( time(), strtotime( $video->scheduled_at ) );
+                            $label = sdawchfo_label( 'starts_in' );
+                            if ( strpos( $label, '{time}' ) !== false || strpos( $label, '%s' ) !== false ) {
+                                echo esc_html( str_replace( array( '{time}', '%s' ), $diff, $label ) );
+                            } else {
+                                echo esc_html( $label . ' ' . $diff );
+                            }
+                        ?></span>
+                    <?php elseif ( $live_status === 'live' && ! empty( $video->actual_start_at ) ) : ?>
+                        <span class="sdawchfo-live-since"><?php
+                            $diff  = human_time_diff( strtotime( $video->actual_start_at ), time() );
+                            $label = sdawchfo_label( 'live_for' );
+                            if ( strpos( $label, '{time}' ) !== false || strpos( $label, '%s' ) !== false ) {
+                                echo esc_html( str_replace( array( '{time}', '%s' ), $diff, $label ) );
+                            } else {
+                                echo esc_html( $label . ' ' . $diff );
+                            }
+                        ?></span>
+                    <?php else : ?>
+                        <?php if ( $video->view_count > 0 ) : ?>
+                            <span class="sdawchfo-views"><?php echo esc_html( sdawchfo_format_count( $video->view_count ) ); ?> <?php echo esc_html( sdawchfo_label( 'views' ) ); ?></span>
+                        <?php endif; ?>
+                        <?php if ( $video->published_at ) : ?>
+                            <span class="sdawchfo-date"><?php echo esc_html( human_time_diff( strtotime( $video->published_at ), time() ) ); ?> <?php echo esc_html( sdawchfo_label( 'ago' ) ); ?></span>
+                        <?php endif; ?>
+                    <?php endif; ?>
+                </div>
+            <?php endif; ?>
+
+            <?php if ( $show_description && ! empty( $video->description ) ) : ?>
+                <p class="sdawchfo-video-desc"><?php echo esc_html( wp_trim_words( $video->description, 20 ) ); ?></p>
+            <?php endif; ?>
+        </div>
     </div>
 </div>

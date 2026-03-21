@@ -1210,6 +1210,49 @@
     border-bottom: 1px dashed #6366f1;
 }
 
+/* Play button shape/size previews */
+.sdawchfo-preview-play-rounded,
+.sdawchfo-preview-play-circle,
+.sdawchfo-preview-play-sm,
+.sdawchfo-preview-play-md,
+.sdawchfo-preview-play-lg {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.65);
+    color: #fff;
+}
+
+.sdawchfo-preview-play-rounded {
+    width: 42px;
+    height: 30px;
+    border-radius: 8px;
+}
+
+.sdawchfo-preview-play-circle {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+}
+
+.sdawchfo-preview-play-sm {
+    width: 34px;
+    height: 24px;
+    border-radius: 6px;
+}
+
+.sdawchfo-preview-play-md {
+    width: 42px;
+    height: 30px;
+    border-radius: 8px;
+}
+
+.sdawchfo-preview-play-lg {
+    width: 52px;
+    height: 38px;
+    border-radius: 10px;
+}
+
 /* Badge style previews */
 .sdawchfo-preview-badge-pill {
     color: #fff;
