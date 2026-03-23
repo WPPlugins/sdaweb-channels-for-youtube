@@ -4,7 +4,7 @@ Tags: youtube, video, channel, live stream, embed
 Requires at least: 5.8
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.4.25
+Stable tag: 1.4.26
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -220,6 +220,10 @@ As of version 1.4.9, the plugin uses YouTube's privacy-enhanced embed domain (`y
 
 == Changelog ==
 
+= 1.4.26 =
+* Fixed auto player not responding to taps on tablets in portrait orientation (iPad, iPad Mini)
+* Breakpoint alignment: devices at exactly 768px width now correctly use lightbox instead of inline playback
+
 = 1.4.25 =
 * Added OAuth consent screen dismissal note to API Key Guide in admin settings
 
@@ -425,6 +429,9 @@ As of version 1.4.9, the plugin uses YouTube's privacy-enhanced embed domain (`y
 * Initial release
 
 == Upgrade Notice ==
+
+= 1.4.26 =
+Fixes video playback not working on tablets (iPad) in portrait orientation when using the auto player mode.
 
 = 1.4.11 =
 Fixes lightbox not visible on themes with CSS transform on body (The7, Visual Composer). Lightbox now renders outside all theme containers.

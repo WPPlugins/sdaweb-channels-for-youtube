@@ -869,7 +869,7 @@
             if (!trigger) return;
             e.preventDefault();
 
-            if (window.innerWidth > autoBreakpoint && !landscapeMobile.matches) {
+            if (window.innerWidth >= autoBreakpoint && !landscapeMobile.matches) {
                 // Wide screen — use lightbox.
                 var lightbox = document.getElementById('sdawchfo-lightbox');
                 if (lightbox && lightbox._openLightbox) {
