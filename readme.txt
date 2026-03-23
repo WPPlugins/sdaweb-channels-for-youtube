@@ -4,7 +4,7 @@ Tags: youtube, video, channel, live stream, embed
 Requires at least: 5.8
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.4.26
+Stable tag: 1.4.27
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -219,6 +219,9 @@ As of version 1.4.9, the plugin uses YouTube's privacy-enhanced embed domain (`y
 6. Admin settings page with customizable labels
 
 == Changelog ==
+
+= 1.4.27 =
+* Fixed lightbox fullscreen button not responding to clicks on desktop — swipe navigation zones no longer intercept mouse events
 
 = 1.4.26 =
 * Fixed auto player not responding to taps on tablets in portrait orientation (iPad, iPad Mini)

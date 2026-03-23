@@ -798,6 +798,14 @@
     border: none;
     padding: 0;
     margin: 0;
+    pointer-events: none;
+}
+
+@media (pointer: coarse) {
+    .sdawchfo-swipe-zone {
+        pointer-events: auto;
+        cursor: grab;
+    }
 }
 
 .sdawchfo-swipe-left {
@@ -806,12 +814,6 @@
 
 .sdawchfo-swipe-right {
     right: 0;
-}
-
-@media (pointer: coarse) {
-    .sdawchfo-swipe-zone {
-        cursor: grab;
-    }
 }
 
 /* Swipe hint — edge onboarding overlays */
