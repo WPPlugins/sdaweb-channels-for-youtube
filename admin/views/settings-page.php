@@ -240,6 +240,7 @@ if ( ! defined( 'ABSPATH' ) ) {
             'live_for'       => __( 'Live for {time}', 'sdaweb-channels-for-youtube' ),
             'channels'       => __( 'Channels', 'sdaweb-channels-for-youtube' ),
             'avatar_hint'    => __( 'Tap a channel to switch', 'sdaweb-channels-for-youtube' ),
+            'live_now'       => __( 'Live now', 'sdaweb-channels-for-youtube' ),
         );
 
         $label_descriptions = array(
