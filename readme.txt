@@ -4,7 +4,7 @@ Tags: youtube, video, channel, live stream, embed
 Requires at least: 5.8
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.4.28
+Stable tag: 1.4.29
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -220,8 +220,9 @@ As of version 1.4.9, the plugin uses YouTube's privacy-enhanced embed domain (`y
 
 == Changelog ==
 
-= 1.4.28 =
+= 1.4.29 =
 * Added "Live now" section heading to the editable Labels list in admin settings — was missing from the labels form despite having backend support
+* Fixed block.json version mismatch (was 1.4.26, now synced with plugin version)
 
 = 1.4.27 =
 * Fixed lightbox fullscreen button not responding to clicks on desktop — swipe navigation zones no longer intercept mouse events
