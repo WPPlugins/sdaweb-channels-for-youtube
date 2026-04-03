@@ -1,10 +1,10 @@
 === SDAweb Channels for YouTube ===
 Contributors: rstake, sdaweb
 Tags: youtube, video, channel, live stream, embed
-Requires at least: 5.8
+Requires at least: 6.2
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.4.29
+Stable tag: 1.4.34
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -124,6 +124,15 @@ When a visitor clicks play on a video, an iframe loads from YouTube's privacy-en
 * [YouTube Terms of Service](https://www.youtube.com/t/terms)
 * [Google Privacy Policy](https://policies.google.com/privacy)
 
+= YouTube IFrame Player API =
+
+When a visitor opens the lightbox player, the YouTube IFrame Player API script (`https://www.youtube.com/iframe_api`) is loaded to enable programmatic playback control (mute/unmute toggle). This script is only loaded when the lightbox is first opened — not on page load. No data is sent to YouTube beyond what the standard embed already transmits.
+
+* Service provider: Google LLC (YouTube)
+* API documentation: [YouTube IFrame Player API](https://developers.google.com/youtube/iframe_api_reference)
+* [YouTube Terms of Service](https://www.youtube.com/t/terms)
+* [Google Privacy Policy](https://policies.google.com/privacy)
+
 == Installation ==
 
 1. Upload the `sdaweb-channels-for-youtube` folder to `/wp-content/plugins/`
@@ -219,6 +228,17 @@ As of version 1.4.9, the plugin uses YouTube's privacy-enhanced embed domain (`y
 6. Admin settings page with customizable labels
 
 == Changelog ==
+
+= 1.4.34 =
+* Added 1-tap unmute button overlay in lightbox player for iPad/tablet/mobile — no more 3-tap pause-unmute-play cycle
+* Lightbox now uses YouTube IFrame Player API for programmatic mute/unmute control
+* YouTube IFrame API is lazy-loaded only when lightbox opens (no external scripts on page load)
+* SVG mute/unmute icons with pulse animation on touch devices, hover-only on desktop
+* Reduced swipe zone width on touch devices (50px to 30px) to reduce tap interference
+* Split admin settings page (1,302 lines) into 6 maintainable partials
+* Wrapped all bare database queries in $wpdb->prepare() with %i identifier placeholder
+* DRY: transient cleanup now uses a single shared method across Channel Manager, Cache, and uninstall
+* Minimum WordPress version bumped to 6.2 (required for %i placeholder support)
 
 = 1.4.29 =
 * Added "Live now" section heading to the editable Labels list in admin settings — was missing from the labels form despite having backend support

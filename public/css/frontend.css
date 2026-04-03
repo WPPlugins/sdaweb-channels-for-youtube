@@ -803,6 +803,7 @@
 
 @media (pointer: coarse) {
     .sdawchfo-swipe-zone {
+        width: 30px;
         pointer-events: auto;
         cursor: grab;
     }
@@ -814,6 +815,56 @@
 
 .sdawchfo-swipe-right {
     right: 0;
+}
+
+/* ========================================
+   Mute Toggle Overlay (lightbox)
+   ======================================== */
+.sdawchfo-mute-toggle {
+    position: absolute;
+    top: 25%;
+    right: 12px;
+    z-index: 5;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(0, 0, 0, 0.7);
+    color: #fff;
+    font-size: 20px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.3s, background 0.3s;
+    opacity: 0.9;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.sdawchfo-mute-toggle:hover,
+.sdawchfo-mute-toggle:focus-visible {
+    background: rgba(0, 0, 0, 0.9);
+    opacity: 1;
+}
+
+/* Pulse once when muted to draw attention */
+.sdawchfo-mute-toggle.sdawchfo-muted {
+    animation: sdawchfoMutePulse 2s ease-in-out 1;
+}
+
+@keyframes sdawchfoMutePulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.15); }
+}
+
+/* On desktop (mouse pointer), only show on hover */
+.sdawchfo-mute-toggle.sdawchfo-mute-desktop {
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.sdawchfo-lightbox-player:hover .sdawchfo-mute-toggle.sdawchfo-mute-desktop {
+    opacity: 0.85;
 }
 
 /* Swipe hint — edge onboarding overlays */

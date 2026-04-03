@@ -353,7 +353,7 @@ class SDAWCHFO_Cache {
     /**
      * Clear all shortcode-output transients.
      */
-    private static function clear_transients() {
+    public static function clear_transients() {
         global $wpdb;
         // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
         // Bulk transient cleanup — no per-key API exists for wildcard deletion.

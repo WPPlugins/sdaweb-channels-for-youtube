@@ -35,6 +35,8 @@ class SDAWCHFO_Shortcodes {
                 'loadMore'  => sdawchfo_label( 'load_more' ),
                 'loading'   => sdawchfo_label( 'loading' ),
                 'stopVideo' => sdawchfo_label( 'stop_video' ),
+                'unmute'    => __( 'Unmute', 'sdaweb-channels-for-youtube' ),
+                'mute'      => __( 'Mute', 'sdaweb-channels-for-youtube' ),
             ),
         ) );
     }

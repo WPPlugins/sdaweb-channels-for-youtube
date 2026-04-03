@@ -31,8 +31,8 @@ class SDAWCHFO_Channel_Manager {
         }
 
         // Get next sort order.
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-        $max_sort = (int) $wpdb->get_var( "SELECT MAX(sort_order) FROM {$table}" );
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+        $max_sort = (int) $wpdb->get_var( $wpdb->prepare( "SELECT MAX(sort_order) FROM %i", SDAWCHFO_DB::channels_table() ) );
 
         $now = current_time( 'mysql', true );
 
@@ -276,20 +276,14 @@ class SDAWCHFO_Channel_Manager {
      */
     public static function count() {
         global $wpdb;
-        $table = esc_sql( SDAWCHFO_DB::channels_table() );
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-        return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table}" );
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+        return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i", SDAWCHFO_DB::channels_table() ) );
     }
 
     /**
      * Clear all shortcode-related transients.
      */
     public static function clear_transients() {
-        global $wpdb;
-        // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-        // Bulk transient cleanup — no per-key API exists for wildcard deletion.
-        $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like( '_transient_sdawchfo_' ) . '%' ) );
-        $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like( '_transient_timeout_sdawchfo_' ) . '%' ) );
-        // phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+        SDAWCHFO_Cache::clear_transients();
     }
 }

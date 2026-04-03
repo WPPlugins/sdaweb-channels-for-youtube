@@ -4,6 +4,43 @@
     // Global mute state — videos start muted for better UX.
     var isMuted = true;
 
+    // YouTube IFrame API — lazy-loaded when the lightbox first opens.
+    var ytApiReady = false;
+    var ytApiLoading = false;
+    var ytApiCallbacks = [];
+
+    function loadYTApi(callback) {
+        if (ytApiReady) {
+            callback();
+            return;
+        }
+        ytApiCallbacks.push(callback);
+        if (ytApiLoading) return;
+        ytApiLoading = true;
+
+        // Guard: another plugin may have already loaded the API.
+        if (window.YT && window.YT.Player) {
+            ytApiReady = true;
+            ytApiCallbacks.forEach(function(cb) { cb(); });
+            ytApiCallbacks = [];
+            return;
+        }
+
+        // Chain onto any existing callback.
+        var prevCallback = window.onYouTubeIframeAPIReady;
+        window.onYouTubeIframeAPIReady = function() {
+            if (prevCallback) prevCallback();
+            ytApiReady = true;
+            ytApiCallbacks.forEach(function(cb) { cb(); });
+            ytApiCallbacks = [];
+        };
+
+        var tag = document.createElement('script');
+        tag.src = 'https://www.youtube.com/iframe_api';
+        var first = document.getElementsByTagName('script')[0];
+        first.parentNode.insertBefore(tag, first);
+    }
+
     function buildEmbedUrl(videoId) {
         if (!/^[a-zA-Z0-9_-]{11}$/.test(videoId)) {
             return '';
@@ -71,7 +108,6 @@
         var lightbox = document.getElementById('sdawchfo-lightbox');
         if (!lightbox) return;
 
-        var iframe    = document.getElementById('sdawchfo-lightbox-iframe');
         var titleEl   = document.getElementById('sdawchfo-lightbox-title');
         var counterEl = document.getElementById('sdawchfo-lightbox-counter');
         var closeBtn  = lightbox.querySelector('.sdawchfo-lightbox-close');
@@ -83,9 +119,11 @@
         var dragHandle   = lightbox.querySelector('.sdawchfo-lightbox-drag-handle');
         var mobilePrev   = lightbox.querySelector('.sdawchfo-lightbox-mobile-prev');
         var mobileNext   = lightbox.querySelector('.sdawchfo-lightbox-mobile-next');
+        var playerContainer = lightbox.querySelector('.sdawchfo-lightbox-player');
 
         var playlist = [];
         var currentIndex = -1;
+        var ytPlayer = null;
 
         // Touch tracking for swipe
         var touchStartX = 0;
@@ -96,6 +134,42 @@
         function isMobileSheet() {
             return mobileQuery.matches;
         }
+
+        var isTouch = window.matchMedia('(pointer: coarse)').matches;
+
+        // --- Mute toggle overlay (touch devices only) ---
+        var muteBtn = document.createElement('button');
+        muteBtn.className = 'sdawchfo-mute-toggle' + (isTouch ? '' : ' sdawchfo-mute-desktop');
+        muteBtn.setAttribute('aria-label', sdawchfoFront.labels.unmute);
+        // SVG icons for consistent rendering
+        var svgMuted   = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>';
+        var svgUnmuted = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>';
+        muteBtn.innerHTML = svgMuted;
+        playerContainer.appendChild(muteBtn);
+
+        function updateMuteButton(trustLocal) {
+            if (!trustLocal && ytPlayer && typeof ytPlayer.isMuted === 'function') {
+                isMuted = ytPlayer.isMuted();
+            }
+            muteBtn.innerHTML = isMuted ? svgMuted : svgUnmuted;
+            muteBtn.setAttribute('aria-label', isMuted ? sdawchfoFront.labels.unmute : sdawchfoFront.labels.mute);
+            muteBtn.classList.toggle('sdawchfo-muted', isMuted);
+        }
+
+        muteBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (!ytPlayer || typeof ytPlayer.isMuted !== 'function') return;
+            if (ytPlayer.isMuted()) {
+                ytPlayer.unMute();
+                ytPlayer.setVolume(100);
+                isMuted = false;
+            } else {
+                ytPlayer.mute();
+                isMuted = true;
+            }
+            updateMuteButton(true);
+        });
 
         var playlistScope = null;
 
@@ -120,7 +194,48 @@
             if (index < 0 || index >= playlist.length) return;
             currentIndex = index;
             var item = playlist[index];
-            iframe.src = buildEmbedUrl(item.videoId);
+
+            // Destroy existing player.
+            if (ytPlayer) {
+                ytPlayer.destroy();
+                ytPlayer = null;
+            }
+
+            // Create a fresh div for the player.
+            var playerDiv = document.createElement('div');
+            playerDiv.id = 'sdawchfo-lightbox-player-target';
+            var oldTarget = playerContainer.querySelector('#sdawchfo-lightbox-player-target');
+            if (oldTarget) {
+                playerContainer.replaceChild(playerDiv, oldTarget);
+            } else {
+                playerContainer.insertBefore(playerDiv, playerContainer.firstChild);
+            }
+
+            function createPlayer() {
+                // Always start muted so autoplay works on mobile.
+                // If user has unmuted, we programmatically unmute after playback starts.
+                ytPlayer = new YT.Player('sdawchfo-lightbox-player-target', {
+                    videoId: item.videoId,
+                    host: 'https://www.youtube-nocookie.com',
+                    playerVars: {
+                        autoplay: 1,
+                        mute: 1,
+                        rel: 0,
+                        playsinline: 1,
+                        origin: window.location.origin
+                    },
+                    events: {
+                        onReady: function(event) {
+                            // Always start muted for reliable autoplay on mobile.
+                            isMuted = true;
+                            updateMuteButton(true);
+                        }
+                    }
+                });
+            }
+
+            loadYTApi(createPlayer);
+
             if (titleEl) titleEl.textContent = item.title;
             if (counterEl) counterEl.textContent = (index + 1) + ' / ' + playlist.length;
             updateNavButtons();
@@ -201,7 +316,17 @@
         }
 
         function closeLightbox() {
-            iframe.src = '';
+            if (ytPlayer) {
+                ytPlayer.destroy();
+                ytPlayer = null;
+            }
+            // Reset the player target div.
+            var oldTarget = playerContainer.querySelector('#sdawchfo-lightbox-player-target');
+            if (oldTarget) {
+                var freshDiv = document.createElement('div');
+                freshDiv.id = 'sdawchfo-lightbox-player-target';
+                playerContainer.replaceChild(freshDiv, oldTarget);
+            }
             lightbox.hidden = true;
             document.body.style.overflow = '';
             document.body.style.removeProperty('transform');

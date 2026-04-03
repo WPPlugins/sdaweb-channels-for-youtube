@@ -22,11 +22,7 @@ $lightbox_rendered = true;
         <div class="sdawchfo-lightbox-drag-handle" aria-hidden="true"><span class="sdawchfo-lightbox-drag-pill"></span></div>
         <button class="sdawchfo-lightbox-close" aria-label="<?php echo esc_attr( sdawchfo_label( 'close' ) ); ?>">&times;</button>
         <div class="sdawchfo-lightbox-player">
-            <iframe id="sdawchfo-lightbox-iframe"
-                    src=""
-                    frameborder="0"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                    allowfullscreen></iframe>
+            <div id="sdawchfo-lightbox-player-target"></div>
             <div class="sdawchfo-swipe-zone sdawchfo-swipe-left"></div>
             <div class="sdawchfo-swipe-zone sdawchfo-swipe-right"></div>
         </div>

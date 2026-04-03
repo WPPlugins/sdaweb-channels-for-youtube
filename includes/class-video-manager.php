@@ -277,9 +277,8 @@ class SDAWCHFO_Video_Manager {
      */
     public static function total_count() {
         global $wpdb;
-        $table = esc_sql( SDAWCHFO_DB::videos_table() );
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-        return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table}" );
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+        return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i", SDAWCHFO_DB::videos_table() ) );
     }
 
     /**
@@ -289,9 +288,8 @@ class SDAWCHFO_Video_Manager {
      */
     public static function get_live_video_ids() {
         global $wpdb;
-        $table = esc_sql( SDAWCHFO_DB::videos_table() );
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-        return $wpdb->get_col( "SELECT video_id FROM {$table} WHERE live_status IN ('live','upcoming')" );
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+        return $wpdb->get_col( $wpdb->prepare( "SELECT video_id FROM %i WHERE live_status IN ('live','upcoming')", SDAWCHFO_DB::videos_table() ) );
     }
 
     /**
@@ -301,9 +299,8 @@ class SDAWCHFO_Video_Manager {
      */
     public static function get_recent_video_ids() {
         global $wpdb;
-        $table = esc_sql( SDAWCHFO_DB::videos_table() );
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-        return $wpdb->get_col( "SELECT video_id FROM {$table} WHERE published_at >= DATE_SUB(NOW(), INTERVAL 48 HOUR)" );
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+        return $wpdb->get_col( $wpdb->prepare( "SELECT video_id FROM %i WHERE published_at >= DATE_SUB(NOW(), INTERVAL 48 HOUR)", SDAWCHFO_DB::videos_table() ) );
     }
 
     /**
@@ -317,30 +314,34 @@ class SDAWCHFO_Video_Manager {
      */
     public static function expire_stale_live_statuses() {
         global $wpdb;
-        $table = esc_sql( SDAWCHFO_DB::videos_table() );
+        $table = SDAWCHFO_DB::videos_table();
 
-        // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+        // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
         $affected = 0;
 
         // Upcoming streams that should have started more than 6 hours ago.
-        $affected += (int) $wpdb->query(
-            "UPDATE {$table} SET live_status = 'none', is_live = 0 WHERE live_status = 'upcoming' AND scheduled_at IS NOT NULL AND scheduled_at < DATE_SUB(NOW(), INTERVAL 6 HOUR)"
-        );
+        $affected += (int) $wpdb->query( $wpdb->prepare(
+            "UPDATE %i SET live_status = 'none', is_live = 0 WHERE live_status = 'upcoming' AND scheduled_at IS NOT NULL AND scheduled_at < DATE_SUB(NOW(), INTERVAL 6 HOUR)",
+            $table
+        ) );
 
         // Upcoming streams with no scheduled_at — fall back to published_at (6 hours).
-        $affected += (int) $wpdb->query(
-            "UPDATE {$table} SET live_status = 'none', is_live = 0 WHERE live_status = 'upcoming' AND scheduled_at IS NULL AND published_at < DATE_SUB(NOW(), INTERVAL 6 HOUR)"
-        );
+        $affected += (int) $wpdb->query( $wpdb->prepare(
+            "UPDATE %i SET live_status = 'none', is_live = 0 WHERE live_status = 'upcoming' AND scheduled_at IS NULL AND published_at < DATE_SUB(NOW(), INTERVAL 6 HOUR)",
+            $table
+        ) );
 
         // Live streams that started more than 24 hours ago.
-        $affected += (int) $wpdb->query(
-            "UPDATE {$table} SET live_status = 'none', is_live = 0 WHERE live_status = 'live' AND actual_start_at IS NOT NULL AND actual_start_at < DATE_SUB(NOW(), INTERVAL 24 HOUR)"
-        );
+        $affected += (int) $wpdb->query( $wpdb->prepare(
+            "UPDATE %i SET live_status = 'none', is_live = 0 WHERE live_status = 'live' AND actual_start_at IS NOT NULL AND actual_start_at < DATE_SUB(NOW(), INTERVAL 24 HOUR)",
+            $table
+        ) );
 
         // Live streams with no actual_start_at — fall back to published_at (24 hours).
-        $affected += (int) $wpdb->query(
-            "UPDATE {$table} SET live_status = 'none', is_live = 0 WHERE live_status = 'live' AND actual_start_at IS NULL AND published_at < DATE_SUB(NOW(), INTERVAL 24 HOUR)"
-        );
+        $affected += (int) $wpdb->query( $wpdb->prepare(
+            "UPDATE %i SET live_status = 'none', is_live = 0 WHERE live_status = 'live' AND actual_start_at IS NULL AND published_at < DATE_SUB(NOW(), INTERVAL 24 HOUR)",
+            $table
+        ) );
         // phpcs:enable
 
         return $affected;
@@ -353,8 +354,7 @@ class SDAWCHFO_Video_Manager {
      */
     public static function count_live() {
         global $wpdb;
-        $table = esc_sql( SDAWCHFO_DB::videos_table() );
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-        return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table} WHERE live_status IN ('live','upcoming')" );
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+        return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE live_status IN ('live','upcoming')", SDAWCHFO_DB::videos_table() ) );
     }
 }
