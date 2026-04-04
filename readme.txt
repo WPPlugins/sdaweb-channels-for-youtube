@@ -4,7 +4,7 @@ Tags: youtube, video, channel, live stream, embed
 Requires at least: 6.2
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.4.35
+Stable tag: 1.4.36
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -228,6 +228,11 @@ As of version 1.4.9, the plugin uses YouTube's privacy-enhanced embed domain (`y
 6. Admin settings page with customizable labels
 
 == Changelog ==
+
+= 1.4.36 =
+* Improved: Regenerated POT file with correct file paths and line numbers (was referencing wrong files since 1.4.28)
+* Improved: Added block.json title and description to POT for full translation coverage
+* Improved: Added 17 block editor strings to POT
 
 = 1.4.35 =
 * Flipped play button toggle: button is now visible by default, checkbox hides it
