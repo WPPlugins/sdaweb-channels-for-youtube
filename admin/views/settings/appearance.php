@@ -92,10 +92,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 
             <div style="margin-top: 12px;">
                 <label>
-                    <input type="checkbox" name="sdawchfo_styles[play_btn_visible]" value="1" <?php checked( $play_visible, '1' ); ?> />
-                    <?php esc_html_e( 'Show play button on thumbnails', 'sdaweb-channels-for-youtube' ); ?>
+                    <input type="checkbox" name="sdawchfo_styles[play_btn_hidden]" value="1" <?php checked( $play_visible, '0' ); ?> />
+                    <?php esc_html_e( 'Hide play button on thumbnails', 'sdaweb-channels-for-youtube' ); ?>
                 </label>
-                <p class="description"><?php esc_html_e( 'Uncheck to hide the play button overlay. Thumbnails remain clickable.', 'sdaweb-channels-for-youtube' ); ?></p>
+                <p class="description"><?php esc_html_e( 'Check to hide the play button overlay. Thumbnails remain clickable.', 'sdaweb-channels-for-youtube' ); ?></p>
             </div>
         </td>
     </tr>

@@ -23,7 +23,7 @@ $thumb_quality = get_option( 'sdawchfo_thumbnail_quality', 'high' );
 // Pre-fetch channel data to avoid per-card queries.
 $channels_map = array();
 if ( ! empty( $atts['show_channel'] ) ) {
-    $channel_ids = array_unique( array_column( $videos, 'channel_id' ) );
+    $channel_ids = array_unique( wp_list_pluck( $videos, 'channel_id' ) );
     foreach ( $channel_ids as $cid ) {
         $ch = SDAWCHFO_Channel_Manager::get_channel_by_yt_id( $cid );
         if ( $ch ) {

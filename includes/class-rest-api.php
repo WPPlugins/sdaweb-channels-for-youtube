@@ -47,6 +47,10 @@ class SDAWCHFO_REST_API {
                     'default'           => 'recent',
                     'sanitize_callback' => 'sanitize_text_field',
                 ),
+                'exclude_shorts' => array(
+                    'type'              => 'boolean',
+                    'default'           => false,
+                ),
                 'live_only' => array(
                     'type'              => 'boolean',
                     'default'           => false,
@@ -134,7 +138,9 @@ class SDAWCHFO_REST_API {
             );
         }
 
-        return rest_ensure_response( $data );
+        $response = rest_ensure_response( $data );
+        $response->header( 'Cache-Control', 'public, max-age=300' );
+        return $response;
     }
 
     /**
@@ -142,11 +148,12 @@ class SDAWCHFO_REST_API {
      */
     public static function get_videos( $request ) {
         $args = array(
-            'sort'        => $request->get_param( 'sort' ),
-            'count'       => $request->get_param( 'count' ),
-            'offset'      => $request->get_param( 'offset' ),
-            'live_only'   => $request->get_param( 'live_only' ),
-            'live_status' => $request->get_param( 'live_status' ),
+            'sort'           => $request->get_param( 'sort' ),
+            'count'          => $request->get_param( 'count' ),
+            'offset'         => $request->get_param( 'offset' ),
+            'exclude_shorts' => $request->get_param( 'exclude_shorts' ),
+            'live_only'      => $request->get_param( 'live_only' ),
+            'live_status'    => $request->get_param( 'live_status' ),
         );
 
         $channel_id = $request->get_param( 'channel_id' );
@@ -167,7 +174,7 @@ class SDAWCHFO_REST_API {
         // Pre-fetch channel data to avoid per-card queries.
         $channels_map = array();
         if ( $show_channel ) {
-            $cids = array_unique( array_column( $videos, 'channel_id' ) );
+            $cids = array_unique( wp_list_pluck( $videos, 'channel_id' ) );
             foreach ( $cids as $cid ) {
                 $ch = SDAWCHFO_Channel_Manager::get_channel_by_yt_id( $cid );
                 if ( $ch ) {
@@ -196,11 +203,13 @@ class SDAWCHFO_REST_API {
             $html .= ob_get_clean();
         }
 
-        return rest_ensure_response( array(
+        $response = rest_ensure_response( array(
             'videos'   => $videos,
             'html'     => $html,
             'has_more' => $has_more,
         ) );
+        $response->header( 'Cache-Control', 'public, max-age=60' );
+        return $response;
     }
 
     /**

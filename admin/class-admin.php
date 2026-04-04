@@ -188,11 +188,8 @@ class SDAWCHFO_Admin {
             }
         }
 
-        // Checkbox/toggle keys (stored as '1' or '0').
-        $toggle_keys = array( 'play_btn_visible' );
-        foreach ( $toggle_keys as $key ) {
-            $clean[ $key ] = ! empty( $input[ $key ] ) ? '1' : '0';
-        }
+        // Play button visibility: flipped checkbox (checked = hidden).
+        $clean['play_btn_visible'] = ! empty( $input['play_btn_hidden'] ) ? '0' : '1';
 
         $style_options = array(
             'load_more_style'      => array( 'outline', 'filled', 'rounded', 'minimal' ),

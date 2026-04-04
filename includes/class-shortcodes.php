@@ -65,7 +65,11 @@ class SDAWCHFO_Shortcodes {
             wp_enqueue_style( 'sdawchfo-frontend' );
             wp_enqueue_script( 'sdawchfo-frontend' );
 
-            $inline_css = self::generate_inline_styles();
+            $inline_css = get_transient( 'sdawchfo_inline_css' );
+            if ( false === $inline_css ) {
+                $inline_css = self::generate_inline_styles();
+                set_transient( 'sdawchfo_inline_css', $inline_css, DAY_IN_SECONDS );
+            }
             if ( $inline_css ) {
                 wp_add_inline_style( 'sdawchfo-frontend', $inline_css );
             }
@@ -733,7 +737,7 @@ class SDAWCHFO_Shortcodes {
      * Render a template file.
      */
     public static function render_template( $name, $data = array() ) {
-        $file = SDAWCHFO_PLUGIN_DIR . 'public/views/' . $name . '.php';
+        $file = SDAWCHFO_PLUGIN_DIR . 'public/views/' . sanitize_file_name( $name ) . '.php';
         if ( file_exists( $file ) ) {
             include $file;
         }

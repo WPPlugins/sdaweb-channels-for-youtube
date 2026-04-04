@@ -4,7 +4,7 @@ Tags: youtube, video, channel, live stream, embed
 Requires at least: 6.2
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.4.34
+Stable tag: 1.4.35
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -228,6 +228,17 @@ As of version 1.4.9, the plugin uses YouTube's privacy-enhanced embed domain (`y
 6. Admin settings page with customizable labels
 
 == Changelog ==
+
+= 1.4.35 =
+* Flipped play button toggle: button is now visible by default, checkbox hides it
+* Added exclude_shorts parameter to REST API /videos endpoint
+* Fixed channel ID routing: direct channel IDs are now matched before handle fallback
+* Version constant now reads from plugin header (single source of truth)
+* Inline CSS is now cached in a transient for better performance
+* Added Cache-Control headers to public REST API responses
+* Added sanitize_file_name() defense-in-depth to template rendering
+* Used wp_list_pluck() instead of array_column() for object arrays
+* Added sdawchfo_ytc_migrated to uninstall cleanup
 
 = 1.4.34 =
 * Added 1-tap unmute button overlay in lightbox player for iPad/tablet/mobile — no more 3-tap pause-unmute-play cycle

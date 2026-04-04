@@ -88,18 +88,14 @@ class SDAWCHFO_API {
             return self::get_channel_by_handle( $m[1] );
         }
 
-        // Raw handle: @handle or just handle
-        if ( preg_match( '/^@?([a-zA-Z0-9_.-]+)$/', $input, $m ) ) {
-            // Could be a handle or channel ID.
-            if ( strpos( $input, 'UC' ) === 0 && strlen( $input ) === 24 ) {
-                return self::get_channel_info( $input );
-            }
-            return self::get_channel_by_handle( $m[1] );
-        }
-
-        // Direct channel ID.
+        // Direct channel ID (UC + 22 chars).
         if ( preg_match( '/^UC[a-zA-Z0-9_-]{22}$/', $input ) ) {
             return self::get_channel_info( $input );
+        }
+
+        // Raw handle: @handle or just handle
+        if ( preg_match( '/^@?([a-zA-Z0-9_.-]+)$/', $input, $m ) ) {
+            return self::get_channel_by_handle( $m[1] );
         }
 
         return new WP_Error( 'sdawchfo_invalid_input', __( 'Could not recognize the channel URL, ID, or handle.', 'sdaweb-channels-for-youtube' ) );
