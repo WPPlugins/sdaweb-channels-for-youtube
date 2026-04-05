@@ -229,6 +229,8 @@
                             // Always start muted for reliable autoplay on mobile.
                             isMuted = true;
                             updateMuteButton(true);
+                            // Explicit playVideo() — Android Chrome may ignore the autoplay playerVar.
+                            event.target.playVideo();
                         }
                     }
                 });

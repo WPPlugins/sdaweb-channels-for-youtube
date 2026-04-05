@@ -807,6 +807,10 @@
         pointer-events: auto;
         cursor: grab;
     }
+
+    .sdawchfo-expand-btn {
+        opacity: 0.85;
+    }
 }
 
 .sdawchfo-swipe-left {
