@@ -203,11 +203,25 @@ class SDAWCHFO_REST_API {
             $html .= ob_get_clean();
         }
 
-        $response = rest_ensure_response( array(
+        $payload = array(
             'videos'   => $videos,
             'html'     => $html,
             'has_more' => $has_more,
-        ) );
+        );
+
+        /**
+         * Filter the response payload returned by the public /videos REST endpoint.
+         *
+         * Lets other code add custom fields, strip data, or wrap the response.
+         * The filtered array is passed to rest_ensure_response().
+         *
+         * @since 1.5.0
+         * @param array           $payload  The response payload (videos, html, has_more).
+         * @param WP_REST_Request $request  The original REST request object.
+         */
+        $payload = apply_filters( 'sdawchfo_rest_videos_response', $payload, $request );
+
+        $response = rest_ensure_response( $payload );
         $response->header( 'Cache-Control', 'public, max-age=60' );
         return $response;
     }

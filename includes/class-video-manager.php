@@ -145,6 +145,29 @@ class SDAWCHFO_Video_Manager {
         );
         $args = wp_parse_args( $args, $defaults );
 
+        /**
+         * Filter the video query arguments before the database query runs.
+         *
+         * Allows other plugins or theme code to add, remove, or change query
+         * arguments — for example to exclude certain channels, force a sort
+         * order, or add custom WHERE conditions via a follow-up filter.
+         *
+         * @since 1.5.0
+         * @param array $args {
+         *     Query arguments.
+         *
+         *     @type string|array $channel_id     YouTube channel ID(s).
+         *     @type string       $sort           'recent' or 'popular'.
+         *     @type int          $count          Number of videos.
+         *     @type int          $offset         Offset for pagination.
+         *     @type bool         $exclude_shorts Exclude Shorts.
+         *     @type bool         $live_only      Only return live/upcoming.
+         *     @type string       $live_status    Filter by live_status value.
+         *     @type bool         $exclude_live   Exclude live/upcoming.
+         * }
+         */
+        $args = apply_filters( 'sdawchfo_video_query_args', $args );
+
         $table  = esc_sql( SDAWCHFO_DB::videos_table() );
         $where  = '1=1';
         $params = array();
@@ -234,7 +257,19 @@ class SDAWCHFO_Video_Manager {
     public static function purge_stale_videos( $channel_id, $current_ids ) {
         if ( empty( $current_ids ) ) {
             // Playlist returned zero videos — all were removed or made private.
-            self::delete_videos_by_channel( $channel_id );
+            $deleted = (int) self::delete_videos_by_channel( $channel_id );
+            if ( $deleted > 0 ) {
+                /**
+                 * Fires when stale videos are removed from the local cache.
+                 *
+                 * @since 1.5.0
+                 * @param string $channel_id YouTube channel ID.
+                 * @param int    $deleted    Number of rows deleted.
+                 * @param string $reason     'empty_playlist' when the playlist returned zero videos,
+                 *                           'not_in_playlist' when only specific stale entries were removed.
+                 */
+                do_action( 'sdawchfo_stale_videos_purged', $channel_id, $deleted, 'empty_playlist' );
+            }
             return;
         }
         global $wpdb;
@@ -242,11 +277,15 @@ class SDAWCHFO_Video_Manager {
         $placeholders = implode( ',', array_fill( 0, count( $current_ids ), '%s' ) );
         $params       = array_merge( array( $channel_id ), $current_ids );
         // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared
-        $wpdb->query( $wpdb->prepare(
+        $deleted = (int) $wpdb->query( $wpdb->prepare(
             "DELETE FROM {$table} WHERE channel_id = %s AND video_id NOT IN ($placeholders)",
             $params
         ) );
         // phpcs:enable
+        if ( $deleted > 0 ) {
+            /** This filter is documented in includes/class-video-manager.php */
+            do_action( 'sdawchfo_stale_videos_purged', $channel_id, $deleted, 'not_in_playlist' );
+        }
     }
 
     /**

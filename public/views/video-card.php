@@ -33,13 +33,42 @@ if ( $thumb_quality === 'maxres' && ! empty( $video->thumbnail_maxres ) ) {
     $thumb = $video->thumbnail_medium;
 }
 
+/**
+ * Filter the thumbnail URL for a single video card.
+ *
+ * Lets other code rewrite thumbnail URLs — for example to serve them from
+ * a CDN, a local sideload, or an image proxy. Return the original $thumb
+ * unchanged to keep default behavior.
+ *
+ * @since 1.5.0
+ * @param string $thumb         The thumbnail URL about to be rendered.
+ * @param object $video         The video row from the DB.
+ * @param string $thumb_quality The configured thumbnail quality ('medium', 'high', 'maxres').
+ */
+$thumb = apply_filters( 'sdawchfo_thumbnail_url', $thumb, $video, $thumb_quality );
+
 $youtube_url = 'https://www.youtube.com/watch?v=' . esc_attr( $video->video_id );
 $is_lightbox = $player === 'lightbox';
 $is_inline   = $player === 'inline';
 $is_auto     = $player === 'auto';
 ?>
-<?php $card_live_status = isset( $video->live_status ) ? $video->live_status : 'none'; ?>
-<div class="sdawchfo-video-card" data-video-id="<?php echo esc_attr( $video->video_id ); ?>"<?php if ( in_array( $card_live_status, array( 'live', 'upcoming' ), true ) ) echo ' data-live-status="' . esc_attr( $card_live_status ) . '"'; ?>>
+<?php
+$card_live_status = isset( $video->live_status ) ? $video->live_status : 'none';
+
+/**
+ * Filter the CSS classes applied to a single video card wrapper.
+ *
+ * Useful for theme styling, A/B test buckets, or marking cards from
+ * specific channels. Always include the default 'sdawchfo-video-card'
+ * class — removing it will break plugin styles.
+ *
+ * @since 1.5.0
+ * @param array  $card_classes Array of CSS classes (default: ['sdawchfo-video-card']).
+ * @param object $video        The video row from the DB.
+ */
+$card_classes = apply_filters( 'sdawchfo_video_card_classes', array( 'sdawchfo-video-card' ), $video );
+?>
+<div class="<?php echo esc_attr( implode( ' ', (array) $card_classes ) ); ?>" data-video-id="<?php echo esc_attr( $video->video_id ); ?>"<?php if ( in_array( $card_live_status, array( 'live', 'upcoming' ), true ) ) echo ' data-live-status="' . esc_attr( $card_live_status ) . '"'; ?>>
     <div class="sdawchfo-thumbnail-wrap">
         <?php if ( $is_auto ) : ?>
             <a href="#" class="sdawchfo-auto-trigger" data-video-id="<?php echo esc_attr( $video->video_id ); ?>"

@@ -4,7 +4,7 @@ Tags: youtube, video, channel, live stream, embed
 Requires at least: 6.2
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.4.38
+Stable tag: 1.5.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -228,6 +228,17 @@ As of version 1.4.9, the plugin uses YouTube's privacy-enhanced embed domain (`y
 6. Admin settings page with customizable labels
 
 == Changelog ==
+
+= 1.5.0 =
+* Developers: Introduced 5 filter hooks and 3 action hooks for extending the plugin without forking. See docs/hooks.md in the plugin folder for full documentation and examples.
+* Developers: New filter sdawchfo_video_query_args lets you modify the video database query (sort, filter, exclude channels) site-wide.
+* Developers: New filter sdawchfo_video_card_classes lets you add CSS classes to individual video cards based on the video data.
+* Developers: New filter sdawchfo_thumbnail_url lets you rewrite thumbnail URLs (CDN, image proxy, local sideload).
+* Developers: New filter sdawchfo_inline_css lets you append or modify the generated appearance CSS.
+* Developers: New filter sdawchfo_rest_videos_response lets you add custom fields to the public REST videos endpoint.
+* Developers: New action sdawchfo_before_refresh_channel and sdawchfo_after_refresh_channel fire around channel refreshes — useful for cache busting, logging, or notifications.
+* Developers: New action sdawchfo_stale_videos_purged fires when stale videos are removed from the local cache.
+* No user-visible changes — if you don't write code against the new hooks, the plugin behaves identically to 1.4.38.
 
 = 1.4.38 =
 * Accessibility: Honors prefers-reduced-motion — animations, transitions and smooth-scroll are disabled inside plugin elements when the visitor's OS requests reduced motion (WCAG 2.3.3)

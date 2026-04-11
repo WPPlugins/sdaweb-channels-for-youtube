@@ -320,6 +320,18 @@ class SDAWCHFO_Shortcodes {
             $css .= ".sdawchfo-live-since{color:{$live_since_color};}";
         }
 
+        /**
+         * Filter the generated inline CSS before it is cached and emitted.
+         *
+         * The filtered value is what gets stored in the sdawchfo_inline_css
+         * transient and inlined via wp_add_inline_style(). Use this to append
+         * theme overrides or strip rules you do not want.
+         *
+         * @since 1.5.0
+         * @param string $css The generated CSS string.
+         */
+        $css = apply_filters( 'sdawchfo_inline_css', $css );
+
         return $css;
     }
 

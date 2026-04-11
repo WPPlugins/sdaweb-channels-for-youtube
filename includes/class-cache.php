@@ -214,6 +214,18 @@ class SDAWCHFO_Cache {
 
         self::update_cache_meta( $yt_channel_id, 'refreshing' );
 
+        /**
+         * Fires immediately before a channel's videos are refreshed from the YouTube API.
+         *
+         * Useful for logging, analytics, or temporarily disabling other behaviour
+         * during a refresh. Do not throw exceptions — refresh continues regardless.
+         *
+         * @since 1.5.0
+         * @param string $yt_channel_id The YouTube channel ID being refreshed.
+         * @param object $channel       The channel row from the DB.
+         */
+        do_action( 'sdawchfo_before_refresh_channel', $yt_channel_id, $channel );
+
         $default_count = (int) get_option( 'sdawchfo_default_count', 50 );
         $count = max( $default_count, 50 ); // Fetch at least 50 to have a good cache.
 
@@ -232,6 +244,19 @@ class SDAWCHFO_Cache {
 
         // Clear shortcode transients since data changed.
         self::clear_transients();
+
+        /**
+         * Fires after a channel's videos have been successfully refreshed from the YouTube API.
+         *
+         * Receives the number of videos stored. Use this to bust page caches,
+         * notify external systems, write to a log, or send a Slack message.
+         *
+         * @since 1.5.0
+         * @param string $yt_channel_id The YouTube channel ID that was refreshed.
+         * @param object $channel       The channel row from the DB.
+         * @param int    $stored        Number of videos stored in this refresh.
+         */
+        do_action( 'sdawchfo_after_refresh_channel', $yt_channel_id, $channel, $result );
 
         return $result;
     }
