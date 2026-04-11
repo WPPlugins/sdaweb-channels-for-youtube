@@ -62,6 +62,7 @@ if ( empty( $videos ) ) {
                 <?php if ( count( $videos ) >= $max_count ) echo 'style="display:none;"'; ?>>
             <?php echo esc_html( sdawchfo_label( 'load_more' ) ); ?>
         </button>
+        <span class="sdawchfo-sr-only" data-sdawchfo-loadmore-status aria-live="polite" aria-atomic="true"></span>
     </div>
 <?php endif; ?>
 

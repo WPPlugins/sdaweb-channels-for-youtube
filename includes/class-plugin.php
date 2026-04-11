@@ -227,6 +227,8 @@ class SDAWCHFO_Plugin {
             '<p>' . esc_html__( 'This site uses the SDAweb Channels for YouTube plugin to display YouTube videos. The plugin connects to the following third-party services:', 'sdaweb-channels-for-youtube' ) . '</p>' .
             '<h3>' . esc_html__( 'YouTube Data API v3', 'sdaweb-channels-for-youtube' ) . '</h3>' .
             '<p>' . esc_html__( 'The plugin uses the YouTube Data API to fetch channel information and video metadata (titles, thumbnails, view counts, live status). API requests are made from the server and do not transmit visitor data to Google. Requests are cached and refreshed periodically via WordPress cron.', 'sdaweb-channels-for-youtube' ) . '</p>' .
+            '<h3>' . esc_html__( 'Video Thumbnails', 'sdaweb-channels-for-youtube' ) . '</h3>' .
+            '<p>' . esc_html__( 'Video thumbnail images are loaded directly from YouTube\'s image servers (i.ytimg.com) when a page containing the plugin is rendered. This means YouTube can see the visitor\'s IP address as soon as the page loads, before any video is played.', 'sdaweb-channels-for-youtube' ) . '</p>' .
             '<h3>' . esc_html__( 'YouTube Video Player', 'sdaweb-channels-for-youtube' ) . '</h3>' .
             '<p>' . esc_html__( 'When a visitor plays a video, an iframe from youtube-nocookie.com (privacy-enhanced mode) is loaded. At that point, YouTube may set cookies and collect data according to its privacy policy.', 'sdaweb-channels-for-youtube' ) . '</p>' .
             '<p>' . esc_html__( 'For more information, see:', 'sdaweb-channels-for-youtube' ) . '</p>' .

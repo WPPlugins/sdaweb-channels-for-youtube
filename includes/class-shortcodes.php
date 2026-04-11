@@ -19,6 +19,47 @@ class SDAWCHFO_Shortcodes {
         add_action( 'wp_enqueue_scripts', array( __CLASS__, 'register_assets' ) );
         add_action( 'wp_footer', array( __CLASS__, 'maybe_enqueue_assets' ), 1 );
         add_action( 'wp_footer', array( __CLASS__, 'maybe_render_lightbox' ), 20 );
+
+        // DNS-prefetch for YouTube hosts on pages that actually use the plugin (1.4.38).
+        add_filter( 'wp_resource_hints', array( __CLASS__, 'add_resource_hints' ), 10, 2 );
+    }
+
+    /**
+     * Add DNS-prefetch hints for YouTube hosts when the current singular post
+     * contains one of our shortcodes or our block. Purely additive — only
+     * adds entries to the dns-prefetch list, never modifies existing ones.
+     *
+     * @since 1.4.38
+     * @param array  $hints         Existing hints for this relation type.
+     * @param string $relation_type Relation type (preconnect, dns-prefetch, etc.).
+     * @return array
+     */
+    public static function add_resource_hints( $hints, $relation_type ) {
+        if ( 'dns-prefetch' !== $relation_type ) {
+            return $hints;
+        }
+        if ( ! is_singular() ) {
+            return $hints;
+        }
+        $post = get_post();
+        if ( ! $post ) {
+            return $hints;
+        }
+        $has_plugin = false;
+        foreach ( array( 'sdawchfo_channel', 'sdawchfo_channels', 'sdawchfo_feed', 'sdawchfo_live' ) as $tag ) {
+            if ( has_shortcode( $post->post_content, $tag ) ) {
+                $has_plugin = true;
+                break;
+            }
+        }
+        if ( ! $has_plugin && function_exists( 'has_block' ) && has_block( 'sdawchfo/youtube-channel', $post ) ) {
+            $has_plugin = true;
+        }
+        if ( $has_plugin ) {
+            $hints[] = '//www.youtube-nocookie.com';
+            $hints[] = '//i.ytimg.com';
+        }
+        return $hints;
     }
 
     /**
@@ -32,11 +73,13 @@ class SDAWCHFO_Shortcodes {
             'restUrl'   => rest_url( 'sdawchfo/v1/' ),
             'restNonce' => wp_create_nonce( 'wp_rest' ),
             'labels'    => array(
-                'loadMore'  => sdawchfo_label( 'load_more' ),
-                'loading'   => sdawchfo_label( 'loading' ),
-                'stopVideo' => sdawchfo_label( 'stop_video' ),
-                'unmute'    => __( 'Unmute', 'sdaweb-channels-for-youtube' ),
-                'mute'      => __( 'Mute', 'sdaweb-channels-for-youtube' ),
+                'loadMore'     => sdawchfo_label( 'load_more' ),
+                'loading'      => sdawchfo_label( 'loading' ),
+                'stopVideo'    => sdawchfo_label( 'stop_video' ),
+                'unmute'       => __( 'Unmute', 'sdaweb-channels-for-youtube' ),
+                'mute'         => __( 'Mute', 'sdaweb-channels-for-youtube' ),
+                /* translators: %d is replaced with the number of videos that were just loaded. */
+                'videosLoaded' => __( '%d more videos loaded', 'sdaweb-channels-for-youtube' ),
             ),
         ) );
     }

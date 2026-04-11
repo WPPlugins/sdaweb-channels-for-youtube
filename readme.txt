@@ -4,7 +4,7 @@ Tags: youtube, video, channel, live stream, embed
 Requires at least: 6.2
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.4.37
+Stable tag: 1.4.38
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -228,6 +228,16 @@ As of version 1.4.9, the plugin uses YouTube's privacy-enhanced embed domain (`y
 6. Admin settings page with customizable labels
 
 == Changelog ==
+
+= 1.4.38 =
+* Accessibility: Honors prefers-reduced-motion — animations, transitions and smooth-scroll are disabled inside plugin elements when the visitor's OS requests reduced motion (WCAG 2.3.3)
+* Accessibility: Added :focus-visible outlines for keyboard users on grids, sliders, tabs, lightbox controls and the Load More button
+* Accessibility: Load More now announces "X more videos loaded" to screen readers via an aria-live region
+* Accessibility: Lightbox now exposes a screen-reader hint describing the Escape and arrow-key shortcuts via aria-describedby
+* Performance: Added explicit width and height attributes to thumbnail images so browsers reserve layout space before the image loads (improves Cumulative Layout Shift)
+* Performance: Added DNS-prefetch hints for youtube-nocookie.com and i.ytimg.com on pages that use the plugin, shaving the connection setup off the first interaction
+* Privacy: Privacy policy content now also discloses that video thumbnails are loaded directly from i.ytimg.com on every page render
+* i18n: Added translator comments to the {time} placeholder strings (Starts in / Live for) so translators preserve the placeholder
 
 = 1.4.37 =
 * Fixed: Lightbox now explicitly calls playVideo() on player ready for reliable autoplay on Android tablets

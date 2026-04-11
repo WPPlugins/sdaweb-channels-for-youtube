@@ -15,7 +15,8 @@ if ( $lightbox_rendered ) {
 }
 $lightbox_rendered = true;
 ?>
-<div class="sdawchfo-lightbox" id="sdawchfo-lightbox" role="dialog" aria-modal="true" aria-label="<?php echo esc_attr( sdawchfo_label( 'play_video' ) ); ?>" hidden>
+<div class="sdawchfo-lightbox" id="sdawchfo-lightbox" role="dialog" aria-modal="true" aria-label="<?php echo esc_attr( sdawchfo_label( 'play_video' ) ); ?>" aria-describedby="sdawchfo-lightbox-hint" hidden>
+    <span id="sdawchfo-lightbox-hint" class="sdawchfo-sr-only"><?php echo esc_html__( 'Press Escape to close. Use the left and right arrow keys to navigate between videos.', 'sdaweb-channels-for-youtube' ); ?></span>
     <div class="sdawchfo-lightbox-backdrop"></div>
     <button class="sdawchfo-lightbox-prev" aria-label="<?php echo esc_attr( sdawchfo_label( 'previous_video' ) ); ?>">&#8249;</button>
     <div class="sdawchfo-lightbox-content">

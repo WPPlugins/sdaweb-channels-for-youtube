@@ -1613,3 +1613,70 @@
         right: -4px;
     }
 }
+
+/* ==========================================================================
+   Visually-hidden helper for accessible status messages and hints.
+   Defined locally so the plugin does not depend on a theme providing
+   .screen-reader-text. (1.4.38)
+   ========================================================================== */
+.sdawchfo-sr-only {
+    border: 0;
+    clip: rect(1px, 1px, 1px, 1px);
+    clip-path: inset(50%);
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    padding: 0;
+    position: absolute;
+    width: 1px;
+    word-wrap: normal !important;
+}
+
+/* ==========================================================================
+   Accessibility: focus-visible outlines for keyboard users.
+   Scoped to plugin elements; uses currentColor so themes that change
+   text color naturally inherit the outline. (1.4.38)
+   ========================================================================== */
+.sdawchfo-grid a:focus-visible,
+.sdawchfo-grid button:focus-visible,
+.sdawchfo-slider a:focus-visible,
+.sdawchfo-slider button:focus-visible,
+.sdawchfo-tabs a:focus-visible,
+.sdawchfo-tabs button:focus-visible,
+.sdawchfo-live-wrap a:focus-visible,
+.sdawchfo-live-wrap button:focus-visible,
+.sdawchfo-load-more-btn:focus-visible,
+.sdawchfo-lightbox-close:focus-visible,
+.sdawchfo-lightbox-prev:focus-visible,
+.sdawchfo-lightbox-next:focus-visible,
+.sdawchfo-lightbox-mobile-prev:focus-visible,
+.sdawchfo-lightbox-mobile-next:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+
+/* ==========================================================================
+   Accessibility: honor prefers-reduced-motion.
+   Disables decorative animations, transitions, and smooth-scroll inside
+   plugin wrappers. Uses the 0.01ms pattern so any code waiting on
+   animationend/transitionend still fires. WCAG 2.3.3. (1.4.38)
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+    .sdawchfo-grid,
+    .sdawchfo-grid *,
+    .sdawchfo-slider,
+    .sdawchfo-slider *,
+    .sdawchfo-tabs,
+    .sdawchfo-tabs *,
+    .sdawchfo-live-wrap,
+    .sdawchfo-live-wrap *,
+    .sdawchfo-load-more-wrap,
+    .sdawchfo-load-more-wrap *,
+    .sdawchfo-lightbox,
+    .sdawchfo-lightbox * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}

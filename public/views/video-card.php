@@ -55,6 +55,7 @@ $is_auto     = $player === 'auto';
                 <img class="sdawchfo-thumbnail"
                      src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='360'%3E%3C/svg%3E"
                      data-src="<?php echo esc_url( $thumb ); ?>"
+                     width="480" height="360"
                      alt="<?php echo esc_attr( $video->title ); ?>" />
                 <span class="sdawchfo-play-btn" aria-label="<?php echo esc_attr( sdawchfo_label( 'play_video' ) ); ?>">
                     <svg viewBox="0 0 24 24" fill="none"><polygon points="9.5,7 9.5,17 17,12" fill="#fff"/></svg>

@@ -922,10 +922,19 @@
             .then(function(response) { return response.json(); })
             .then(function(data) {
                 if (data && data.html) {
-                    var grid = btn.closest('.sdawchfo-load-more-wrap').previousElementSibling;
+                    var wrap = btn.closest('.sdawchfo-load-more-wrap');
+                    var grid = wrap ? wrap.previousElementSibling : null;
                     if (grid && grid.classList.contains('sdawchfo-grid')) {
                         grid.insertAdjacentHTML('beforeend', data.html);
                         initLazyLoadIn(grid);
+                    }
+
+                    // Announce to screen readers (D5).
+                    if (wrap && sdawchfoFront.labels && sdawchfoFront.labels.videosLoaded) {
+                        var status = wrap.querySelector('[data-sdawchfo-loadmore-status]');
+                        if (status) {
+                            status.textContent = sdawchfoFront.labels.videosLoaded.replace('%d', batchSize);
+                        }
                     }
 
                     var newOffset = offset + batchSize;
