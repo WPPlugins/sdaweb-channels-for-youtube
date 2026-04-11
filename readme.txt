@@ -4,7 +4,7 @@ Tags: youtube, video, channel, live stream, embed
 Requires at least: 6.2
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.5.0
+Stable tag: 1.5.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -228,6 +228,10 @@ As of version 1.4.9, the plugin uses YouTube's privacy-enhanced embed domain (`y
 6. Admin settings page with customizable labels
 
 == Changelog ==
+
+= 1.5.1 =
+* Performance: Upgraded resource hints from dns-prefetch to preconnect for youtube-nocookie.com and i.ytimg.com on pages that use the plugin. Preconnect performs the full TCP and TLS handshake ahead of time (not just the DNS lookup), saving an additional ~50-150ms on first interaction with the third-party host. Browser support is universal since 2018.
+* Cleanup: Plugin header author corrected to "Rune Stake Stavdal" — the original spelling, restored after a previous propagated error in a sibling plugin's checklist template.
 
 = 1.5.0 =
 * Developers: Introduced 5 filter hooks and 3 action hooks for extending the plugin without forking. See docs/hooks.md in the plugin folder for full documentation and examples.

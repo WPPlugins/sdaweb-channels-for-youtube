@@ -25,9 +25,20 @@ class SDAWCHFO_Shortcodes {
     }
 
     /**
-     * Add DNS-prefetch hints for YouTube hosts when the current singular post
+     * Add preconnect hints for YouTube hosts when the current singular post
      * contains one of our shortcodes or our block. Purely additive — only
-     * adds entries to the dns-prefetch list, never modifies existing ones.
+     * adds entries to the preconnect list, never modifies existing ones.
+     *
+     * Upgraded from dns-prefetch to preconnect in 1.5.1 — preconnect performs
+     * the full TCP + TLS handshake ahead of time (not just the DNS lookup),
+     * which saves ~50-150ms on first interaction with the third-party host.
+     * Browser support is universal since 2018 (Chrome 50+, Firefox 39+,
+     * Safari 11.1+, Edge 17+).
+     *
+     * No `crossorigin` attribute is set: i.ytimg.com images are loaded via
+     * normal <img> without CORS, and the youtube-nocookie iframe creates its
+     * own loading context. Adding `crossorigin` would open a second, unused
+     * connection.
      *
      * @since 1.4.38
      * @param array  $hints         Existing hints for this relation type.
@@ -35,7 +46,7 @@ class SDAWCHFO_Shortcodes {
      * @return array
      */
     public static function add_resource_hints( $hints, $relation_type ) {
-        if ( 'dns-prefetch' !== $relation_type ) {
+        if ( 'preconnect' !== $relation_type ) {
             return $hints;
         }
         if ( ! is_singular() ) {
@@ -56,8 +67,8 @@ class SDAWCHFO_Shortcodes {
             $has_plugin = true;
         }
         if ( $has_plugin ) {
-            $hints[] = '//www.youtube-nocookie.com';
-            $hints[] = '//i.ytimg.com';
+            $hints[] = 'https://www.youtube-nocookie.com';
+            $hints[] = 'https://i.ytimg.com';
         }
         return $hints;
     }
