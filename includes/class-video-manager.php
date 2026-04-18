@@ -203,7 +203,9 @@ class SDAWCHFO_Video_Manager {
         if ( $args['live_only'] ) {
             $orderby = "FIELD(live_status, 'live', 'upcoming') ASC, ABS(TIMESTAMPDIFF(SECOND, NOW(), COALESCE(scheduled_at, actual_start_at, published_at))) ASC";
         } else {
-            $orderby = $args['sort'] === 'popular' ? 'view_count DESC' : 'published_at DESC';
+            // Recent sort uses COALESCE(actual_start_at, published_at) so archived live broadcasts
+            // sort by their airdate rather than their original schedule-creation date.
+            $orderby = $args['sort'] === 'popular' ? 'view_count DESC' : 'COALESCE(actual_start_at, published_at) DESC';
         }
 
         // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- $where/$orderby are built from hardcoded literals; user values use prepare() placeholders.

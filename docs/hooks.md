@@ -138,6 +138,47 @@ add_filter( 'sdawchfo_inline_css', function( $css ) {
 
 ---
 
+### `sdawchfo_video_display_date`
+
+Filter the timestamp used for the "X ago" relative-date label on each video
+card. By default the plugin uses `actual_start_at` when the video was a live
+broadcast that has aired (because YouTube's `publishedAt` for scheduled
+broadcasts is the *schedule-creation* time, not the airdate), and otherwise
+falls back to `published_at`.
+
+**Arguments:**
+- `string|null $display_date` — The chosen timestamp in `Y-m-d H:i:s` UTC
+  format, or `null` if neither field is populated.
+- `object      $video` — The full video row from the database. Useful fields:
+  `published_at`, `actual_start_at`, `scheduled_at`, `live_status`.
+
+**Returns:** A `Y-m-d H:i:s` UTC timestamp string, any `strtotime()`-parseable
+string, or `null` to suppress the date label.
+
+**Introduced in:** 1.5.3.
+
+**Example — always display the original upload/schedule date, never the airdate:**
+
+```php
+add_filter( 'sdawchfo_video_display_date', function( $date, $video ) {
+    return $video->published_at;
+}, 10, 2 );
+```
+
+**Example — prefer actual end time for completed broadcasts (if you extend the
+schema to store it):**
+
+```php
+add_filter( 'sdawchfo_video_display_date', function( $date, $video ) {
+    if ( ! empty( $video->actual_end_at ) ) {
+        return $video->actual_end_at;
+    }
+    return $date;
+}, 10, 2 );
+```
+
+---
+
 ### `sdawchfo_rest_videos_response`
 
 Filter the response payload returned by the public `GET /sdawchfo/v1/videos`

@@ -218,8 +218,14 @@ $card_classes = apply_filters( 'sdawchfo_video_card_classes', array( 'sdawchfo-v
                         <?php if ( $video->view_count > 0 ) : ?>
                             <span class="sdawchfo-views"><?php echo esc_html( sdawchfo_format_count( $video->view_count ) ); ?> <?php echo esc_html( sdawchfo_label( 'views' ) ); ?></span>
                         <?php endif; ?>
-                        <?php if ( $video->published_at ) : ?>
-                            <span class="sdawchfo-date"><?php echo esc_html( human_time_diff( strtotime( $video->published_at ), time() ) ); ?> <?php echo esc_html( sdawchfo_label( 'ago' ) ); ?></span>
+                        <?php
+                        // For archived live broadcasts, YouTube's publishedAt is the time the broadcast
+                        // was *scheduled*, not when it aired. Prefer actual_start_at when present.
+                        $display_date = ! empty( $video->actual_start_at ) ? $video->actual_start_at : $video->published_at;
+                        $display_date = apply_filters( 'sdawchfo_video_display_date', $display_date, $video );
+                        ?>
+                        <?php if ( $display_date ) : ?>
+                            <span class="sdawchfo-date"><?php echo esc_html( human_time_diff( strtotime( $display_date ), time() ) ); ?> <?php echo esc_html( sdawchfo_label( 'ago' ) ); ?></span>
                         <?php endif; ?>
                     <?php endif; ?>
                 </div>

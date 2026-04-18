@@ -4,7 +4,7 @@ Tags: youtube, video, channel, live stream, embed
 Requires at least: 6.2
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.5.2
+Stable tag: 1.5.3
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -228,6 +228,11 @@ As of version 1.4.9, the plugin uses YouTube's privacy-enhanced embed domain (`y
 6. Admin settings page with customizable labels
 
 == Changelog ==
+
+= 1.5.3 =
+* Fix: Archived live broadcasts now show the correct "X ago" relative date. Previously the plugin used YouTube's `publishedAt` field, which for scheduled streams is the time the broadcast was created — so a stream scheduled a week in advance and aired today would incorrectly show as "1 week ago" instead of reflecting today's airdate. The card now prefers `actual_start_at` whenever a video has live broadcast data.
+* Fix: The "recent" video sort now orders by `COALESCE(actual_start_at, published_at)` so just-aired streams appear at the top of feeds instead of being buried beneath newer uploads by their original schedule date.
+* Developers: New filter `sdawchfo_video_display_date` lets you override the timestamp used for the relative-date label (e.g., force the original `published_at`, or prefer an `actual_end_at` you've added via another hook). See docs/hooks.md for full documentation.
 
 = 1.5.2 =
 * Live detection: RSS feed cache reduced from 15 minutes to 2 minutes during the Live Broadcast Boost window, so unscheduled live broadcasts are discovered within ~2-3 minutes instead of up to 15.
