@@ -344,10 +344,27 @@ class SDAWCHFO_Cache {
         $recent_ids = SDAWCHFO_Video_Manager::get_recent_video_ids();
 
         // 2. Discover new video IDs from each channel's RSS feed (free, no quota).
-        $rss_ids  = array();
-        $channels = SDAWCHFO_Channel_Manager::get_channels();
+        //    During the boost window, cache RSS for only 2 minutes instead of 15
+        //    so unscheduled live broadcasts are discovered faster.
+        $in_boost    = self::is_boost_window();
+        $rss_cache   = $in_boost ? 2 * MINUTE_IN_SECONDS : 15 * MINUTE_IN_SECONDS;
+        $rss_ids     = array();
+        $channels    = SDAWCHFO_Channel_Manager::get_channels();
+
+        // When entering boost, clear any long-lived RSS transients left over
+        // from outside the window so the shorter cache takes effect immediately.
+        if ( $in_boost ) {
+            foreach ( $channels as $ch ) {
+                $rss_key  = 'sdawchfo_rss_' . $ch->channel_id;
+                $rss_timeout = (int) get_option( '_transient_timeout_' . $rss_key, 0 );
+                if ( $rss_timeout && ( $rss_timeout - time() ) > $rss_cache ) {
+                    delete_transient( $rss_key );
+                }
+            }
+        }
+
         foreach ( $channels as $ch ) {
-            $rss_ids = array_merge( $rss_ids, SDAWCHFO_API::get_rss_video_ids( $ch->channel_id ) );
+            $rss_ids = array_merge( $rss_ids, SDAWCHFO_API::get_rss_video_ids( $ch->channel_id, $rss_cache ) );
         }
 
         $video_ids = array_unique( array_merge( $live_ids, $rss_ids, $recent_ids ) );

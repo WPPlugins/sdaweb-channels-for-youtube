@@ -283,9 +283,10 @@ class SDAWCHFO_API {
      * Fetch video IDs from a channel's public RSS feed (zero quota cost).
      *
      * @param string $channel_id YouTube channel ID.
+     * @param int    $cache_seconds Cache duration in seconds. Default 900 (15 minutes).
      * @return array Array of video ID strings (up to 15).
      */
-    public static function get_rss_video_ids( $channel_id ) {
+    public static function get_rss_video_ids( $channel_id, $cache_seconds = 900 ) {
         $cache_key = 'sdawchfo_rss_' . $channel_id;
         $cached    = get_transient( $cache_key );
         if ( is_array( $cached ) ) {
@@ -324,7 +325,7 @@ class SDAWCHFO_API {
             }
         }
 
-        set_transient( $cache_key, $video_ids, 15 * MINUTE_IN_SECONDS );
+        set_transient( $cache_key, $video_ids, $cache_seconds );
 
         return $video_ids;
     }

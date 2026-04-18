@@ -4,7 +4,7 @@ Tags: youtube, video, channel, live stream, embed
 Requires at least: 6.2
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.5.1
+Stable tag: 1.5.2
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -228,6 +228,10 @@ As of version 1.4.9, the plugin uses YouTube's privacy-enhanced embed domain (`y
 6. Admin settings page with customizable labels
 
 == Changelog ==
+
+= 1.5.2 =
+* Live detection: RSS feed cache reduced from 15 minutes to 2 minutes during the Live Broadcast Boost window, so unscheduled live broadcasts are discovered within ~2-3 minutes instead of up to 15.
+* Live detection: Stale RSS transients from before the boost window are cleared automatically when the window opens.
 
 = 1.5.1 =
 * Performance: Upgraded resource hints from dns-prefetch to preconnect for youtube-nocookie.com and i.ytimg.com on pages that use the plugin. Preconnect performs the full TCP and TLS handshake ahead of time (not just the DNS lookup), saving an additional ~50-150ms on first interaction with the third-party host. Browser support is universal since 2018.
