@@ -4,7 +4,7 @@ Tags: youtube, video, channel, live stream, embed
 Requires at least: 6.2
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.5.3
+Stable tag: 1.5.4
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -228,6 +228,9 @@ As of version 1.4.9, the plugin uses YouTube's privacy-enhanced embed domain (`y
 6. Admin settings page with customizable labels
 
 == Changelog ==
+
+= 1.5.4 =
+* Compatibility: Verified compatibility with PHP 8.5.
 
 = 1.5.3 =
 * Fix: Archived live broadcasts now show the correct "X ago" relative date. Previously the plugin used YouTube's `publishedAt` field, which for scheduled streams is the time the broadcast was created — so a stream scheduled a week in advance and aired today would incorrectly show as "1 week ago" instead of reflecting today's airdate. The card now prefers `actual_start_at` whenever a video has live broadcast data.
