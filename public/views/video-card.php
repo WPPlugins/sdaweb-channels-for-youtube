@@ -124,8 +124,20 @@ $card_classes = apply_filters( 'sdawchfo_video_card_classes', array( 'sdawchfo-v
         <?php if ( $live_status === 'live' ) : ?>
             <span class="sdawchfo-live-badge">
                 <?php echo esc_html( sdawchfo_label( 'live' ) ); ?>
-                <?php if ( ! empty( $video->concurrent_viewers ) && (int) $video->concurrent_viewers > 0 ) : ?>
-                    <span class="sdawchfo-live-viewers">&middot; <?php echo esc_html( sdawchfo_format_count( (int) $video->concurrent_viewers ) ); ?></span>
+                <?php if ( ! empty( $video->concurrent_viewers ) && (int) $video->concurrent_viewers > 0 ) :
+                    $viewer_count = sdawchfo_format_count( (int) $video->concurrent_viewers );
+                    $viewer_label = sdawchfo_label( 'watching_now' );
+                    if ( strpos( $viewer_label, '{count}' ) !== false ) {
+                        $viewer_aria = str_replace( '{count}', $viewer_count, $viewer_label );
+                    } else {
+                        $viewer_aria = $viewer_count . ' ' . $viewer_label;
+                    }
+                ?>
+                    <span class="sdawchfo-live-viewers" role="img" aria-label="<?php echo esc_attr( $viewer_aria ); ?>" title="<?php echo esc_attr( $viewer_aria ); ?>">
+                        <span class="sdawchfo-live-viewers-sep" aria-hidden="true">&middot;</span>
+                        <svg class="sdawchfo-live-viewers-icon" aria-hidden="true" focusable="false" viewBox="0 0 20 20" fill="currentColor"><path d="M10 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z"/><path fill-rule="evenodd" d="M.664 10.59a1.65 1.65 0 0 1 0-1.18l.07-.181a10.75 10.75 0 0 1 18.532 0l.07.181a1.65 1.65 0 0 1 0 1.18l-.07.181a10.75 10.75 0 0 1-18.532 0l-.07-.181ZM14 10a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z" clip-rule="evenodd"/></svg>
+                        <span class="sdawchfo-live-viewers-count"><?php echo esc_html( $viewer_count ); ?></span>
+                    </span>
                 <?php endif; ?>
             </span>
         <?php elseif ( $live_status === 'upcoming' ) : ?>

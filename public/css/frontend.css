@@ -155,7 +155,21 @@
 }
 
 .sdawchfo-live-viewers {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
     font-weight: 500;
+}
+
+.sdawchfo-live-viewers-sep {
+    margin-right: 2px;
+    opacity: 0.85;
+}
+
+.sdawchfo-live-viewers-icon {
+    width: 12px;
+    height: 12px;
+    flex-shrink: 0;
 }
 
 /* Upcoming badge */

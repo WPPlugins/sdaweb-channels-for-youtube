@@ -32,12 +32,15 @@ $label_fields = array(
     'channels'       => __( 'Channels', 'sdaweb-channels-for-youtube' ),
     'avatar_hint'    => __( 'Tap a channel to switch', 'sdaweb-channels-for-youtube' ),
     'live_now'       => __( 'Live now', 'sdaweb-channels-for-youtube' ),
+    /* translators: {count} is a placeholder that the plugin replaces with the current concurrent viewer count. Keep the literal token {count} in your translation. */
+    'watching_now'   => __( '{count} watching now', 'sdaweb-channels-for-youtube' ),
 );
 
 $label_descriptions = array(
-    'upcoming'   => __( 'Badge text shown on upcoming stream thumbnails.', 'sdaweb-channels-for-youtube' ),
-    'coming_up'  => __( 'Section heading displayed above the list of upcoming streams.', 'sdaweb-channels-for-youtube' ),
-    'live_now'   => __( 'Section heading displayed above live streams (only shown when both live and upcoming exist).', 'sdaweb-channels-for-youtube' ),
+    'upcoming'     => __( 'Badge text shown on upcoming stream thumbnails.', 'sdaweb-channels-for-youtube' ),
+    'coming_up'    => __( 'Section heading displayed above the list of upcoming streams.', 'sdaweb-channels-for-youtube' ),
+    'live_now'     => __( 'Section heading displayed above live streams (only shown when both live and upcoming exist).', 'sdaweb-channels-for-youtube' ),
+    'watching_now' => __( 'Tooltip and screen-reader label for the concurrent viewer count on live badges. Use {count} where the number should appear.', 'sdaweb-channels-for-youtube' ),
 );
 
 $label_toggles = array(
