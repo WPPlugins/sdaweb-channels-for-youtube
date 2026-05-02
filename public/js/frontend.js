@@ -4,48 +4,31 @@
     // Global mute state — videos start muted for better UX.
     var isMuted = true;
 
-    // YouTube IFrame API — lazy-loaded when the lightbox first opens.
-    var ytApiReady = false;
-    var ytApiLoading = false;
-    var ytApiCallbacks = [];
-
-    function loadYTApi(callback) {
-        if (ytApiReady) {
-            callback();
-            return;
-        }
-        ytApiCallbacks.push(callback);
-        if (ytApiLoading) return;
-        ytApiLoading = true;
-
-        // Guard: another plugin may have already loaded the API.
-        if (window.YT && window.YT.Player) {
-            ytApiReady = true;
-            ytApiCallbacks.forEach(function(cb) { cb(); });
-            ytApiCallbacks = [];
-            return;
-        }
-
-        // Chain onto any existing callback.
-        var prevCallback = window.onYouTubeIframeAPIReady;
-        window.onYouTubeIframeAPIReady = function() {
-            if (prevCallback) prevCallback();
-            ytApiReady = true;
-            ytApiCallbacks.forEach(function(cb) { cb(); });
-            ytApiCallbacks = [];
-        };
-
-        var tag = document.createElement('script');
-        tag.src = 'https://www.youtube.com/iframe_api';
-        var first = document.getElementsByTagName('script')[0];
-        first.parentNode.insertBefore(tag, first);
-    }
+    var YT_NOCOOKIE_ORIGIN = 'https://www.youtube-nocookie.com';
 
     function buildEmbedUrl(videoId) {
         if (!/^[a-zA-Z0-9_-]{11}$/.test(videoId)) {
             return '';
         }
-        return 'https://www.youtube-nocookie.com/embed/' + videoId + '?autoplay=1&rel=0&mute=' + (isMuted ? '1' : '0');
+        return YT_NOCOOKIE_ORIGIN + '/embed/' + videoId + '?autoplay=1&rel=0&mute=' + (isMuted ? '1' : '0');
+    }
+
+    // Lightbox embed: same nocookie host, but with enablejsapi=1 so we can drive
+    // mute/unmute via postMessage without loading youtube.com/iframe_api (which
+    // is blocked by Firefox ETP Strict and Vivaldi/Brave tracker blockers, and
+    // loses user-activation across its async load on Firefox/iPad Safari).
+    function buildLightboxEmbedUrl(videoId) {
+        if (!/^[a-zA-Z0-9_-]{11}$/.test(videoId)) {
+            return '';
+        }
+        var origin = '';
+        try { origin = window.location.origin || ''; } catch (e) { origin = ''; }
+        var url = YT_NOCOOKIE_ORIGIN + '/embed/' + videoId
+            + '?autoplay=1&mute=1&rel=0&playsinline=1&enablejsapi=1';
+        if (origin) {
+            url += '&origin=' + encodeURIComponent(origin);
+        }
+        return url;
     }
 
     function stopAllInline() {
@@ -123,7 +106,7 @@
 
         var playlist = [];
         var currentIndex = -1;
-        var ytPlayer = null;
+        var lightboxIframe = null;
 
         // Touch tracking for swipe
         var touchStartX = 0;
@@ -147,28 +130,36 @@
         muteBtn.innerHTML = svgMuted;
         playerContainer.appendChild(muteBtn);
 
-        function updateMuteButton(trustLocal) {
-            if (!trustLocal && ytPlayer && typeof ytPlayer.isMuted === 'function') {
-                isMuted = ytPlayer.isMuted();
-            }
+        function updateMuteButton() {
             muteBtn.innerHTML = isMuted ? svgMuted : svgUnmuted;
             muteBtn.setAttribute('aria-label', isMuted ? sdawchfoFront.labels.unmute : sdawchfoFront.labels.mute);
             muteBtn.classList.toggle('sdawchfo-muted', isMuted);
         }
 
+        function postToLightboxIframe(func) {
+            if (!lightboxIframe || !lightboxIframe.contentWindow) return;
+            try {
+                lightboxIframe.contentWindow.postMessage(
+                    JSON.stringify({ event: 'command', func: func, args: [] }),
+                    YT_NOCOOKIE_ORIGIN
+                );
+            } catch (err) {
+                // postMessage can throw on a cross-origin iframe that hasn't loaded yet — ignore.
+            }
+        }
+
         muteBtn.addEventListener('click', function(e) {
             e.preventDefault();
             e.stopPropagation();
-            if (!ytPlayer || typeof ytPlayer.isMuted !== 'function') return;
-            if (ytPlayer.isMuted()) {
-                ytPlayer.unMute();
-                ytPlayer.setVolume(100);
+            if (!lightboxIframe) return;
+            if (isMuted) {
+                postToLightboxIframe('unMute');
                 isMuted = false;
             } else {
-                ytPlayer.mute();
+                postToLightboxIframe('mute');
                 isMuted = true;
             }
-            updateMuteButton(true);
+            updateMuteButton();
         });
 
         var playlistScope = null;
@@ -195,48 +186,40 @@
             currentIndex = index;
             var item = playlist[index];
 
-            // Destroy existing player.
-            if (ytPlayer) {
-                ytPlayer.destroy();
-                ytPlayer = null;
+            // Tear down any existing iframe (cuts audio immediately).
+            if (lightboxIframe) {
+                lightboxIframe.src = 'about:blank';
+                if (lightboxIframe.parentNode) {
+                    lightboxIframe.parentNode.removeChild(lightboxIframe);
+                }
+                lightboxIframe = null;
             }
 
-            // Create a fresh div for the player.
-            var playerDiv = document.createElement('div');
-            playerDiv.id = 'sdawchfo-lightbox-player-target';
+            // Build and mount a fresh iframe synchronously inside the click handler
+            // so user-activation is preserved (required for autoplay in Firefox / iPad Safari).
+            var embedUrl = buildLightboxEmbedUrl(item.videoId);
+            if (!embedUrl) return;
+
+            var iframe = document.createElement('iframe');
+            iframe.id = 'sdawchfo-lightbox-player-target';
+            iframe.className = 'sdawchfo-lightbox-iframe';
+            iframe.src = embedUrl;
+            iframe.setAttribute('frameborder', '0');
+            iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
+            iframe.setAttribute('allowfullscreen', '');
+            iframe.setAttribute('title', item.title || '');
+
             var oldTarget = playerContainer.querySelector('#sdawchfo-lightbox-player-target');
             if (oldTarget) {
-                playerContainer.replaceChild(playerDiv, oldTarget);
+                playerContainer.replaceChild(iframe, oldTarget);
             } else {
-                playerContainer.insertBefore(playerDiv, playerContainer.firstChild);
+                playerContainer.insertBefore(iframe, playerContainer.firstChild);
             }
+            lightboxIframe = iframe;
 
-            function createPlayer() {
-                // Always start muted so autoplay works on mobile.
-                // If user has unmuted, we programmatically unmute after playback starts.
-                ytPlayer = new YT.Player('sdawchfo-lightbox-player-target', {
-                    videoId: item.videoId,
-                    host: 'https://www.youtube-nocookie.com',
-                    playerVars: {
-                        autoplay: 1,
-                        mute: 1,
-                        rel: 0,
-                        playsinline: 1,
-                        origin: window.location.origin
-                    },
-                    events: {
-                        onReady: function(event) {
-                            // Always start muted for reliable autoplay on mobile.
-                            isMuted = true;
-                            updateMuteButton(true);
-                            // Explicit playVideo() — Android Chrome may ignore the autoplay playerVar.
-                            event.target.playVideo();
-                        }
-                    }
-                });
-            }
-
-            loadYTApi(createPlayer);
+            // Always start muted for reliable autoplay; reset overlay state to match.
+            isMuted = true;
+            updateMuteButton();
 
             if (titleEl) titleEl.textContent = item.title;
             if (counterEl) counterEl.textContent = (index + 1) + ' / ' + playlist.length;
@@ -318,11 +301,14 @@
         }
 
         function closeLightbox() {
-            if (ytPlayer) {
-                ytPlayer.destroy();
-                ytPlayer = null;
+            if (lightboxIframe) {
+                lightboxIframe.src = 'about:blank';
+                if (lightboxIframe.parentNode) {
+                    lightboxIframe.parentNode.removeChild(lightboxIframe);
+                }
+                lightboxIframe = null;
             }
-            // Reset the player target div.
+            // Reset the player target as an empty div, ready for the next open.
             var oldTarget = playerContainer.querySelector('#sdawchfo-lightbox-player-target');
             if (oldTarget) {
                 var freshDiv = document.createElement('div');

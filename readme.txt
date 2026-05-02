@@ -4,7 +4,7 @@ Tags: youtube, video, channel, live stream, embed
 Requires at least: 6.2
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.5.5
+Stable tag: 1.5.6
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -124,15 +124,6 @@ When a visitor clicks play on a video, an iframe loads from YouTube's privacy-en
 * [YouTube Terms of Service](https://www.youtube.com/t/terms)
 * [Google Privacy Policy](https://policies.google.com/privacy)
 
-= YouTube IFrame Player API =
-
-When a visitor opens the lightbox player, the YouTube IFrame Player API script (`https://www.youtube.com/iframe_api`) is loaded to enable programmatic playback control (mute/unmute toggle). This script is only loaded when the lightbox is first opened — not on page load. No data is sent to YouTube beyond what the standard embed already transmits.
-
-* Service provider: Google LLC (YouTube)
-* API documentation: [YouTube IFrame Player API](https://developers.google.com/youtube/iframe_api_reference)
-* [YouTube Terms of Service](https://www.youtube.com/t/terms)
-* [Google Privacy Policy](https://policies.google.com/privacy)
-
 == Installation ==
 
 1. Upload the `sdaweb-channels-for-youtube` folder to `/wp-content/plugins/`
@@ -228,6 +219,10 @@ As of version 1.4.9, the plugin uses YouTube's privacy-enhanced embed domain (`y
 6. Admin settings page with customizable labels
 
 == Changelog ==
+
+= 1.5.6 =
+* Fixed: Video playback in the lightbox failed in Firefox (with Enhanced Tracking Protection), Vivaldi (with the built-in tracker blocker), and on iPad Safari. The lightbox previously relied on the YouTube IFrame Player API loaded from `youtube.com/iframe_api`, which those browsers either block as a tracker or load too slowly to preserve the user-activation needed for autoplay. The lightbox now embeds the privacy-enhanced `youtube-nocookie.com` iframe directly and controls mute/unmute via postMessage — no external API script is loaded.
+* Removed: YouTube IFrame Player API third-party-services disclosure (no longer applicable).
 
 = 1.5.4 =
 * Compatibility: Verified compatibility with PHP 8.5.
@@ -513,6 +508,9 @@ As of version 1.4.9, the plugin uses YouTube's privacy-enhanced embed domain (`y
 * Initial release
 
 == Upgrade Notice ==
+
+= 1.5.6 =
+Fixes lightbox video playback in Firefox, Vivaldi, and on iPad. The lightbox no longer loads YouTube's IFrame API script, which was being blocked by tracker protection in those browsers.
 
 = 1.4.26 =
 Fixes video playback not working on tablets (iPad) in portrait orientation when using the auto player mode.

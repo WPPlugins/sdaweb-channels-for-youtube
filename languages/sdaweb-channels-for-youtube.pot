@@ -2,9 +2,9 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: SDAweb Channels for YouTube 1.4.36\n"
+"Project-Id-Version: SDAweb Channels for YouTube 1.5.6\n"
 "Report-Msgid-Bugs-To: https://sdaweb.no\n"
-"POT-Creation-Date: 2026-04-04T00:00:00+00:00\n"
+"POT-Creation-Date: 2026-05-02T00:00:00+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -52,7 +52,7 @@ msgstr ""
 #: admin/views/dashboard.php:36
 #: admin/views/dashboard.php:255
 #: admin/views/settings/labels.php:32
-#: sdaweb-channels-for-youtube.php:63
+#: sdaweb-channels-for-youtube.php:65
 msgid "Channels"
 msgstr ""
 
@@ -1295,7 +1295,7 @@ msgid "Stop video"
 msgstr ""
 
 #: admin/views/settings/labels.php:28
-#: sdaweb-channels-for-youtube.php:67
+#: sdaweb-channels-for-youtube.php:69
 msgid "Coming up"
 msgstr ""
 
@@ -1305,35 +1305,45 @@ msgid "No live or upcoming streams right now."
 msgstr ""
 
 #: admin/views/settings/labels.php:30
-#: sdaweb-channels-for-youtube.php:61
+#: sdaweb-channels-for-youtube.php:62
 msgid "Starts in {time}"
 msgstr ""
 
 #: admin/views/settings/labels.php:31
-#: sdaweb-channels-for-youtube.php:62
+#: sdaweb-channels-for-youtube.php:64
 msgid "Live for {time}"
 msgstr ""
 
 #: admin/views/settings/labels.php:33
-#: sdaweb-channels-for-youtube.php:64
+#: sdaweb-channels-for-youtube.php:66
 msgid "Tap a channel to switch"
 msgstr ""
 
 #: admin/views/settings/labels.php:34
-#: sdaweb-channels-for-youtube.php:66
+#: sdaweb-channels-for-youtube.php:68
 msgid "Live now"
 msgstr ""
 
-#: admin/views/settings/labels.php:38
-msgid "Badge text shown on upcoming stream thumbnails."
-msgstr ""
-
-#: admin/views/settings/labels.php:39
-msgid "Section heading displayed above the list of upcoming streams."
+#. translators: {count} is a placeholder that the plugin replaces with the current concurrent viewer count. Keep the literal token {count} in your translation.
+#: admin/views/settings/labels.php:36
+#: sdaweb-channels-for-youtube.php:71
+msgid "{count} watching now"
 msgstr ""
 
 #: admin/views/settings/labels.php:40
+msgid "Badge text shown on upcoming stream thumbnails."
+msgstr ""
+
+#: admin/views/settings/labels.php:41
+msgid "Section heading displayed above the list of upcoming streams."
+msgstr ""
+
+#: admin/views/settings/labels.php:42
 msgid "Section heading displayed above live streams (only shown when both live and upcoming exist)."
+msgstr ""
+
+#: admin/views/settings/labels.php:43
+msgid "Tooltip and screen-reader label for the concurrent viewer count on live badges. Use {count} where the number should appear."
 msgstr ""
 
 #: admin/views/settings/labels.php:68
@@ -1908,7 +1918,7 @@ msgstr ""
 msgid "No uploads playlist ID for this channel."
 msgstr ""
 
-#: sdaweb-channels-for-youtube.php:65
+#: sdaweb-channels-for-youtube.php:67
 msgid "Watch on YouTube"
 msgstr ""
 
