@@ -162,10 +162,10 @@ class SDAWCHFO_Plugin {
             $new_name = $wpdb->prefix . 'sdawchfo_' . $t;
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange
             if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $old_name ) ) === $old_name ) {
-                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQLPlaceholders.UnquotedComplexPlaceholder -- Table identifiers cannot use quoted %s.
-                $wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS `%1s`', $new_name ) );
-                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQLPlaceholders.UnquotedComplexPlaceholder -- Table identifiers cannot use quoted %s.
-                $wpdb->query( $wpdb->prepare( 'RENAME TABLE `%1s` TO `%1s`', $old_name, $new_name ) );
+                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange
+                $wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $new_name ) );
+                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange
+                $wpdb->query( $wpdb->prepare( 'RENAME TABLE %i TO %i', $old_name, $new_name ) );
             }
         }
 

@@ -7,13 +7,6 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- template variables set by renderer
-
-// Only render lightbox once per page.
-static $lightbox_rendered = false;
-if ( $lightbox_rendered ) {
-    return;
-}
-$lightbox_rendered = true;
 ?>
 <div class="sdawchfo-lightbox" id="sdawchfo-lightbox" role="dialog" aria-modal="true" aria-label="<?php echo esc_attr( sdawchfo_label( 'play_video' ) ); ?>" aria-describedby="sdawchfo-lightbox-hint" hidden>
     <span id="sdawchfo-lightbox-hint" class="sdawchfo-sr-only"><?php echo esc_html__( 'Press Escape to close. Use the left and right arrow keys to navigate between videos.', 'sdaweb-channels-for-youtube' ); ?></span>

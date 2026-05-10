@@ -4,7 +4,7 @@ Tags: youtube, video, channel, live stream, embed
 Requires at least: 6.2
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.5.6
+Stable tag: 1.5.7
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -219,6 +219,12 @@ As of version 1.4.9, the plugin uses YouTube's privacy-enhanced embed domain (`y
 6. Admin settings page with customizable labels
 
 == Changelog ==
+
+= 1.5.7 =
+* Fix: "Starts in" / "Live for" / "X ago" relative-time labels were off by the server timezone offset on hosts where PHP's default timezone is not UTC. Stored timestamps are UTC; the labels now parse them as such regardless of server configuration. Sites on UTC hosts see no change.
+* Performance: Routine cache invalidation (channel refresh, settings save) no longer wipes the YouTube RSS feed cache or the live-check throttle marker. Only the rendered shortcode HTML and the generated inline-CSS transient are cleared. Uninstall continues to remove all plugin transients.
+* Cleanup: Legacy `wp_ytc_*` → `wp_sdawchfo_*` table-rename migration now uses WordPress's `%i` identifier placeholder. No behavior change — affects only fresh installs migrating from the pre-rebrand `ytc_*` plugin.
+* Cleanup: Removed a no-op render guard in the lightbox template. The single-fire `wp_footer` hook already guarantees the lightbox markup is emitted at most once per page.
 
 = 1.5.6 =
 * Fixed: Video playback in the lightbox failed in Firefox (with Enhanced Tracking Protection), Vivaldi (with the built-in tracker blocker), and on iPad Safari. The lightbox previously relied on the YouTube IFrame Player API loaded from `youtube.com/iframe_api`, which those browsers either block as a tracker or load too slowly to preserve the user-activation needed for autoplay. The lightbox now embeds the privacy-enhanced `youtube-nocookie.com` iframe directly and controls mute/unmute via postMessage — no external API script is loaded.

@@ -78,7 +78,8 @@ class SDAWCHFO_Channel_List_Table extends WP_List_Table {
         return sprintf(
             '<span title="%s">%s</span>',
             esc_attr( $meta->last_fetch ),
-            esc_html( human_time_diff( strtotime( $meta->last_fetch ), time() ) ) . ' ' . esc_html__( 'ago', 'sdaweb-channels-for-youtube' )
+            // last_fetch is stored as Y-m-d H:i:s UTC; tag the string so strtotime() does not interpret it as server-local.
+            esc_html( human_time_diff( strtotime( $meta->last_fetch . ' UTC' ), time() ) ) . ' ' . esc_html__( 'ago', 'sdaweb-channels-for-youtube' )
         );
     }
 

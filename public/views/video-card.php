@@ -208,7 +208,8 @@ $card_classes = apply_filters( 'sdawchfo_video_card_classes', array( 'sdawchfo-v
                 <div class="sdawchfo-video-meta">
                     <?php if ( $live_status === 'upcoming' && ! empty( $video->scheduled_at ) ) : ?>
                         <span class="sdawchfo-scheduled-time"><?php
-                            $diff  = human_time_diff( time(), strtotime( $video->scheduled_at ) );
+                            // DB stores Y-m-d H:i:s in UTC; tag the string so strtotime() does not interpret it as server-local.
+                            $diff  = human_time_diff( time(), strtotime( $video->scheduled_at . ' UTC' ) );
                             $label = sdawchfo_label( 'starts_in' );
                             if ( strpos( $label, '{time}' ) !== false || strpos( $label, '%s' ) !== false ) {
                                 echo esc_html( str_replace( array( '{time}', '%s' ), $diff, $label ) );
@@ -218,7 +219,7 @@ $card_classes = apply_filters( 'sdawchfo_video_card_classes', array( 'sdawchfo-v
                         ?></span>
                     <?php elseif ( $live_status === 'live' && ! empty( $video->actual_start_at ) ) : ?>
                         <span class="sdawchfo-live-since"><?php
-                            $diff  = human_time_diff( strtotime( $video->actual_start_at ), time() );
+                            $diff  = human_time_diff( strtotime( $video->actual_start_at . ' UTC' ), time() );
                             $label = sdawchfo_label( 'live_for' );
                             if ( strpos( $label, '{time}' ) !== false || strpos( $label, '%s' ) !== false ) {
                                 echo esc_html( str_replace( array( '{time}', '%s' ), $diff, $label ) );
@@ -237,7 +238,7 @@ $card_classes = apply_filters( 'sdawchfo_video_card_classes', array( 'sdawchfo-v
                         $display_date = apply_filters( 'sdawchfo_video_display_date', $display_date, $video );
                         ?>
                         <?php if ( $display_date ) : ?>
-                            <span class="sdawchfo-date"><?php echo esc_html( human_time_diff( strtotime( $display_date ), time() ) ); ?> <?php echo esc_html( sdawchfo_label( 'ago' ) ); ?></span>
+                            <span class="sdawchfo-date"><?php echo esc_html( human_time_diff( strtotime( $display_date . ' UTC' ), time() ) ); ?> <?php echo esc_html( sdawchfo_label( 'ago' ) ); ?></span>
                         <?php endif; ?>
                     <?php endif; ?>
                 </div>

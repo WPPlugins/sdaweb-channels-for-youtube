@@ -393,12 +393,31 @@ class SDAWCHFO_Cache {
     }
 
     /**
-     * Clear all shortcode-output transients.
+     * Clear rendering caches: shortcode-output transients and the inline-CSS transient.
+     *
+     * Deliberately does NOT touch the RSS feed cache (`sdawchfo_rss_*`) or the
+     * live-check throttle marker (`sdawchfo_last_live_check`) — those are
+     * independent of rendered HTML, and re-fetching them on every settings
+     * save or refresh would waste network round-trips.
      */
     public static function clear_transients() {
         global $wpdb;
         // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
         // Bulk transient cleanup — no per-key API exists for wildcard deletion.
+        $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like( '_transient_sdawchfo_sc_' ) . '%' ) );
+        $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like( '_transient_timeout_sdawchfo_sc_' ) . '%' ) );
+        // phpcs:enable
+        delete_transient( 'sdawchfo_inline_css' );
+    }
+
+    /**
+     * Clear every plugin transient — including RSS feed caches and throttle markers.
+     *
+     * Used only on uninstall. Day-to-day invalidation should use clear_transients().
+     */
+    public static function clear_all_transients() {
+        global $wpdb;
+        // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
         $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like( '_transient_sdawchfo_' ) . '%' ) );
         $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like( '_transient_timeout_sdawchfo_' ) . '%' ) );
         // phpcs:enable

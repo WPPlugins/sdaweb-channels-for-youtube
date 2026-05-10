@@ -13,8 +13,8 @@ SDAWCHFO_DB::drop_tables();
 SDAWCHFO_DB::delete_options();
 delete_option( 'sdawchfo_ytc_migrated' );
 
-// Clean up any transients.
-SDAWCHFO_Cache::clear_transients();
+// Clean up any transients (broad wipe — also covers RSS feed cache and throttle markers).
+SDAWCHFO_Cache::clear_all_transients();
 
 // Clear scheduled cron.
 wp_clear_scheduled_hook( 'sdawchfo_cron_refresh' );
