@@ -459,6 +459,16 @@ class SDAWCHFO_Shortcodes {
             return '<!-- SDAWCHFO: Channel not found -->';
         }
 
+        // Flag the lightbox BEFORE the cache check. The lightbox markup is
+        // emitted on wp_footer:20 (outside the cached shortcode output) and
+        // depends on $needs_lightbox being true at that hook. Templates that
+        // run on a fresh render also set this flag, but cache-hit requests
+        // skip the templates entirely — without this early flag the lightbox
+        // would be missing from the second-through-300th-second pageload. (1.5.8)
+        if ( in_array( $atts['player'], array( 'auto', 'lightbox', 'inline' ), true ) ) {
+            self::flag_lightbox();
+        }
+
         // Check transient cache.
         $cache_key = 'sdawchfo_sc_' . md5( wp_json_encode( $atts ) . $channel->channel_id );
         $cached    = get_transient( $cache_key );
@@ -542,6 +552,11 @@ class SDAWCHFO_Shortcodes {
 
         if ( empty( $channels ) ) {
             return '<!-- SDAWCHFO: No channels found -->';
+        }
+
+        // Flag the lightbox BEFORE the cache check — see render_channel for rationale. (1.5.8)
+        if ( in_array( $atts['player'], array( 'auto', 'lightbox', 'inline' ), true ) ) {
+            self::flag_lightbox();
         }
 
         // Check transient cache.
@@ -629,6 +644,11 @@ class SDAWCHFO_Shortcodes {
 
         $atts = shortcode_atts( self::get_defaults(), $atts, 'sdawchfo_feed' );
 
+        // Flag the lightbox BEFORE the cache check — see render_channel for rationale. (1.5.8)
+        if ( in_array( $atts['player'], array( 'auto', 'lightbox', 'inline' ), true ) ) {
+            self::flag_lightbox();
+        }
+
         // Check transient cache.
         $cache_key = 'sdawchfo_sc_' . md5( 'sdawchfo_feed' . wp_json_encode( $atts ) );
         $cached    = get_transient( $cache_key );
@@ -711,6 +731,12 @@ class SDAWCHFO_Shortcodes {
             'layout'           => 'grid',
         );
         $atts = shortcode_atts( $live_defaults, $atts, 'sdawchfo_live' );
+
+        // Flag the lightbox BEFORE the cache check — see render_channel for rationale.
+        // Default player for live is 'link' (no lightbox), but admins can override. (1.5.8)
+        if ( in_array( $atts['player'], array( 'auto', 'lightbox', 'inline' ), true ) ) {
+            self::flag_lightbox();
+        }
 
         // Check transient cache (60-second TTL for faster updates).
         $cache_key = 'sdawchfo_sc_' . md5( 'sdawchfo_live' . wp_json_encode( $atts ) );

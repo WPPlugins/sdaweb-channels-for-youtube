@@ -4,7 +4,7 @@ Tags: youtube, video, channel, live stream, embed
 Requires at least: 6.2
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.5.7
+Stable tag: 1.5.8
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -219,6 +219,9 @@ As of version 1.4.9, the plugin uses YouTube's privacy-enhanced embed domain (`y
 6. Admin settings page with customizable labels
 
 == Changelog ==
+
+= 1.5.8 =
+* Fix: Lightbox failed to open on the second-through-fifth-minute pageload after a transient cache populated. Cause: the shortcode-output transient is what gets served on cache-hit, but the lightbox markup is appended via `wp_footer` outside that cached value, and the flag controlling its emission was only set inside the templates (which never run on a cache-hit request). The flag is now set in the shortcode entry point — based on the `player` attribute — so it fires on every request that uses an in-page player mode (`auto`, `lightbox`, or `inline`). Pre-existing since the shortcode cache was introduced; surfaced more visibly after the 1.5.7 cache cleanup. Visitors on `player="link"` are unaffected.
 
 = 1.5.7 =
 * Fix: "Starts in" / "Live for" / "X ago" relative-time labels were off by the server timezone offset on hosts where PHP's default timezone is not UTC. Stored timestamps are UTC; the labels now parse them as such regardless of server configuration. Sites on UTC hosts see no change.
