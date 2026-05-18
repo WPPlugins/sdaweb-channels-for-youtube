@@ -2,7 +2,7 @@
 /**
  * Plugin Name: SDAweb Channels for YouTube
  * Description: Curate YouTube channels and display their videos on your site with grids, tabs, and lightbox playback.
- * Version:     1.5.8
+ * Version:     1.5.9
  * Author:      SDAweb - Rune Stake Stavdal, Vinjar Romsvik, Christer Andvik
  * Author URI:  https://sdaweb.no
  * License:     GPL-2.0-or-later
