@@ -367,7 +367,27 @@ class SDAWCHFO_Cache {
             $rss_ids = array_merge( $rss_ids, SDAWCHFO_API::get_rss_video_ids( $ch->channel_id, $rss_cache ) );
         }
 
-        $video_ids = array_unique( array_merge( $live_ids, $rss_ids, $recent_ids ) );
+        // 3. Boost window only: also poll each channel's uploads playlist for the top 5 IDs.
+        //    YouTube's channel RSS feed frequently omits scheduled broadcasts created
+        //    shortly before air time; the uploads playlist always includes them. Cost is
+        //    1 quota unit per channel per tick. Out of boost, this block is skipped so
+        //    quota and behaviour are unchanged for users with no boost configured.
+        $playlist_ids = array();
+        if ( $in_boost ) {
+            foreach ( $channels as $ch ) {
+                if ( empty( $ch->uploads_playlist_id ) ) {
+                    continue;
+                }
+                $result = SDAWCHFO_API::get_uploads( $ch->uploads_playlist_id, 5 );
+                if ( ! is_wp_error( $result ) ) {
+                    $playlist_ids = array_merge( $playlist_ids, $result['video_ids'] );
+                }
+            }
+        }
+
+        // Order matters for the 50-ID cap below: live > playlist (most authoritative for
+        // new schedules) > rss > recent. Ensures newly-scheduled streams survive the slice.
+        $video_ids = array_unique( array_merge( $live_ids, $playlist_ids, $rss_ids, $recent_ids ) );
         if ( empty( $video_ids ) ) {
             return;
         }

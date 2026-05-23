@@ -4,7 +4,7 @@ Tags: youtube, video, channel, live stream, embed
 Requires at least: 6.2
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.5.11
+Stable tag: 1.5.12
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -219,6 +219,9 @@ As of version 1.4.9, the plugin uses YouTube's privacy-enhanced embed domain (`y
 6. Admin settings page with customizable labels
 
 == Changelog ==
+
+= 1.5.12 =
+* Fix: Live Broadcast Boost now also polls each channel's uploads playlist (top 5 items) on every cron tick while the boost window is active. Previously the live-check pipeline discovered never-seen video IDs only via the per-channel RSS feed, which YouTube populates from publishes — scheduled live broadcasts created shortly before air time are frequently absent from the RSS feed until they actually go live. The uploads playlist always includes scheduled broadcasts from the moment they're created, so polling it inside the boost window catches last-minute schedules that the RSS feed misses. Outside boost the live-check is unchanged. Cost: 1 quota unit per channel per tick during the boost window (a 2.5-hour weekly window with 5 channels uses ~750 units per session, well within the 10,000/day free quota).
 
 = 1.5.11 =
 * Fix: Live-status stale guard and recent-video discovery now compare against `UTC_TIMESTAMP()` instead of MySQL `NOW()`. The stored `published_at`, `scheduled_at`, and `actual_start_at` columns are written in UTC (via `gmdate()`), but eight SQL queries in the video manager compared them against the MySQL session timezone — so the 6-hour "upcoming stale" guard, the 24-hour "live stale" guard, the 48-hour recent-IDs lookup for RSS seeding, and the live-list proximity sort could all drift by up to 12 hours on hosts whose MySQL session is not UTC. Sites on UTC see no change. Same class of bug as the 1.5.7 fix for relative-time labels; just one layer down in the SQL.
