@@ -309,8 +309,9 @@ class SDAWCHFO_Admin {
         );
 
         wp_localize_script( 'sdawchfo-admin', 'sdawchfoAdmin', array(
-            'ajaxUrl' => admin_url( 'admin-ajax.php' ),
-            'nonce'   => wp_create_nonce( 'sdawchfo_admin_nonce' ),
+            'ajaxUrl'      => admin_url( 'admin-ajax.php' ),
+            'nonce'        => wp_create_nonce( 'sdawchfo_admin_nonce' ),
+            'defaultCount' => (int) get_option( 'sdawchfo_default_count', 50 ),
             'i18n'    => array(
                 'confirmDelete'  => __( 'Are you sure you want to delete this channel? All cached videos will be removed.', 'sdaweb-channels-for-youtube' ),
                 'refreshing'     => __( 'Refreshing...', 'sdaweb-channels-for-youtube' ),

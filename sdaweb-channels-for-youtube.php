@@ -2,7 +2,7 @@
 /**
  * Plugin Name: SDAweb Channels for YouTube
  * Description: Curate YouTube channels and display their videos on your site with grids, tabs, and lightbox playback.
- * Version:     1.5.12
+ * Version:     1.5.14
  * Author:      SDAweb - Rune Stake Stavdal, Vinjar Romsvik, Christer Andvik
  * Author URI:  https://sdaweb.no
  * License:     GPL-2.0-or-later
@@ -58,10 +58,12 @@ function sdawchfo_label( $key ) {
             'stop_video'     => __( 'Stop video', 'sdaweb-channels-for-youtube' ),
             'upcoming'       => __( 'UPCOMING', 'sdaweb-channels-for-youtube' ),
             'no_live_videos' => __( 'No live or upcoming streams right now.', 'sdaweb-channels-for-youtube' ),
+            'no_live_subtext' => __( 'Upcoming streams will appear here as soon as they\'re scheduled.', 'sdaweb-channels-for-youtube' ),
             /* translators: {time} is a placeholder that the plugin replaces with a human-readable duration like "5 minutes" or "2 hours". Keep the literal token {time} in your translation. */
             'starts_in'      => __( 'Starts in {time}', 'sdaweb-channels-for-youtube' ),
             /* translators: {time} is a placeholder that the plugin replaces with a human-readable duration like "5 minutes" or "2 hours". Keep the literal token {time} in your translation. */
             'live_for'       => __( 'Live for {time}', 'sdaweb-channels-for-youtube' ),
+            'starting_soon'  => __( 'Starting soon', 'sdaweb-channels-for-youtube' ),
             'channels'       => __( 'Channels', 'sdaweb-channels-for-youtube' ),
             'avatar_hint'    => __( 'Tap a channel to switch', 'sdaweb-channels-for-youtube' ),
             'watch_on_yt'    => __( 'Watch on YouTube', 'sdaweb-channels-for-youtube' ),

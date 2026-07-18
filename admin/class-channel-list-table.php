@@ -30,9 +30,9 @@ class SDAWCHFO_Channel_List_Table extends WP_List_Table {
     }
 
     public function get_sortable_columns() {
-        return array(
-            'title' => array( 'title', false ),
-        );
+        // Channels are ordered by drag-and-drop (sort_order), so no column sort
+        // is offered — advertising one that prepare_items() ignores is misleading.
+        return array();
     }
 
     public function prepare_items() {

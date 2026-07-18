@@ -4,7 +4,7 @@ Tags: youtube, video, channel, live stream, embed
 Requires at least: 6.2
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.5.12
+Stable tag: 1.5.14
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -219,6 +219,22 @@ As of version 1.4.9, the plugin uses YouTube's privacy-enhanced embed domain (`y
 6. Admin settings page with customizable labels
 
 == Changelog ==
+
+= 1.5.14 =
+* Improved: Redesigned the empty state for the [sdawchfo_live] shortcode. Instead of a dashed box with a single line of grey text, it now shows a centered broadcast icon, a clear heading, and a reassuring subtext ("Upcoming streams will appear here as soon as they're scheduled."). Both lines are customizable under Frontend Labels, and the subtext is hidden automatically when a custom empty message is set on the shortcode.
+* Fix: Upcoming ("scheduled") streams no longer linger for hours after their start time. A scheduled stream is now kept visible for a 1-hour grace period after its start time (in case it goes live a little late) instead of the previous 6 hours; a no-show — or a placeholder that never aired — then drops off, and a stream that does start is picked up as live on the next poll (within ~5 minutes).
+* Fix: An upcoming stream card no longer shows a countdown ("Starts in …") once its scheduled time has passed, nor a misleading publish date. When the time has passed, or no time was set, it now shows a neutral "Starting soon" label (customizable under Frontend Labels).
+* Performance: The frontend stylesheet now loads in the page <head> when the current post is known to contain a plugin shortcode or block, instead of always in the footer. This removes the brief flash of unstyled video cards on first paint. Shortcodes rendered from widgets, templates, or manual do_shortcode() calls still fall back to the footer enqueue, and the JavaScript continues to load in the footer.
+* Improved: The Frontend Labels settings screen now shows a readable name for each field (for example "No live streams message") with the internal key as a small hint, instead of only the raw key.
+* Improved: The server-cron notice no longer claims cron is "configured correctly" simply because DISABLE_WP_CRON is set — it now reminds you to ensure a real server cron is calling wp-cron.php.
+* Improved: The Shortcode Builder now bases its "default" video count on your configured Default Video Count, so the generated shortcode matches what the site actually renders.
+* Improved: The API key field is now masked in every browser (Firefox does not support the CSS used previously); the show/hide toggle switches the field type.
+* Improved: Removed the non-functional sort control on the Channels list — channel order is set by drag-and-drop.
+
+= 1.5.13 =
+* Fix: Load More now returns the correct videos. The paginated REST request did not carry the live/upcoming filter that the initial render applies, so on channels or feeds with a live or upcoming stream the offsets pointed into a different result set and videos could be skipped or duplicated across pages. The button now round-trips the effective filters (exclude-live or live-only, and shorts) so each Load More batch matches the initial query exactly.
+* Fix: `[sdawchfo_feed ids="…"]` with Load More stayed scoped to the listed channels. Previously the paginated request dropped the `ids` filter and pulled from every channel; the channel scope now travels with the Load More call.
+* Fix: A slider layout combined with Load More no longer truncates to the per-page count. Sliders never render a Load More button, so `pagination="loadmore"` is now treated as `none` for sliders and all requested videos remain scrollable.
 
 = 1.5.12 =
 * Fix: Live Broadcast Boost now also polls each channel's uploads playlist (top 5 items) on every cron tick while the boost window is active. Previously the live-check pipeline discovered never-seen video IDs only via the per-channel RSS feed, which YouTube populates from publishes — scheduled live broadcasts created shortly before air time are frequently absent from the RSS feed until they actually go live. The uploads playlist always includes scheduled broadcasts from the moment they're created, so polling it inside the boost window catches last-minute schedules that the RSS feed misses. Outside boost the live-check is unchanged. Cost: 1 quota unit per channel per tick during the boost window (a 2.5-hour weekly window with 5 channels uses ~750 units per session, well within the 10,000/day free quota).
@@ -529,6 +545,12 @@ As of version 1.4.9, the plugin uses YouTube's privacy-enhanced embed domain (`y
 * Initial release
 
 == Upgrade Notice ==
+
+= 1.5.14 =
+Upcoming streams now drop off within an hour of their start time (was 6h) and no longer show a stale countdown. Also loads the stylesheet earlier to remove the flash of unstyled cards, plus admin polish.
+
+= 1.5.13 =
+Fixes Load More returning wrong videos on channels/feeds with live streams, keeps feed ids scoped when paginating, and stops sliders truncating when Load More is set.
 
 = 1.5.6 =
 Fixes lightbox video playback in Firefox, Vivaldi, and on iPad. The lightbox no longer loads YouTube's IFrame API script, which was being blocked by tracker protection in those browsers.

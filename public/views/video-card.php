@@ -206,10 +206,19 @@ $card_classes = apply_filters( 'sdawchfo_video_card_classes', array( 'sdawchfo-v
 
             <?php if ( $show_stats ) : ?>
                 <div class="sdawchfo-video-meta">
-                    <?php if ( $live_status === 'upcoming' && ! empty( $video->scheduled_at ) ) : ?>
+                    <?php
+                    // For an upcoming stream, only show a countdown while its scheduled
+                    // start time is still in the future. Once that time has passed (or
+                    // no time was set), show a neutral "Starting soon" instead of a
+                    // negative countdown or a misleading publish date.
+                    $upcoming_sched_ts = ( 'upcoming' === $live_status && ! empty( $video->scheduled_at ) )
+                        ? strtotime( $video->scheduled_at . ' UTC' )
+                        : 0;
+                    ?>
+                    <?php if ( 'upcoming' === $live_status && $upcoming_sched_ts > time() ) : ?>
                         <span class="sdawchfo-scheduled-time"><?php
                             // DB stores Y-m-d H:i:s in UTC; tag the string so strtotime() does not interpret it as server-local.
-                            $diff  = human_time_diff( time(), strtotime( $video->scheduled_at . ' UTC' ) );
+                            $diff  = human_time_diff( time(), $upcoming_sched_ts );
                             $label = sdawchfo_label( 'starts_in' );
                             if ( strpos( $label, '{time}' ) !== false || strpos( $label, '%s' ) !== false ) {
                                 echo esc_html( str_replace( array( '{time}', '%s' ), $diff, $label ) );
@@ -217,6 +226,8 @@ $card_classes = apply_filters( 'sdawchfo_video_card_classes', array( 'sdawchfo-v
                                 echo esc_html( $label . ' ' . $diff );
                             }
                         ?></span>
+                    <?php elseif ( 'upcoming' === $live_status ) : ?>
+                        <span class="sdawchfo-scheduled-time"><?php echo esc_html( sdawchfo_label( 'starting_soon' ) ); ?></span>
                     <?php elseif ( $live_status === 'live' && ! empty( $video->actual_start_at ) ) : ?>
                         <span class="sdawchfo-live-since"><?php
                             $diff  = human_time_diff( strtotime( $video->actual_start_at . ' UTC' ), time() );

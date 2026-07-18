@@ -10,10 +10,9 @@ if ( ! defined( 'ABSPATH' ) ) {
             <label for="sdawchfo_api_key"><?php esc_html_e( 'YouTube API Key', 'sdaweb-channels-for-youtube' ); ?></label>
         </th>
         <td>
-            <input type="text" name="sdawchfo_api_key" id="sdawchfo_api_key"
+            <input type="password" name="sdawchfo_api_key" id="sdawchfo_api_key"
                    value="<?php echo esc_attr( get_option( 'sdawchfo_api_key', '' ) ); ?>"
-                   class="regular-text sdawchfo-api-key-input" autocomplete="off"
-                   style="-webkit-text-security: disc; text-security: disc;" />
+                   class="regular-text sdawchfo-api-key-input" autocomplete="off" />
             <button type="button" class="button sdawchfo-toggle-key-btn" aria-label="<?php esc_attr_e( 'Show/hide API key', 'sdaweb-channels-for-youtube' ); ?>">
                 <span class="dashicons dashicons-visibility"></span>
             </button>
@@ -101,8 +100,8 @@ if ( ! defined( 'ABSPATH' ) ) {
             <div class="sdawchfo-cron-info" style="margin-top:12px;">
                 <?php if ( $cron_disabled ) : ?>
                     <div class="sdawchfo-cron-status sdawchfo-cron-ok">
-                        <span class="dashicons dashicons-yes-alt"></span>
-                        <?php esc_html_e( 'Server cron is configured correctly. WP-Cron is disabled and your server handles scheduling.', 'sdaweb-channels-for-youtube' ); ?>
+                        <span class="dashicons dashicons-info-outline"></span>
+                        <?php esc_html_e( 'WordPress pseudo-cron is disabled (DISABLE_WP_CRON), so scheduling relies on a real server cron. Make sure your host runs wp-cron.php on a schedule — ideally every minute — otherwise automatic refreshes and live-status checks will not run.', 'sdaweb-channels-for-youtube' ); ?>
                     </div>
                 <?php else : ?>
                     <div class="sdawchfo-cron-status sdawchfo-cron-warn">

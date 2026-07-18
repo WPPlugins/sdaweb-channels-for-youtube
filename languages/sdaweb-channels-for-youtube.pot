@@ -1992,3 +1992,125 @@ msgstr ""
 #: blocks/youtube-channel/index.js:175
 msgid "Select channels in the block settings panel."
 msgstr ""
+
+#: admin/views/settings/labels.php:53
+msgid "Load-more button"
+msgstr ""
+
+#: admin/views/settings/labels.php:54
+msgid "Loading text"
+msgstr ""
+
+#: admin/views/settings/labels.php:55
+msgid "No videos message"
+msgstr ""
+
+#: admin/views/settings/labels.php:56
+msgid "“views” word"
+msgstr ""
+
+#: admin/views/settings/labels.php:57
+msgid "“ago” word"
+msgstr ""
+
+#: admin/views/settings/labels.php:58
+msgid "“subscribers” word"
+msgstr ""
+
+#: admin/views/settings/labels.php:59
+msgid "Live badge text"
+msgstr ""
+
+#: admin/views/settings/labels.php:60
+msgid "Shorts badge text"
+msgstr ""
+
+#: admin/views/settings/labels.php:61
+msgid "Play button label"
+msgstr ""
+
+#: admin/views/settings/labels.php:62
+msgid "Expand-to-lightbox label"
+msgstr ""
+
+#: admin/views/settings/labels.php:63
+msgid "Close button label"
+msgstr ""
+
+#: admin/views/settings/labels.php:64
+msgid "Previous-video label"
+msgstr ""
+
+#: admin/views/settings/labels.php:65
+msgid "Next-video label"
+msgstr ""
+
+#: admin/views/settings/labels.php:66
+msgid "Stop-video label"
+msgstr ""
+
+#: admin/views/settings/labels.php:67
+msgid "Upcoming badge text"
+msgstr ""
+
+#: admin/views/settings/labels.php:68
+msgid "“Coming up” heading"
+msgstr ""
+
+#: admin/views/settings/labels.php:69
+msgid "No live streams message"
+msgstr ""
+
+#: admin/views/settings/labels.php:70
+msgid "“Starts in” countdown"
+msgstr ""
+
+#: admin/views/settings/labels.php:71
+msgid "“Live for” text"
+msgstr ""
+
+#: admin/views/settings/labels.php:72
+msgid "“Channels” heading (avatar strip)"
+msgstr ""
+
+#: admin/views/settings/labels.php:73
+msgid "Avatar strip hint"
+msgstr ""
+
+#: admin/views/settings/labels.php:74
+msgid "“Live now” heading"
+msgstr ""
+
+#: admin/views/settings/labels.php:75
+msgid "Concurrent viewers text"
+msgstr ""
+
+#: admin/views/settings/general.php:104
+msgid "WordPress pseudo-cron is disabled (DISABLE_WP_CRON), so scheduling relies on a real server cron. Make sure your host runs wp-cron.php on a schedule — ideally every minute — otherwise automatic refreshes and live-status checks will not run."
+msgstr ""
+
+#: sdaweb-channels-for-youtube.php:65
+#: admin/views/settings/labels.php:32
+msgid "Starting soon"
+msgstr ""
+
+#: admin/views/settings/labels.php:47
+msgid "Shown on an upcoming stream once its scheduled start time has passed (or if no time was set), instead of a countdown."
+msgstr ""
+
+#: admin/views/settings/labels.php:74
+msgid "“Starting soon” text"
+msgstr ""
+
+#: sdaweb-channels-for-youtube.php:61
+#: admin/views/settings/labels.php:30
+msgid "Upcoming streams will appear here as soon as they're scheduled."
+msgstr ""
+
+#: admin/views/settings/labels.php:70
+msgid "No live streams — subtext"
+msgstr ""
+
+#: admin/views/settings/labels.php:48
+msgid "Secondary line under the empty-state message on the live shortcode. Hidden automatically when a custom empty message is set in the shortcode."
+msgstr ""

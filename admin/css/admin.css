@@ -31,6 +31,17 @@
     margin-top: 4px;
 }
 
+/* Labels screen — internal key hint under each field name */
+.sdawchfo-label-key {
+    display: inline-block;
+    margin-top: 4px;
+    padding: 1px 6px;
+    font-size: 11px;
+    color: #646970;
+    background: #f0f0f1;
+    border-radius: 3px;
+}
+
 /* Status indicators */
 .sdawchfo-status {
     display: inline-block;

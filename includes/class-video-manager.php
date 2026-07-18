@@ -189,9 +189,12 @@ class SDAWCHFO_Video_Manager {
 
         if ( $args['live_only'] ) {
             $where .= " AND live_status IN ('live','upcoming')";
-            // Exclude stale entries: upcoming older than 6h, live older than 24h.
-            // Uses COALESCE to fall back to published_at when scheduled_at/actual_start_at is NULL.
-            $where .= " AND NOT (live_status = 'upcoming' AND COALESCE(scheduled_at, published_at) < DATE_SUB(UTC_TIMESTAMP(), INTERVAL 6 HOUR))";
+            // Exclude stale entries: upcoming more than 1h past its start time, live older than 24h.
+            // A scheduled stream may go live a little after its time, so we keep it visible for a
+            // 1-hour grace; a no-show (or a placeholder that never aired) then drops off, and if it
+            // does start it is picked up as 'live' on the next poll. Uses COALESCE to fall back to
+            // published_at when scheduled_at/actual_start_at is NULL.
+            $where .= " AND NOT (live_status = 'upcoming' AND COALESCE(scheduled_at, published_at) < DATE_SUB(UTC_TIMESTAMP(), INTERVAL 1 HOUR))";
             $where .= " AND NOT (live_status = 'live' AND COALESCE(actual_start_at, published_at) < DATE_SUB(UTC_TIMESTAMP(), INTERVAL 24 HOUR))";
         } elseif ( ! empty( $args['live_status'] ) ) {
             $where .= ' AND live_status = %s';
@@ -347,9 +350,11 @@ class SDAWCHFO_Video_Manager {
     /**
      * Expire stale live/upcoming statuses that the API failed to update.
      *
-     * Upcoming streams whose scheduled_at is more than 6 hours in the past,
+     * Upcoming streams whose start time is more than 1 hour in the past,
      * and live streams whose actual_start_at is more than 24 hours in the past,
-     * are almost certainly finished. Reset them to 'none' as a safety net.
+     * are almost certainly finished or no-shows. Reset them to 'none' as a
+     * safety net. A stream that starts within the grace flips to 'live' on the
+     * next poll before this ever fires.
      *
      * @return int Number of rows updated.
      */
@@ -360,15 +365,15 @@ class SDAWCHFO_Video_Manager {
         // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
         $affected = 0;
 
-        // Upcoming streams that should have started more than 6 hours ago.
+        // Upcoming streams that should have started more than 1 hour ago.
         $affected += (int) $wpdb->query( $wpdb->prepare(
-            "UPDATE %i SET live_status = 'none', is_live = 0 WHERE live_status = 'upcoming' AND scheduled_at IS NOT NULL AND scheduled_at < DATE_SUB(UTC_TIMESTAMP(), INTERVAL 6 HOUR)",
+            "UPDATE %i SET live_status = 'none', is_live = 0 WHERE live_status = 'upcoming' AND scheduled_at IS NOT NULL AND scheduled_at < DATE_SUB(UTC_TIMESTAMP(), INTERVAL 1 HOUR)",
             $table
         ) );
 
-        // Upcoming streams with no scheduled_at — fall back to published_at (6 hours).
+        // Upcoming streams with no scheduled_at — fall back to published_at (1 hour).
         $affected += (int) $wpdb->query( $wpdb->prepare(
-            "UPDATE %i SET live_status = 'none', is_live = 0 WHERE live_status = 'upcoming' AND scheduled_at IS NULL AND published_at < DATE_SUB(UTC_TIMESTAMP(), INTERVAL 6 HOUR)",
+            "UPDATE %i SET live_status = 'none', is_live = 0 WHERE live_status = 'upcoming' AND scheduled_at IS NULL AND published_at < DATE_SUB(UTC_TIMESTAMP(), INTERVAL 1 HOUR)",
             $table
         ) );
 

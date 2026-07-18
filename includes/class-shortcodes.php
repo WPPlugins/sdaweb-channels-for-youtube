@@ -7,6 +7,7 @@ class SDAWCHFO_Shortcodes {
 
     private static $has_shortcode = false;
     private static $needs_lightbox = false;
+    private static $enqueued = false;
 
     public static function register() {
         add_shortcode( 'sdawchfo_channel', array( __CLASS__, 'render_channel' ) );
@@ -49,28 +50,64 @@ class SDAWCHFO_Shortcodes {
         if ( 'preconnect' !== $relation_type ) {
             return $hints;
         }
-        if ( ! is_singular() ) {
-            return $hints;
-        }
-        $post = get_post();
-        if ( ! $post ) {
-            return $hints;
-        }
-        $has_plugin = false;
-        foreach ( array( 'sdawchfo_channel', 'sdawchfo_channels', 'sdawchfo_feed', 'sdawchfo_live' ) as $tag ) {
-            if ( has_shortcode( $post->post_content, $tag ) ) {
-                $has_plugin = true;
-                break;
-            }
-        }
-        if ( ! $has_plugin && function_exists( 'has_block' ) && has_block( 'sdawchfo/youtube-channel', $post ) ) {
-            $has_plugin = true;
-        }
-        if ( $has_plugin ) {
+        if ( self::current_request_uses_plugin() ) {
             $hints[] = 'https://www.youtube-nocookie.com';
             $hints[] = 'https://i.ytimg.com';
         }
         return $hints;
+    }
+
+    /**
+     * Whether the current singular request contains one of our shortcodes or
+     * our block. Used both for preconnect hints and for the early (head)
+     * stylesheet enqueue. Detection is limited to the main post content — the
+     * wp_footer fallback still covers shortcodes rendered from widgets,
+     * templates, or manual do_shortcode() calls.
+     *
+     * @return bool
+     */
+    private static function current_request_uses_plugin() {
+        if ( ! is_singular() ) {
+            return false;
+        }
+        $post = get_post();
+        if ( ! $post ) {
+            return false;
+        }
+        foreach ( array( 'sdawchfo_channel', 'sdawchfo_channels', 'sdawchfo_feed', 'sdawchfo_live' ) as $tag ) {
+            if ( has_shortcode( $post->post_content, $tag ) ) {
+                return true;
+            }
+        }
+        if ( function_exists( 'has_block' ) && has_block( 'sdawchfo/youtube-channel', $post ) ) {
+            return true;
+        }
+        return false;
+    }
+
+    /**
+     * Enqueue the frontend stylesheet + script and attach the customization
+     * inline CSS. Idempotent — safe to call from both the early (head) path
+     * and the wp_footer fallback; the static guard prevents double output.
+     * The script is registered in_footer, so only the CSS moves to <head>.
+     */
+    public static function enqueue_frontend() {
+        if ( self::$enqueued ) {
+            return;
+        }
+        self::$enqueued = true;
+
+        wp_enqueue_style( 'sdawchfo-frontend' );
+        wp_enqueue_script( 'sdawchfo-frontend' );
+
+        $inline_css = get_transient( 'sdawchfo_inline_css' );
+        if ( false === $inline_css ) {
+            $inline_css = self::generate_inline_styles();
+            set_transient( 'sdawchfo_inline_css', $inline_css, DAY_IN_SECONDS );
+        }
+        if ( $inline_css ) {
+            wp_add_inline_style( 'sdawchfo-frontend', $inline_css );
+        }
     }
 
     /**
@@ -93,6 +130,14 @@ class SDAWCHFO_Shortcodes {
                 'videosLoaded' => __( '%d more videos loaded', 'sdaweb-channels-for-youtube' ),
             ),
         ) );
+
+        // When the current post is known to use the plugin, enqueue now so the
+        // stylesheet prints in <head> before first paint (no flash of unstyled
+        // cards). Anything the head detection misses is still caught by the
+        // wp_footer fallback below.
+        if ( self::current_request_uses_plugin() ) {
+            self::enqueue_frontend();
+        }
     }
 
     /**
@@ -116,17 +161,7 @@ class SDAWCHFO_Shortcodes {
      */
     public static function maybe_enqueue_assets() {
         if ( self::$has_shortcode ) {
-            wp_enqueue_style( 'sdawchfo-frontend' );
-            wp_enqueue_script( 'sdawchfo-frontend' );
-
-            $inline_css = get_transient( 'sdawchfo_inline_css' );
-            if ( false === $inline_css ) {
-                $inline_css = self::generate_inline_styles();
-                set_transient( 'sdawchfo_inline_css', $inline_css, DAY_IN_SECONDS );
-            }
-            if ( $inline_css ) {
-                wp_add_inline_style( 'sdawchfo-frontend', $inline_css );
-            }
+            self::enqueue_frontend();
         }
     }
 
@@ -453,6 +488,13 @@ class SDAWCHFO_Shortcodes {
         self::$has_shortcode = true;
 
         $atts = shortcode_atts( self::get_defaults(), $atts, 'sdawchfo_channel' );
+
+        // Load More cannot render inside a slider (no button is emitted), and the
+        // initial slice would silently truncate the track to per_page. Disable it.
+        if ( 'slider' === $atts['layout'] ) {
+            $atts['pagination'] = 'none';
+        }
+
         $channel = self::resolve_channel_from_atts( $atts );
 
         if ( ! $channel ) {
@@ -505,6 +547,9 @@ class SDAWCHFO_Shortcodes {
             'count'            => $count,
             'sort'             => $atts['sort'],
             'channel'          => $channel,
+            'live_only'        => $is_live_only,
+            'exclude_live'     => ! $is_live_only,
+            'exclude_shorts'   => false,
         );
 
         ob_start();
@@ -543,6 +588,11 @@ class SDAWCHFO_Shortcodes {
 
         $atts = shortcode_atts( self::get_defaults(), $atts, 'sdawchfo_channels' );
 
+        // Load More cannot render inside a slider — disable it (see render_channel).
+        if ( 'slider' === $atts['layout'] ) {
+            $atts['pagination'] = 'none';
+        }
+
         // Get channels.
         $args = array();
         if ( ! empty( $atts['ids'] ) ) {
@@ -569,6 +619,8 @@ class SDAWCHFO_Shortcodes {
         $count    = min( (int) $atts['count'], 100 );
         $per_page = min( (int) $atts['per_page'], $count );
 
+        $is_live_only = self::is_true( $atts['live_only'] );
+
         $display_atts = array(
             'columns'          => (int) $atts['columns'],
             'show_channel'     => self::is_true( $atts['show_channel'] ),
@@ -580,11 +632,13 @@ class SDAWCHFO_Shortcodes {
             'per_page'         => $per_page,
             'count'            => $count,
             'sort'             => $atts['sort'],
+            'live_only'        => $is_live_only,
+            'exclude_live'     => ! $is_live_only,
+            'exclude_shorts'   => false,
         );
 
         // Build videos map per channel.
         $videos_map = array();
-        $is_live_only = self::is_true( $atts['live_only'] );
         foreach ( $channels as $ch ) {
             $all_videos = SDAWCHFO_Video_Manager::get_videos( array(
                 'channel_id'   => $ch->channel_id,
@@ -644,6 +698,11 @@ class SDAWCHFO_Shortcodes {
 
         $atts = shortcode_atts( self::get_defaults(), $atts, 'sdawchfo_feed' );
 
+        // Load More cannot render inside a slider — disable it (see render_channel).
+        if ( 'slider' === $atts['layout'] ) {
+            $atts['pagination'] = 'none';
+        }
+
         // Flag the lightbox BEFORE the cache check — see render_channel for rationale. (1.5.8)
         if ( in_array( $atts['player'], array( 'auto', 'lightbox', 'inline' ), true ) ) {
             self::flag_lightbox();
@@ -660,6 +719,10 @@ class SDAWCHFO_Shortcodes {
         $per_page = min( (int) $atts['per_page'], $count );
 
         $is_live_only = self::is_true( $atts['live_only'] );
+        $feed_ids     = ! empty( $atts['ids'] )
+            ? array_filter( array_map( 'trim', explode( ',', $atts['ids'] ) ) )
+            : array();
+
         $feed_args = array(
             'sort'         => $atts['sort'],
             'count'        => $count,
@@ -667,8 +730,8 @@ class SDAWCHFO_Shortcodes {
             'exclude_live' => ! $is_live_only,
         );
 
-        if ( ! empty( $atts['ids'] ) ) {
-            $feed_args['channel_ids'] = array_map( 'trim', explode( ',', $atts['ids'] ) );
+        if ( ! empty( $feed_ids ) ) {
+            $feed_args['channel_ids'] = $feed_ids;
         }
 
         $videos = SDAWCHFO_Video_Manager::get_combined_feed( $feed_args );
@@ -689,6 +752,10 @@ class SDAWCHFO_Shortcodes {
             'per_page'         => $per_page,
             'count'            => $count,
             'sort'             => $atts['sort'],
+            'live_only'        => $is_live_only,
+            'exclude_live'     => ! $is_live_only,
+            'exclude_shorts'   => false,
+            'channel_ids'      => $feed_ids,
         );
 
         ob_start();
@@ -763,8 +830,17 @@ class SDAWCHFO_Shortcodes {
 
         echo '<div class="sdawchfo-live-wrap">';
         if ( empty( $videos ) ) {
-            $msg = ! empty( $atts['empty_message'] ) ? $atts['empty_message'] : sdawchfo_label( 'no_live_videos' );
-            echo '<div class="sdawchfo-no-live">' . esc_html( $msg ) . '</div>';
+            $msg        = ! empty( $atts['empty_message'] ) ? $atts['empty_message'] : sdawchfo_label( 'no_live_videos' );
+            // Skip the generic subtext when the admin supplied their own complete message.
+            $subtext    = ! empty( $atts['empty_message'] ) ? '' : sdawchfo_label( 'no_live_subtext' );
+            echo '<div class="sdawchfo-no-live">';
+            // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Hardcoded SVG markup, no dynamic values.
+            echo '<span class="sdawchfo-no-live-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.9 4.9a10 10 0 0 0 0 14.2"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4"/><path d="M16.2 7.8a6 6 0 0 1 0 8.4"/><path d="M19.1 4.9a10 10 0 0 1 0 14.2"/><circle cx="12" cy="12" r="1.8" fill="currentColor" stroke="none"/></svg></span>';
+            echo '<p class="sdawchfo-no-live-title">' . esc_html( $msg ) . '</p>';
+            if ( '' !== $subtext ) {
+                echo '<p class="sdawchfo-no-live-text">' . esc_html( $subtext ) . '</p>';
+            }
+            echo '</div>';
         } else {
             $display_atts = array(
                 'columns'          => (int) $atts['columns'],

@@ -27,8 +27,10 @@ $label_fields = array(
     'upcoming'       => __( 'UPCOMING', 'sdaweb-channels-for-youtube' ),
     'coming_up'      => __( 'Coming up', 'sdaweb-channels-for-youtube' ),
     'no_live_videos' => __( 'No live or upcoming streams right now.', 'sdaweb-channels-for-youtube' ),
+    'no_live_subtext' => __( 'Upcoming streams will appear here as soon as they\'re scheduled.', 'sdaweb-channels-for-youtube' ),
     'starts_in'      => __( 'Starts in {time}', 'sdaweb-channels-for-youtube' ),
     'live_for'       => __( 'Live for {time}', 'sdaweb-channels-for-youtube' ),
+    'starting_soon'  => __( 'Starting soon', 'sdaweb-channels-for-youtube' ),
     'channels'       => __( 'Channels', 'sdaweb-channels-for-youtube' ),
     'avatar_hint'    => __( 'Tap a channel to switch', 'sdaweb-channels-for-youtube' ),
     'live_now'       => __( 'Live now', 'sdaweb-channels-for-youtube' ),
@@ -37,7 +39,9 @@ $label_fields = array(
 );
 
 $label_descriptions = array(
-    'upcoming'     => __( 'Badge text shown on upcoming stream thumbnails.', 'sdaweb-channels-for-youtube' ),
+    'upcoming'      => __( 'Badge text shown on upcoming stream thumbnails.', 'sdaweb-channels-for-youtube' ),
+    'starting_soon' => __( 'Shown on an upcoming stream once its scheduled start time has passed (or if no time was set), instead of a countdown.', 'sdaweb-channels-for-youtube' ),
+    'no_live_subtext' => __( 'Secondary line under the empty-state message on the live shortcode. Hidden automatically when a custom empty message is set in the shortcode.', 'sdaweb-channels-for-youtube' ),
     'coming_up'    => __( 'Section heading displayed above the list of upcoming streams.', 'sdaweb-channels-for-youtube' ),
     'live_now'     => __( 'Section heading displayed above live streams (only shown when both live and upcoming exist).', 'sdaweb-channels-for-youtube' ),
     'watching_now' => __( 'Tooltip and screen-reader label for the concurrent viewer count on live badges. Use {count} where the number should appear.', 'sdaweb-channels-for-youtube' ),
@@ -47,12 +51,42 @@ $label_toggles = array(
     'live_now'   => 'show_live_now_heading',
     'coming_up'  => 'show_coming_up_heading',
 );
+
+// Human-readable field names so admins don't have to read raw internal keys.
+$label_names = array(
+    'load_more'      => __( 'Load-more button', 'sdaweb-channels-for-youtube' ),
+    'loading'        => __( 'Loading text', 'sdaweb-channels-for-youtube' ),
+    'no_videos'      => __( 'No videos message', 'sdaweb-channels-for-youtube' ),
+    'views'          => __( '“views” word', 'sdaweb-channels-for-youtube' ),
+    'ago'            => __( '“ago” word', 'sdaweb-channels-for-youtube' ),
+    'subscribers'    => __( '“subscribers” word', 'sdaweb-channels-for-youtube' ),
+    'live'           => __( 'Live badge text', 'sdaweb-channels-for-youtube' ),
+    'short'          => __( 'Shorts badge text', 'sdaweb-channels-for-youtube' ),
+    'play_video'     => __( 'Play button label', 'sdaweb-channels-for-youtube' ),
+    'watch_lightbox' => __( 'Expand-to-lightbox label', 'sdaweb-channels-for-youtube' ),
+    'close'          => __( 'Close button label', 'sdaweb-channels-for-youtube' ),
+    'previous_video' => __( 'Previous-video label', 'sdaweb-channels-for-youtube' ),
+    'next_video'     => __( 'Next-video label', 'sdaweb-channels-for-youtube' ),
+    'stop_video'     => __( 'Stop-video label', 'sdaweb-channels-for-youtube' ),
+    'upcoming'       => __( 'Upcoming badge text', 'sdaweb-channels-for-youtube' ),
+    'coming_up'      => __( '“Coming up” heading', 'sdaweb-channels-for-youtube' ),
+    'no_live_videos' => __( 'No live streams message', 'sdaweb-channels-for-youtube' ),
+    'no_live_subtext' => __( 'No live streams — subtext', 'sdaweb-channels-for-youtube' ),
+    'starts_in'      => __( '“Starts in” countdown', 'sdaweb-channels-for-youtube' ),
+    'live_for'       => __( '“Live for” text', 'sdaweb-channels-for-youtube' ),
+    'starting_soon'  => __( '“Starting soon” text', 'sdaweb-channels-for-youtube' ),
+    'channels'       => __( '“Channels” heading (avatar strip)', 'sdaweb-channels-for-youtube' ),
+    'avatar_hint'    => __( 'Avatar strip hint', 'sdaweb-channels-for-youtube' ),
+    'live_now'       => __( '“Live now” heading', 'sdaweb-channels-for-youtube' ),
+    'watching_now'   => __( 'Concurrent viewers text', 'sdaweb-channels-for-youtube' ),
+);
 ?>
 <table class="form-table">
     <?php foreach ( $label_fields as $key => $default ) : ?>
         <tr>
             <th scope="row">
-                <label for="sdawchfo_label_<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $key ); ?></label>
+                <label for="sdawchfo_label_<?php echo esc_attr( $key ); ?>"><?php echo esc_html( isset( $label_names[ $key ] ) ? $label_names[ $key ] : ucwords( str_replace( '_', ' ', $key ) ) ); ?></label>
+                <code class="sdawchfo-label-key"><?php echo esc_html( $key ); ?></code>
             </th>
             <td>
                 <input type="text"

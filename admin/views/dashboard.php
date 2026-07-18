@@ -300,12 +300,11 @@ $channels      = SDAWCHFO_Channel_Manager::get_channels();
                         </div>
                         <div class="sdawchfo-opt-row">
                             <label for="sdawchfo-b-count"><?php esc_html_e( 'Max videos', 'sdaweb-channels-for-youtube' ); ?></label>
+                            <?php $builder_count = (int) get_option( 'sdawchfo_default_count', 50 ); ?>
                             <select id="sdawchfo-b-count">
-                                <option value="6">6</option>
-                                <option value="12">12</option>
-                                <option value="24">24</option>
-                                <option value="50" selected>50</option>
-                                <option value="100">100</option>
+                                <?php foreach ( array( 6, 12, 24, 50, 100 ) as $bc_val ) : ?>
+                                    <option value="<?php echo esc_attr( $bc_val ); ?>" <?php selected( $builder_count, $bc_val ); ?>><?php echo esc_html( $bc_val ); ?></option>
+                                <?php endforeach; ?>
                             </select>
                         </div>
                         <div class="sdawchfo-opt-row sdawchfo-opt-per-page" style="display:none;">

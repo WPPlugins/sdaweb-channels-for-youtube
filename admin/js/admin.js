@@ -191,15 +191,16 @@
         });
     }
 
-    // Toggle API key visibility
+    // Toggle API key visibility (type=password masks the key in every browser;
+    // Firefox ignores CSS text-security, so we flip the input type instead).
     $(document).on('click', '.sdawchfo-toggle-key-btn', function() {
         var $input = $('#sdawchfo_api_key');
         var $icon  = $(this).find('.dashicons');
-        if ($input.css('-webkit-text-security') === 'disc' || $input.css('text-security') === 'disc') {
-            $input.css({ '-webkit-text-security': 'none', 'text-security': 'none' });
+        if ($input.attr('type') === 'password') {
+            $input.attr('type', 'text');
             $icon.removeClass('dashicons-visibility').addClass('dashicons-hidden');
         } else {
-            $input.css({ '-webkit-text-security': 'disc', 'text-security': 'disc' });
+            $input.attr('type', 'password');
             $icon.removeClass('dashicons-hidden').addClass('dashicons-visibility');
         }
     });
@@ -235,7 +236,9 @@
     var $builder = $('#sdawchfo-builder');
     if ($builder.length) {
         var defaults = {
-            layout: 'grid', columns: '3', count: '50', sort: 'recent',
+            layout: 'grid', columns: '3',
+            count: String((sdawchfoAdmin && sdawchfoAdmin.defaultCount) || 50),
+            sort: 'recent',
             player: 'auto', pagination: 'none', per_page: '12',
             show_stats: true, show_duration: true, show_channel: false
         };

@@ -877,9 +877,13 @@
 
             var offset    = parseInt(btn.getAttribute('data-offset'), 10);
             var channelId = btn.getAttribute('data-channel');
+            var channelIds = btn.getAttribute('data-channel-ids') || '';
             var count     = parseInt(btn.getAttribute('data-count'), 10);
             var max       = parseInt(btn.getAttribute('data-max'), 10) || Infinity;
             var sort      = btn.getAttribute('data-sort') || 'recent';
+            var excludeLive   = btn.getAttribute('data-exclude-live') === '1';
+            var liveOnly      = btn.getAttribute('data-live-only') === '1';
+            var excludeShorts = btn.getAttribute('data-exclude-shorts') === '1';
 
             // Clamp this batch so we don't exceed the max ceiling.
             var remaining = max - offset;
@@ -894,9 +898,16 @@
                 offset: offset,
                 sort: sort
             });
-            if (channelId) {
+            // A multi-channel feed sends `ids`; a single channel sends `channel_id`.
+            if (channelIds) {
+                params.set('ids', channelIds);
+            } else if (channelId) {
                 params.set('channel_id', channelId);
             }
+            // Mirror the initial render's live/shorts filters so pagination stays aligned.
+            if (excludeLive)   { params.set('exclude_live', '1'); }
+            if (liveOnly)      { params.set('live_only', '1'); }
+            if (excludeShorts) { params.set('exclude_shorts', '1'); }
 
             var url = sdawchfoFront.restUrl + 'videos?' + params.toString();
 

@@ -247,14 +247,47 @@
     padding-bottom: 48px;
 }
 
-/* Empty state for live shortcode */
+/* Empty state for live shortcode — borderless, icon + title + subtext */
 .sdawchfo-no-live {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
     text-align: center;
-    color: #888;
-    padding: 40px 20px;
-    border: 2px dashed #ddd;
-    border-radius: 8px;
+    padding: 52px 24px 46px;
     margin: 20px 0;
+}
+
+.sdawchfo-no-live-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: #eef1f4;
+    color: #7c8794;
+}
+
+.sdawchfo-no-live-icon svg {
+    width: 30px;
+    height: 30px;
+}
+
+.sdawchfo-no-live-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: #1f2937;
+    line-height: 1.35;
+}
+
+.sdawchfo-no-live-text {
+    margin: 0;
+    font-size: 14px;
+    color: #6b7480;
+    max-width: 360px;
+    line-height: 1.5;
 }
 
 /* Short badge */

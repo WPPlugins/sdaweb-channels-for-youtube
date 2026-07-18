@@ -29,6 +29,11 @@ class SDAWCHFO_REST_API {
                     'type'              => 'string',
                     'sanitize_callback' => 'sanitize_text_field',
                 ),
+                'ids' => array(
+                    'type'              => 'string',
+                    'default'           => '',
+                    'sanitize_callback' => 'sanitize_text_field',
+                ),
                 'count' => array(
                     'type'              => 'integer',
                     'default'           => 12,
@@ -59,6 +64,10 @@ class SDAWCHFO_REST_API {
                     'type'              => 'string',
                     'default'           => '',
                     'sanitize_callback' => 'sanitize_text_field',
+                ),
+                'exclude_live' => array(
+                    'type'              => 'boolean',
+                    'default'           => false,
                 ),
             ),
         ) );
@@ -154,10 +163,20 @@ class SDAWCHFO_REST_API {
             'exclude_shorts' => $request->get_param( 'exclude_shorts' ),
             'live_only'      => $request->get_param( 'live_only' ),
             'live_status'    => $request->get_param( 'live_status' ),
+            'exclude_live'   => $request->get_param( 'exclude_live' ),
         );
 
+        // Channel scope: a comma-separated `ids` list (multi-channel feed) takes
+        // precedence over a single `channel_id`. Both round-trip from the Load
+        // More button so pagination stays scoped to the initial render.
         $channel_id = $request->get_param( 'channel_id' );
-        if ( $channel_id ) {
+        $ids_param  = $request->get_param( 'ids' );
+        if ( ! empty( $ids_param ) ) {
+            $ids_array = array_filter( array_map( 'trim', explode( ',', $ids_param ) ) );
+            if ( ! empty( $ids_array ) ) {
+                $args['channel_id'] = $ids_array;
+            }
+        } elseif ( $channel_id ) {
             $args['channel_id'] = $channel_id;
         }
 
