@@ -203,6 +203,20 @@ class SDAWCHFO_Video_Manager {
             $where .= " AND live_status = 'none'";
         }
 
+        // Exclude never-aired livestream placeholders — "ghost" rows YouTube refuses
+        // to embed (Error 153 "player configuration error"). A pre-created live
+        // broadcast that was never streamed to keeps a zero duration and, once its
+        // scheduled time passes, expire_stale_live_statuses() demotes it to
+        // live_status = 'none', so it looks like a normal recording and shows up as a
+        // dead, unplayable card. A real recording always has a positive duration;
+        // only currently live or upcoming streams legitimately have zero duration, and
+        // those are surfaced through the live_only / live_status paths above (skipped
+        // here). Applies to the default grid, feed, per-channel, "recordings"
+        // (exclude_live) views, and their Load More pagination.
+        if ( ! $args['live_only'] && empty( $args['live_status'] ) ) {
+            $where .= " AND NOT ( live_status = 'none' AND ( duration IS NULL OR duration IN ('', '0', 'P0D', 'PT0S') ) )";
+        }
+
         if ( $args['live_only'] ) {
             $orderby = "FIELD(live_status, 'live', 'upcoming') ASC, ABS(TIMESTAMPDIFF(SECOND, UTC_TIMESTAMP(), COALESCE(scheduled_at, actual_start_at, published_at))) ASC";
         } else {

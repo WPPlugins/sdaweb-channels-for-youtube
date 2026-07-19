@@ -4,7 +4,7 @@ Tags: youtube, video, channel, live stream, embed
 Requires at least: 6.2
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.5.14
+Stable tag: 1.5.15
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -219,6 +219,9 @@ As of version 1.4.9, the plugin uses YouTube's privacy-enhanced embed domain (`y
 6. Admin settings page with customizable labels
 
 == Changelog ==
+
+= 1.5.15 =
+* Fix: Never-aired live broadcast placeholders no longer appear as dead, unplayable cards in the regular grids, feeds, per-channel lists, and "recordings" views. When a scheduled stream is created but the actual broadcast airs on a different video ID, the original placeholder keeps a zero duration and — once its scheduled time passes — is demoted from "upcoming" to a normal video, so it looked like a recording but opened to a YouTube "player configuration error" (Error 153) when clicked. These zero-duration, never-aired placeholders are now excluded from all non-live views (and their Load More pagination). Genuinely live and upcoming streams are unaffected and still appear via the live views.
 
 = 1.5.14 =
 * Improved: Redesigned the empty state for the [sdawchfo_live] shortcode. Instead of a dashed box with a single line of grey text, it now shows a centered broadcast icon, a clear heading, and a reassuring subtext ("Upcoming streams will appear here as soon as they're scheduled."). Both lines are customizable under Frontend Labels, and the subtext is hidden automatically when a custom empty message is set on the shortcode.
@@ -545,6 +548,9 @@ As of version 1.4.9, the plugin uses YouTube's privacy-enhanced embed domain (`y
 * Initial release
 
 == Upgrade Notice ==
+
+= 1.5.15 =
+Hides never-aired live broadcast placeholders that showed up as dead cards and opened to a YouTube "player configuration error" (Error 153) when clicked. Live and upcoming streams are unaffected.
 
 = 1.5.14 =
 Upcoming streams now drop off within an hour of their start time (was 6h) and no longer show a stale countdown. Also loads the stylesheet earlier to remove the flash of unstyled cards, plus admin polish.
