@@ -207,15 +207,90 @@ class SDAWCHFO_API {
     }
 
     /**
-     * Get detailed info for up to 50 videos.
+     * Derive the Shorts-only auto-playlist ID from a channel's uploads playlist ID.
      *
-     * @param array $video_ids Array of video IDs.
+     * YouTube maintains per-channel auto-playlists that mirror the uploads list
+     * ("UU" + channel suffix) but filter by format: "UUSH" = Shorts only,
+     * "UULF" = long-form only, "UULV" = live only. They are not documented in the
+     * Data API reference but have been stable for years and work with
+     * playlistItems.list at the normal 1-unit cost.
+     *
+     * @since 1.5.16
+     * @param string $uploads_playlist_id The "UU…" uploads playlist ID.
+     * @return string The "UUSH…" playlist ID, or '' if the input is not a UU playlist.
+     */
+    public static function get_shorts_playlist_id( $uploads_playlist_id ) {
+        if ( ! is_string( $uploads_playlist_id ) || strpos( $uploads_playlist_id, 'UU' ) !== 0 ) {
+            return '';
+        }
+        return 'UUSH' . substr( $uploads_playlist_id, 2 );
+    }
+
+    /**
+     * Fetch the IDs of a channel's Shorts via its "UUSH…" auto-playlist.
+     *
+     * Returns the newest $count Shorts. Because the Shorts playlist is a
+     * date-ordered subset of the uploads playlist, the newest N Shorts always
+     * cover the newest N uploads, so callers can pass the number of upload IDs
+     * they fetched.
+     *
+     * @since 1.5.16
+     * @param string $uploads_playlist_id The channel's "UU…" uploads playlist ID.
+     * @param int    $count               How many Shorts IDs to collect.
+     * @return array|WP_Error Array of video IDs (empty when the channel has no
+     *                        Shorts), or WP_Error when the lookup failed and the
+     *                        result is unknown.
+     */
+    public static function get_shorts_video_ids( $uploads_playlist_id, $count = 50 ) {
+        $playlist_id = self::get_shorts_playlist_id( $uploads_playlist_id );
+        if ( '' === $playlist_id ) {
+            return new WP_Error( 'sdawchfo_no_shorts_playlist', 'Could not derive the Shorts playlist ID.' );
+        }
+
+        $ids        = array();
+        $page_token = '';
+        $remaining  = max( 1, (int) $count );
+
+        while ( $remaining > 0 ) {
+            $result = self::get_uploads( $playlist_id, min( $remaining, 50 ), $page_token );
+
+            if ( is_wp_error( $result ) ) {
+                // A channel with no Shorts has no UUSH playlist: that is a
+                // definitive "none", not an unknown.
+                if ( 'sdawchfo_api_error_playlistNotFound' === $result->get_error_code() ) {
+                    return array();
+                }
+                return $result;
+            }
+
+            $ids        = array_merge( $ids, $result['video_ids'] );
+            $remaining -= count( $result['video_ids'] );
+
+            if ( empty( $result['nextPageToken'] ) || count( $result['video_ids'] ) === 0 ) {
+                break;
+            }
+            $page_token = $result['nextPageToken'];
+        }
+
+        return $ids;
+    }
+
+    /**
+     * Get detailed info for a list of videos (chunked 50 per request).
+     *
+     * @param array      $video_ids  Array of video IDs.
+     * @param array|null $shorts_ids Authoritative list of the channel's Shorts
+     *                               video IDs (see get_shorts_video_ids()), or
+     *                               null when unknown — a duration heuristic is
+     *                               used and the result is flagged as not known.
      * @return array|WP_Error Array of normalized video data.
      */
-    public static function get_video_details( $video_ids ) {
+    public static function get_video_details( $video_ids, $shorts_ids = null ) {
         if ( empty( $video_ids ) ) {
             return array();
         }
+
+        $shorts_lookup = is_array( $shorts_ids ) ? array_flip( $shorts_ids ) : null;
 
         // Process in chunks of 50.
         $chunks  = array_chunk( $video_ids, 50 );
@@ -232,7 +307,7 @@ class SDAWCHFO_API {
             }
 
             foreach ( $result['items'] as $item ) {
-                $all_videos[] = self::normalize_video_data( $item );
+                $all_videos[] = self::normalize_video_data( $item, $shorts_lookup );
             }
         }
 
@@ -241,8 +316,12 @@ class SDAWCHFO_API {
 
     /**
      * Normalize raw API video data into a flat array.
+     *
+     * @param array      $item          Raw videos.list item.
+     * @param array|null $shorts_lookup Video-ID-keyed array of the channel's Shorts
+     *                                  (authoritative), or null when unknown.
      */
-    private static function normalize_video_data( $item ) {
+    private static function normalize_video_data( $item, $shorts_lookup = null ) {
         $snippet  = $item['snippet'] ?? array();
         $content  = $item['contentDetails'] ?? array();
         $stats    = $item['statistics'] ?? array();
@@ -254,6 +333,21 @@ class SDAWCHFO_API {
 
         $thumbnails = $snippet['thumbnails'] ?? array();
 
+        // Shorts detection. The Data API has no "isShort" field. When the caller
+        // supplies the channel's Shorts playlist contents, membership is
+        // authoritative. Otherwise fall back to a duration heuristic: Shorts may
+        // be up to 3 minutes (since October 2024), so anything longer is
+        // definitely not a Short and anything shorter is assumed to be one. The
+        // fallback is flagged as not-known so an authoritative value already in
+        // the DB is not overwritten (see SDAWCHFO_Video_Manager::upsert_video()).
+        if ( is_array( $shorts_lookup ) ) {
+            $is_short       = isset( $shorts_lookup[ $item['id'] ] ) ? 1 : 0;
+            $is_short_known = true;
+        } else {
+            $is_short       = $duration_seconds > 0 && $duration_seconds <= 180 ? 1 : 0;
+            $is_short_known = false;
+        }
+
         return array(
             'video_id'         => $item['id'],
             'channel_id'       => $snippet['channelId'] ?? '',
@@ -264,12 +358,13 @@ class SDAWCHFO_API {
             'duration_seconds' => $duration_seconds,
             'thumbnail_medium' => $thumbnails['medium']['url'] ?? '',
             'thumbnail_high'   => $thumbnails['high']['url'] ?? '',
-            'thumbnail_maxres' => $thumbnails['maxresdefault']['url'] ?? ( $thumbnails['standard']['url'] ?? '' ),
+            'thumbnail_maxres' => $thumbnails['maxres']['url'] ?? ( $thumbnails['standard']['url'] ?? '' ),
             'view_count'       => (int) ( $stats['viewCount'] ?? 0 ),
             'like_count'       => (int) ( $stats['likeCount'] ?? 0 ),
             'comment_count'    => (int) ( $stats['commentCount'] ?? 0 ),
             'is_live'          => ( ! empty( $live['actualStartTime'] ) && empty( $live['actualEndTime'] ) ) || ( isset( $snippet['liveBroadcastContent'] ) && $snippet['liveBroadcastContent'] === 'live' ) ? 1 : 0,
-            'is_short'         => $duration_seconds > 0 && $duration_seconds <= 60 ? 1 : 0,
+            'is_short'         => $is_short,
+            'is_short_known'   => $is_short_known,
             'live_status'      => isset( $snippet['liveBroadcastContent'] ) && in_array( $snippet['liveBroadcastContent'], array( 'live', 'upcoming' ), true ) ? $snippet['liveBroadcastContent'] : 'none',
             'scheduled_at'     => isset( $live['scheduledStartTime'] ) ? gmdate( 'Y-m-d H:i:s', strtotime( $live['scheduledStartTime'] ) ) : null,
             'actual_start_at'  => isset( $live['actualStartTime'] ) ? gmdate( 'Y-m-d H:i:s', strtotime( $live['actualStartTime'] ) ) : null,

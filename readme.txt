@@ -2,9 +2,9 @@
 Contributors: rstake, sdaweb
 Tags: youtube, video, channel, live stream, embed
 Requires at least: 6.2
-Tested up to: 7.0
+Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.5.15
+Stable tag: 1.5.16
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -35,7 +35,7 @@ SDAweb Channels for YouTube is a lightweight, privacy-friendly way to showcase Y
 * Live badge with concurrent viewer count and pulse animation
 * Upcoming badge with scheduled start time countdown
 * Toggleable "Live now" and "Coming up" section headings
-* Stale guard: upcoming streams auto-expire after 6 hours, live after 24 hours — no stuck statuses
+* Stale guard: upcoming streams auto-expire 1 hour after their scheduled start, live after 24 hours — no stuck statuses
 * 5-minute background polling keeps live status current (1-minute with Broadcast Boost)
 * Live Broadcast Boost — configurable day/time window for 1-minute polling during scheduled broadcasts
 * Zero-quota RSS feed discovery catches scheduled broadcasts not in the uploads playlist
@@ -69,7 +69,7 @@ All shortcodes support these attributes: `count`, `columns`, `layout`, `sort`, `
 * Customizable appearance: badge styles, button styles, tab colors, and time text colors with color pickers
 * Load More pagination with configurable batch size
 * Video stats: views, likes, duration, publish date
-* Detects and labels YouTube Shorts
+* Detects and labels YouTube Shorts using the channel's own Shorts list (covers up-to-3-minute Shorts)
 * Up to 100 videos per channel with automatic API pagination
 * Import/export for easy migration between sites
 * Tab navigation modes: scroll, wrapping pills, or avatar strip
@@ -219,6 +219,10 @@ As of version 1.4.9, the plugin uses YouTube's privacy-enhanced embed domain (`y
 6. Admin settings page with customizable labels
 
 == Changelog ==
+
+= 1.5.16 =
+* Fix: YouTube Shorts are now identified from the channel's own Shorts list instead of a "60 seconds or less" duration rule. YouTube extended Shorts to 3 minutes in October 2024, so Shorts between one and three minutes were missing the Short badge and slipped past exclude_shorts, while ordinary horizontal videos of a minute or less were wrongly labelled as Shorts. Each channel refresh now reads the channel's Shorts playlist (one extra API unit per 50 Shorts) and flags exactly those videos. If that lookup is unavailable the plugin falls back to a 3-minute duration rule and keeps any previously known flag. Cached videos are corrected on their next scheduled refresh — use "Refresh All" on the Channels page to apply immediately.
+* Fix: The "maxres" thumbnail quality setting now delivers the 1280×720 image it promises. The plugin was reading the wrong key from the API response, so "maxres" silently fell back to the 640×480 (4:3) "standard" image. Corrected on the next refresh of each channel.
 
 = 1.5.15 =
 * Fix: Never-aired live broadcast placeholders no longer appear as dead, unplayable cards in the regular grids, feeds, per-channel lists, and "recordings" views. When a scheduled stream is created but the actual broadcast airs on a different video ID, the original placeholder keeps a zero duration and — once its scheduled time passes — is demoted from "upcoming" to a normal video, so it looked like a recording but opened to a YouTube "player configuration error" (Error 153) when clicked. These zero-duration, never-aired placeholders are now excluded from all non-live views (and their Load More pagination). Genuinely live and upcoming streams are unaffected and still appear via the live views.
@@ -548,6 +552,9 @@ As of version 1.4.9, the plugin uses YouTube's privacy-enhanced embed domain (`y
 * Initial release
 
 == Upgrade Notice ==
+
+= 1.5.16 =
+Shorts detection now uses the channel's Shorts list (YouTube's 3-minute Shorts were being missed and short regular videos mislabelled), and the "maxres" thumbnail setting now serves the real 1280×720 image. Run Refresh All to apply to cached videos.
 
 = 1.5.15 =
 Hides never-aired live broadcast placeholders that showed up as dead cards and opened to a YouTube "player configuration error" (Error 153) when clicked. Live and upcoming streams are unaffected.

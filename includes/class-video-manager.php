@@ -48,8 +48,17 @@ class SDAWCHFO_Video_Manager {
             return 0;
         }
 
+        // Resolve which of these uploads are Shorts via the channel's "UUSH…"
+        // auto-playlist (1 quota unit per 50 Shorts). If that lookup fails the
+        // API client falls back to a duration heuristic and upsert_video()
+        // preserves any previously known flag.
+        $shorts_ids = SDAWCHFO_API::get_shorts_video_ids( $channel->uploads_playlist_id, count( $all_video_ids ) );
+        if ( is_wp_error( $shorts_ids ) ) {
+            $shorts_ids = null;
+        }
+
         // Get full video details.
-        $videos = SDAWCHFO_API::get_video_details( $all_video_ids );
+        $videos = SDAWCHFO_API::get_video_details( $all_video_ids, $shorts_ids );
         if ( is_wp_error( $videos ) ) {
             return $videos;
         }
@@ -109,6 +118,13 @@ class SDAWCHFO_Video_Manager {
             'embed_html'       => $video['embed_html'],
             'fetched_at'       => current_time( 'mysql', true ),
         );
+
+        // is_short is only authoritative when it came from the Shorts playlist
+        // lookup (full channel refresh). The live-check path fetches details
+        // without it, so keep the stored flag for rows we already know about.
+        if ( $existing && empty( $video['is_short_known'] ) ) {
+            unset( $data['is_short'] );
+        }
 
         if ( $existing ) {
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
