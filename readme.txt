@@ -4,7 +4,7 @@ Tags: youtube, video, channel, live stream, embed
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.5.16
+Stable tag: 1.5.17
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -220,6 +220,12 @@ As of version 1.4.9, the plugin uses YouTube's privacy-enhanced embed domain (`y
 
 == Changelog ==
 
+= 1.5.17 =
+* Fix: On sites with a page cache, the "Load More" button silently disappeared after the first click once a cached page was older than about a day (caching plugins often keep pages for a week). The button sent a security token that is baked into the page; WordPress rejects an expired token even on public requests, and the plugin mistook that rejection for "no more videos". The token is not needed for this public request and is no longer sent. A temporary server error now leaves the button in place for another try instead of removing it.
+* Fix: Channels were refreshed less often than the "refresh interval" setting says. The scheduled job compared against a timestamp written a few seconds after the previous refresh, so roughly four out of ten runs found the channel "not quite due" and skipped it — a 6-hour setting behaved like 10 to 12 hours. Every scheduled run now refreshes the channels it is meant to, while a channel you refreshed by hand shortly before is still left alone.
+* Fix: Sites with more than three channels: a scheduled run handles three channels, and the rest had to wait a full interval each (ten channels were refreshed about once a day). When more channels are due, the plugin now continues a minute later until all are done. It stops continuing as soon as YouTube rejects the requests (quota used up, key problem), so a failing key is never hammered.
+* Fix: A channel whose refresh kept failing (deleted or made private on YouTube) stayed first in the queue forever; three such channels used up every scheduled run and no other channel was refreshed again. A failing channel is now left alone for 30 minutes before the scheduler tries it again. "Refresh" and "Refresh All" are not affected.
+* No settings to review. Estimated YouTube API usage is unchanged for up to three channels and rises slightly for larger sites because their channels are now actually refreshed on schedule (about 410 units per day for ten channels, of a 10,000 daily allowance).
 = 1.5.16 =
 * Fix: YouTube Shorts are now identified from the channel's own Shorts list instead of a "60 seconds or less" duration rule. YouTube extended Shorts to 3 minutes in October 2024, so Shorts between one and three minutes were missing the Short badge and slipped past exclude_shorts, while ordinary horizontal videos of a minute or less were wrongly labelled as Shorts. Each channel refresh now reads the channel's Shorts playlist (one extra API unit per 50 Shorts) and flags exactly those videos. If that lookup is unavailable the plugin falls back to a 3-minute duration rule and keeps any previously known flag. Cached videos are corrected on their next scheduled refresh — use "Refresh All" on the Channels page to apply immediately.
 * Fix: The "maxres" thumbnail quality setting now delivers the 1280×720 image it promises. The plugin was reading the wrong key from the API response, so "maxres" silently fell back to the 640×480 (4:3) "standard" image. Corrected on the next refresh of each channel.
@@ -552,6 +558,9 @@ As of version 1.4.9, the plugin uses YouTube's privacy-enhanced embed domain (`y
 * Initial release
 
 == Upgrade Notice ==
+
+= 1.5.17 =
+Fixes the "Load More" button disappearing on sites with a page cache, and channels being refreshed far less often than the refresh-interval setting says (especially with more than three channels).
 
 = 1.5.16 =
 Shorts detection now uses the channel's Shorts list (YouTube's 3-minute Shorts were being missed and short regular videos mislabelled), and the "maxres" thumbnail setting now serves the real 1280×720 image. Run Refresh All to apply to cached videos.

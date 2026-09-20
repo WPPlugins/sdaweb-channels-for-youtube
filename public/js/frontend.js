@@ -911,12 +911,22 @@
 
             var url = sdawchfoFront.restUrl + 'videos?' + params.toString();
 
-            fetch(url, {
-                headers: {
-                    'X-WP-Nonce': sdawchfoFront.restNonce
+            // No X-WP-Nonce header (1.5.17). /videos is a public, read-only route
+            // that needs no nonce — but WordPress rejects a request that carries
+            // an INVALID one with 403, even for anonymous visitors. The nonce is
+            // baked into the page, so on a page served from a page cache for more
+            // than 12–24 hours it was stale for everyone: every Load More click got
+            // a 403, which the code below read as "no more videos" and hid the
+            // button. Without the header the request is simply anonymous.
+            fetch(url, { credentials: 'same-origin' })
+            .then(function(response) {
+                // An HTTP error is not "no more videos": go to .catch(), which
+                // gives the visitor the button back instead of removing it.
+                if (!response.ok) {
+                    throw new Error('HTTP ' + response.status);
                 }
+                return response.json();
             })
-            .then(function(response) { return response.json(); })
             .then(function(data) {
                 if (data && data.html) {
                     var wrap = btn.closest('.sdawchfo-load-more-wrap');

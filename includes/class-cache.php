@@ -9,6 +9,23 @@ class SDAWCHFO_Cache {
     const LIVE_CRON_HOOK = 'sdawchfo_cron_live_check';
 
     /**
+     * One-off continuation of a refresh run that had more channels due than one
+     * run handles (1.5.17). A hook of its own on purpose: clear_cron() and
+     * reschedule_cron() only ever touch the NEXT event of CRON_HOOK, so a second
+     * event on that hook could be left behind on deactivation or turn into a
+     * duplicate schedule when the interval setting changes.
+     */
+    const FOLLOWUP_HOOK = 'sdawchfo_cron_refresh_followup';
+
+    /** Channels refreshed per cron run — keeps a run inside PHP's time limit. */
+    const REFRESH_BATCH = 3;
+
+    /** How long a channel whose refresh failed is left alone by cron. */
+    const FAILURE_BACKOFF = 1800;
+
+    const BACKOFF_TRANSIENT = 'sdawchfo_refresh_backoff';
+
+    /**
      * Register custom cron schedules.
      */
     public static function cron_schedules( $schedules ) {
@@ -126,6 +143,7 @@ class SDAWCHFO_Cache {
      * Clear the cron events.
      */
     public static function clear_cron() {
+        wp_clear_scheduled_hook( self::FOLLOWUP_HOOK );
         $timestamp = wp_next_scheduled( self::CRON_HOOK );
         if ( $timestamp ) {
             wp_unschedule_event( $timestamp, self::CRON_HOOK );
@@ -137,24 +155,104 @@ class SDAWCHFO_Cache {
     }
 
     /**
-     * Cron callback: refresh stale channels.
-     * Processes up to 3 stale channels per run to keep all channels fresh.
+     * Age in minutes after which a cron run refreshes a channel.
+     *
+     * The run itself happens once per refresh interval, so "older than the
+     * interval" is the wrong test: last_fetch is written when a fetch ENDS, a few
+     * seconds after the run that did it began, and WP-Cron runs start late by a
+     * varying amount. At the next run the channel was therefore often a few
+     * seconds short of a full interval old, was skipped, and waited a whole extra
+     * interval — a 6-hour setting behaved like 10–12 hours (1.5.17).
+     * Half the interval keeps the intended rhythm (one refresh per run) while
+     * tolerating runs that start up to half an interval late, and still skips a
+     * channel that was refreshed by hand shortly before the run.
+     *
+     * @since 1.5.17
+     * @param int $interval_hours The "refresh interval" setting.
+     * @return int Minutes.
+     */
+    public static function due_after_minutes( $interval_hours ) {
+        $interval_hours = max( 1, (int) $interval_hours );
+        return max( 30, (int) floor( $interval_hours * 60 / 2 ) );
+    }
+
+    /**
+     * Channel IDs cron leaves alone for now because their last refresh failed.
+     *
+     * A failed refresh does not move last_fetch, so the channel stays the oldest
+     * in the queue. Without this, three broken channels (deleted on YouTube,
+     * made private…) filled every run and no other channel was ever refreshed
+     * again (1.5.17). Manual refreshes are not affected.
+     *
+     * @return array<string,int> yt_channel_id => unix time the back-off ends.
+     */
+    private static function get_backoff() {
+        $backoff = get_transient( self::BACKOFF_TRANSIENT );
+        if ( ! is_array( $backoff ) ) {
+            return array();
+        }
+        $now = time();
+        foreach ( $backoff as $channel_id => $until ) {
+            if ( (int) $until <= $now ) {
+                unset( $backoff[ $channel_id ] );
+            }
+        }
+        return $backoff;
+    }
+
+    /**
+     * Record the outcome of a refresh for the cron back-off list.
+     *
+     * @param string $yt_channel_id YouTube channel ID.
+     * @param bool   $failed        Whether the refresh failed.
+     */
+    private static function note_refresh_outcome( $yt_channel_id, $failed ) {
+        $backoff = self::get_backoff();
+        $known   = isset( $backoff[ $yt_channel_id ] );
+        if ( $failed ) {
+            $backoff[ $yt_channel_id ] = time() + self::FAILURE_BACKOFF;
+        } elseif ( $known ) {
+            unset( $backoff[ $yt_channel_id ] );
+        } else {
+            return; // Nothing to change — skip the write.
+        }
+        if ( empty( $backoff ) ) {
+            delete_transient( self::BACKOFF_TRANSIENT );
+        } else {
+            set_transient( self::BACKOFF_TRANSIENT, $backoff, 2 * self::FAILURE_BACKOFF );
+        }
+    }
+
+    /**
+     * Cron callback: refresh due channels.
+     * Handles REFRESH_BATCH channels per run; when more are due it books one
+     * follow-up run a minute later instead of making them wait a whole interval.
      */
     public static function cron_refresh() {
         global $wpdb;
 
         $interval_hours = (int) get_option( 'sdawchfo_cache_interval', 6 );
         $cache_table    = esc_sql( SDAWCHFO_DB::cache_meta_table() );
+        $due_minutes    = self::due_after_minutes( $interval_hours );
+        $skip_ids       = array_map( 'strval', array_keys( self::get_backoff() ) );
 
-        // Find up to 3 channels with the oldest last_fetch that are past due.
-        // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+        // One more than a batch, to learn whether anything is left for a follow-up.
+        $not_in = '';
+        $params = array( $due_minutes );
+        if ( ! empty( $skip_ids ) ) {
+            $not_in = ' AND channel_id NOT IN (' . implode( ', ', array_fill( 0, count( $skip_ids ), '%s' ) ) . ')';
+            $params = array_merge( $params, $skip_ids );
+        }
+        $params[] = self::REFRESH_BATCH + 1;
+
+        // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- table name escaped above; NOT IN placeholders generated to match $skip_ids (checklist 1.7).
         $stale_channels = $wpdb->get_results( $wpdb->prepare(
             "SELECT * FROM {$cache_table}
-             WHERE last_fetch IS NULL
-                OR last_fetch < DATE_SUB(UTC_TIMESTAMP(), INTERVAL %d HOUR)
+             WHERE ( last_fetch IS NULL
+                OR last_fetch < DATE_SUB(UTC_TIMESTAMP(), INTERVAL %d MINUTE) ){$not_in}
              ORDER BY last_fetch ASC
-             LIMIT 3",
-            $interval_hours
+             LIMIT %d",
+            $params
         ) );
         // phpcs:enable
 
@@ -162,8 +260,22 @@ class SDAWCHFO_Cache {
             return; // All channels are fresh.
         }
 
+        $more_waiting   = count( $stale_channels ) > self::REFRESH_BATCH;
+        $stale_channels = array_slice( $stale_channels, 0, self::REFRESH_BATCH );
+
+        $succeeded = 0;
         foreach ( $stale_channels as $channel_meta ) {
-            self::refresh_channel( $channel_meta->channel_id );
+            $result = self::refresh_channel( $channel_meta->channel_id );
+            if ( ! is_wp_error( $result ) ) {
+                $succeeded++;
+            }
+        }
+
+        // Only continue while refreshes actually work: when YouTube rejects
+        // everything (quota used up, key revoked) a chain of follow-ups would
+        // just repeat the failing calls every minute.
+        if ( $more_waiting && $succeeded > 0 && ! wp_next_scheduled( self::FOLLOWUP_HOOK ) ) {
+            wp_schedule_single_event( time() + MINUTE_IN_SECONDS, self::FOLLOWUP_HOOK );
         }
     }
 
@@ -233,8 +345,10 @@ class SDAWCHFO_Cache {
 
         if ( is_wp_error( $result ) ) {
             self::update_cache_meta( $yt_channel_id, 'error', $result->get_error_message() );
+            self::note_refresh_outcome( $yt_channel_id, true );
             return $result;
         }
+        self::note_refresh_outcome( $yt_channel_id, false );
 
         $now            = current_time( 'mysql', true );
         $interval_hours = (int) get_option( 'sdawchfo_cache_interval', 6 );
@@ -446,5 +560,6 @@ class SDAWCHFO_Cache {
 
 // Register cron hooks outside class context for WP-Cron.
 add_action( SDAWCHFO_Cache::CRON_HOOK, array( 'SDAWCHFO_Cache', 'cron_refresh' ) );
+add_action( SDAWCHFO_Cache::FOLLOWUP_HOOK, array( 'SDAWCHFO_Cache', 'cron_refresh' ) );
 add_action( SDAWCHFO_Cache::LIVE_CRON_HOOK, array( 'SDAWCHFO_Cache', 'cron_live_check' ) );
 add_filter( 'cron_schedules', array( 'SDAWCHFO_Cache', 'cron_schedules' ) );

@@ -18,4 +18,5 @@ SDAWCHFO_Cache::clear_all_transients();
 
 // Clear scheduled cron.
 wp_clear_scheduled_hook( 'sdawchfo_cron_refresh' );
+wp_clear_scheduled_hook( 'sdawchfo_cron_refresh_followup' );
 wp_clear_scheduled_hook( 'sdawchfo_cron_live_check' );
