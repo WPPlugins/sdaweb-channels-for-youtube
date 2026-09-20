@@ -236,28 +236,38 @@ class SDAWCHFO_Cache {
         $due_minutes    = self::due_after_minutes( $interval_hours );
         $skip_ids       = array_map( 'strval', array_keys( self::get_backoff() ) );
 
-        // One more than a batch, to learn whether anything is left for a follow-up.
-        $not_in = '';
-        $params = array( $due_minutes );
-        if ( ! empty( $skip_ids ) ) {
-            $not_in = ' AND channel_id NOT IN (' . implode( ', ', array_fill( 0, count( $skip_ids ), '%s' ) ) . ')';
-            $params = array_merge( $params, $skip_ids );
-        }
-        $params[] = self::REFRESH_BATCH + 1;
+        // One row more than a batch, to learn whether anything is left for a
+        // follow-up — plus one per backed-off channel. Those are dropped in PHP
+        // below rather than with a generated NOT IN (…) list (1.5.18): the list
+        // is tiny, and a query with two fixed placeholders needs no dynamically
+        // built SQL at all. Backed-off channels are the oldest, so they sort
+        // first; asking for that many extra rows guarantees a full batch of
+        // healthy channels still comes back.
+        $limit = self::REFRESH_BATCH + 1 + count( $skip_ids );
 
-        // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- table name escaped above; NOT IN placeholders generated to match $skip_ids (checklist 1.7).
+        // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name comes from SDAWCHFO_DB and is passed through esc_sql() above.
         $stale_channels = $wpdb->get_results( $wpdb->prepare(
             "SELECT * FROM {$cache_table}
-             WHERE ( last_fetch IS NULL
-                OR last_fetch < DATE_SUB(UTC_TIMESTAMP(), INTERVAL %d MINUTE) ){$not_in}
+             WHERE last_fetch IS NULL
+                OR last_fetch < DATE_SUB(UTC_TIMESTAMP(), INTERVAL %d MINUTE)
              ORDER BY last_fetch ASC
              LIMIT %d",
-            $params
+            $due_minutes,
+            $limit
         ) );
         // phpcs:enable
 
+        if ( ! empty( $skip_ids ) && ! empty( $stale_channels ) ) {
+            $stale_channels = array_values( array_filter(
+                $stale_channels,
+                static function ( $channel_meta ) use ( $skip_ids ) {
+                    return ! in_array( (string) $channel_meta->channel_id, $skip_ids, true );
+                }
+            ) );
+        }
+
         if ( empty( $stale_channels ) ) {
-            return; // All channels are fresh.
+            return; // All channels are fresh (or every due channel is backed off).
         }
 
         $more_waiting   = count( $stale_channels ) > self::REFRESH_BATCH;

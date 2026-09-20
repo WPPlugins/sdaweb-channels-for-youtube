@@ -4,7 +4,7 @@ Tags: youtube, video, channel, live stream, embed
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.5.17
+Stable tag: 1.5.18
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -219,6 +219,9 @@ As of version 1.4.9, the plugin uses YouTube's privacy-enhanced embed domain (`y
 6. Admin settings page with customizable labels
 
 == Changelog ==
+
+= 1.5.18 =
+* Code quality: the scheduled refresh no longer builds part of its database query at run time. 1.5.17 generated a list of placeholders for channels that are temporarily skipped after a failed refresh; the values were always passed safely through the database layer, but the Plugin Check tool cannot verify a generated query and raised a warning. The query now has two fixed placeholders and the skipped channels are filtered out afterwards. No change in behaviour.
 
 = 1.5.17 =
 * Fix: On sites with a page cache, the "Load More" button silently disappeared after the first click once a cached page was older than about a day (caching plugins often keep pages for a week). The button sent a security token that is baked into the page; WordPress rejects an expired token even on public requests, and the plugin mistook that rejection for "no more videos". The token is not needed for this public request and is no longer sent. A temporary server error now leaves the button in place for another try instead of removing it.
@@ -558,6 +561,9 @@ As of version 1.4.9, the plugin uses YouTube's privacy-enhanced embed domain (`y
 * Initial release
 
 == Upgrade Notice ==
+
+= 1.5.18 =
+Maintenance release: removes a Plugin Check warning introduced in 1.5.17. No change in behaviour.
 
 = 1.5.17 =
 Fixes the "Load More" button disappearing on sites with a page cache, and channels being refreshed far less often than the refresh-interval setting says (especially with more than three channels).
