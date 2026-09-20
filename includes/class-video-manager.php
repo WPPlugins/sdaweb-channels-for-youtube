@@ -65,6 +65,23 @@ class SDAWCHFO_Video_Manager {
 
         $returned_ids = array_column( $videos, 'video_id' );
 
+        // The playlist lists videos but YouTube returned details for none of
+        // them (1.5.19). Purging on that would delete every cached video of the
+        // channel at once. All of a channel's latest uploads turning private in
+        // the same interval is possible but far less likely than a bad answer,
+        // and the two are indistinguishable here — so keep the cache and report
+        // it; the channel shows the error in the admin and is tried again later.
+        if ( empty( $returned_ids ) ) {
+            return new WP_Error(
+                'sdawchfo_no_video_details',
+                sprintf(
+                    /* translators: %d: number of videos in the channel's uploads playlist */
+                    __( 'YouTube listed %d videos but returned details for none of them. Cached videos were kept.', 'sdaweb-channels-for-youtube' ),
+                    count( $all_video_ids )
+                )
+            );
+        }
+
         // Store in DB.
         $stored = 0;
         foreach ( $videos as $video ) {

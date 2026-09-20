@@ -4,7 +4,7 @@ Tags: youtube, video, channel, live stream, embed
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.5.18
+Stable tag: 1.5.19
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -220,6 +220,10 @@ As of version 1.4.9, the plugin uses YouTube's privacy-enhanced embed domain (`y
 
 == Changelog ==
 
+= 1.5.19 =
+* Fix: If YouTube (or a proxy in front of it) answered a refresh with something that was technically successful but not video data — an error page, an empty or cut-off response — the plugin read it as "this channel has no videos any more" and deleted every cached video of the channel, leaving an empty feed until the next good refresh. Such an answer is now treated as a failed refresh: the cached videos stay, the channel shows the error on the Channels page and is tried again later. The same applies when YouTube lists a channel's videos but returns details for none of them. Videos that are removed or made private are still cleaned up individually as before.
+* Fix: "Test API key" no longer reports success for an answer that is not YouTube data.
+* Fix: Videos added by "Load More" ignored the feed's display settings and were always rendered with the lightbox player, statistics and duration on, and no description. With player="link" the added videos did nothing when clicked (they tried to open a lightbox that is not on the page); with "auto" they behaved differently on phones from the videos above them; show_stats, show_duration, show_channel and show_description were ignored. Added videos now look and behave like the rest of the feed. Pages served from a page cache keep working as before until the cache is refreshed.
 = 1.5.18 =
 * Code quality: the scheduled refresh no longer builds part of its database query at run time. 1.5.17 generated a list of placeholders for channels that are temporarily skipped after a failed refresh; the values were always passed safely through the database layer, but the Plugin Check tool cannot verify a generated query and raised a warning. The query now has two fixed placeholders and the skipped channels are filtered out afterwards. No change in behaviour.
 
@@ -561,6 +565,9 @@ As of version 1.4.9, the plugin uses YouTube's privacy-enhanced embed domain (`y
 * Initial release
 
 == Upgrade Notice ==
+
+= 1.5.19 =
+Fixes a case where a bad answer from YouTube could empty a channel's feed until the next refresh, and makes videos added by "Load More" follow the feed's player and display settings.
 
 = 1.5.18 =
 Maintenance release: removes a Plugin Check warning introduced in 1.5.17. No change in behaviour.

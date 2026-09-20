@@ -46,7 +46,38 @@ class SDAWCHFO_API {
             return new WP_Error( 'sdawchfo_api_error_' . $reason, $message, array( 'status' => $code ) );
         }
 
+        // A 200 whose body is not a JSON object (an HTML page from a proxy or
+        // captive portal, a truncated response) is a failure, not an empty
+        // result (1.5.19). It used to come back as null, which the callers read
+        // as "zero videos" — and for videos.list that meant "every cached video
+        // of this channel is gone from YouTube", so the whole channel was purged.
+        if ( ! is_array( $body ) ) {
+            return new WP_Error(
+                'sdawchfo_api_error_malformed',
+                __( 'YouTube returned a response that could not be read. Cached videos were kept.', 'sdaweb-channels-for-youtube' ),
+                array( 'status' => $code )
+            );
+        }
+
         return $body;
+    }
+
+    /**
+     * Every YouTube list endpoint answers with an `items` array, empty when there
+     * is nothing to list. A body without one is not a list response at all.
+     *
+     * @since 1.5.19
+     * @param mixed $result Decoded response from request().
+     * @return true|WP_Error
+     */
+    private static function require_items( $result ) {
+        if ( is_array( $result ) && isset( $result['items'] ) && is_array( $result['items'] ) ) {
+            return true;
+        }
+        return new WP_Error(
+            'sdawchfo_api_error_malformed',
+            __( 'YouTube returned a response that could not be read. Cached videos were kept.', 'sdaweb-channels-for-youtube' )
+        );
     }
 
     /**
@@ -190,6 +221,10 @@ class SDAWCHFO_API {
         if ( is_wp_error( $result ) ) {
             return $result;
         }
+        $shape = self::require_items( $result );
+        if ( is_wp_error( $shape ) ) {
+            return $shape;
+        }
 
         $video_ids = array();
         foreach ( $result['items'] as $item ) {
@@ -304,6 +339,10 @@ class SDAWCHFO_API {
 
             if ( is_wp_error( $result ) ) {
                 return $result;
+            }
+            $shape = self::require_items( $result );
+            if ( is_wp_error( $shape ) ) {
+                return $shape;
             }
 
             foreach ( $result['items'] as $item ) {

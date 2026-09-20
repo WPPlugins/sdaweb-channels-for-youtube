@@ -69,6 +69,25 @@ class SDAWCHFO_REST_API {
                     'type'              => 'boolean',
                     'default'           => false,
                 ),
+                // Display settings of the feed that asks (1.5.19). No defaults on
+                // purpose: a request without them — a page cached before 1.5.19, or
+                // third-party code — gets the cards rendered exactly as before.
+                'player' => array(
+                    'type'              => 'string',
+                    'sanitize_callback' => 'sanitize_key',
+                ),
+                'show_stats' => array(
+                    'type' => 'boolean',
+                ),
+                'show_duration' => array(
+                    'type' => 'boolean',
+                ),
+                'show_channel' => array(
+                    'type' => 'boolean',
+                ),
+                'show_description' => array(
+                    'type' => 'boolean',
+                ),
             ),
         ) );
 
@@ -153,6 +172,43 @@ class SDAWCHFO_REST_API {
     }
 
     /**
+     * The display attributes the Load More cards are rendered with.
+     *
+     * Each one comes from the request when the button sent it, otherwise it keeps
+     * the value this route always used (player "lightbox", stats and duration on,
+     * description off, channel shown for multi-channel feeds only).
+     *
+     * A `player` other than the three scripted modes means "plain link to
+     * YouTube", exactly as public/views/video-card.php treats it.
+     *
+     * @since 1.5.19
+     * @param WP_REST_Request $request              The request.
+     * @param bool            $legacy_show_channel  show_channel when the request does not say.
+     * @return array{player:string,show_stats:bool,show_duration:bool,show_channel:bool,show_description:bool}
+     */
+    public static function card_atts_from_request( $request, $legacy_show_channel ) {
+        $player = $request->get_param( 'player' );
+        if ( null === $player || '' === $player ) {
+            $player = 'lightbox';
+        } elseif ( ! in_array( $player, array( 'auto', 'lightbox', 'inline' ), true ) ) {
+            $player = 'link';
+        }
+
+        $flag = static function ( $name, $fallback ) use ( $request ) {
+            $value = $request->get_param( $name );
+            return null === $value ? (bool) $fallback : (bool) rest_sanitize_boolean( $value );
+        };
+
+        return array(
+            'player'           => $player,
+            'show_stats'       => $flag( 'show_stats', true ),
+            'show_duration'    => $flag( 'show_duration', true ),
+            'show_channel'     => $flag( 'show_channel', $legacy_show_channel ),
+            'show_description' => $flag( 'show_description', false ),
+        );
+    }
+
+    /**
      * GET /videos
      */
     public static function get_videos( $request ) {
@@ -188,7 +244,8 @@ class SDAWCHFO_REST_API {
 
         // Render HTML for load-more.
         $thumb_quality = get_option( 'sdawchfo_thumbnail_quality', 'high' );
-        $show_channel  = empty( $channel_id );
+        $card_atts     = self::card_atts_from_request( $request, empty( $channel_id ) );
+        $show_channel  = $card_atts['show_channel'];
 
         // Pre-fetch channel data to avoid per-card queries.
         $channels_map = array();
@@ -205,16 +262,9 @@ class SDAWCHFO_REST_API {
         $html = '';
         foreach ( $videos as $video ) {
             ob_start();
-            $atts = array(
-                'player'           => 'lightbox',
-                'show_stats'       => true,
-                'show_duration'    => true,
-                'show_channel'     => $show_channel,
-                'show_description' => false,
-            );
             $data = array(
                 'video'         => $video,
-                'atts'          => $atts,
+                'atts'          => $card_atts,
                 'thumb_quality' => $thumb_quality,
                 'channels_map'  => $channels_map,
             );

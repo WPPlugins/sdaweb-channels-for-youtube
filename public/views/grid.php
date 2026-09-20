@@ -74,6 +74,19 @@ if ( empty( $videos ) ) {
                 data-exclude-live="<?php echo esc_attr( $lm_exclude_live ? '1' : '0' ); ?>"
                 data-live-only="<?php echo esc_attr( $lm_live_only ? '1' : '0' ); ?>"
                 data-exclude-shorts="<?php echo esc_attr( $lm_exclude_shorts ? '1' : '0' ); ?>"
+                <?php
+                // Display settings of THIS feed, so the cards Load More appends look and
+                // behave like the ones rendered above (1.5.19). The REST route used to
+                // render every appended card with player="lightbox" and fixed show_*
+                // values: with player="link" the new cards opened a lightbox that is not
+                // on the page (nothing happened), with "auto" they behaved differently on
+                // phones, and show_stats / show_duration / show_description were ignored.
+                ?>
+                data-player="<?php echo esc_attr( $player ); ?>"
+                data-show-stats="<?php echo esc_attr( ( ! isset( $atts['show_stats'] ) || $atts['show_stats'] ) ? '1' : '0' ); ?>"
+                data-show-duration="<?php echo esc_attr( ( ! isset( $atts['show_duration'] ) || $atts['show_duration'] ) ? '1' : '0' ); ?>"
+                data-show-channel="<?php echo esc_attr( ! empty( $atts['show_channel'] ) ? '1' : '0' ); ?>"
+                data-show-description="<?php echo esc_attr( ! empty( $atts['show_description'] ) ? '1' : '0' ); ?>"
                 <?php if ( count( $videos ) >= $max_count ) echo 'style="display:none;"'; ?>>
             <?php echo esc_html( sdawchfo_label( 'load_more' ) ); ?>
         </button>

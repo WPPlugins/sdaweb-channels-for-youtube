@@ -909,6 +909,23 @@
             if (liveOnly)      { params.set('live_only', '1'); }
             if (excludeShorts) { params.set('exclude_shorts', '1'); }
 
+            // Display settings of this feed (1.5.19), so appended cards match the
+            // ones already on the page. Only sent when the button carries them: a
+            // page cached before 1.5.19 has no such attributes, and the server
+            // then renders the cards exactly as it always did.
+            [
+                ['data-player', 'player'],
+                ['data-show-stats', 'show_stats'],
+                ['data-show-duration', 'show_duration'],
+                ['data-show-channel', 'show_channel'],
+                ['data-show-description', 'show_description']
+            ].forEach(function(pair) {
+                var value = btn.getAttribute(pair[0]);
+                if (value !== null && value !== '') {
+                    params.set(pair[1], value);
+                }
+            });
+
             var url = sdawchfoFront.restUrl + 'videos?' + params.toString();
 
             // No X-WP-Nonce header (1.5.17). /videos is a public, read-only route
