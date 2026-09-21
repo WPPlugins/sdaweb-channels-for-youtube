@@ -1702,6 +1702,26 @@
     outline-offset: 2px;
 }
 
+/* Keyboard focus that could not be seen (1.5.20). New rules only, and only
+   :focus-visible — a mouse click also focuses these elements, and for mouse and
+   touch users nothing changes.
+   - The slider is a keyboard stop (the script gives it tabindex="0" and arrow-key
+     scrolling) but `.sdawchfo-slider { outline: none }` left it without a ring.
+   - The expand, inline-close and desktop mute buttons are opacity 0 until the
+     pointer hovers their parent; with the keyboard, focus landed on an invisible
+     button. The desktop mute rule also came after, and so cancelled, the mute
+     button's own :focus-visible rule. */
+.sdawchfo-slider:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+
+.sdawchfo-expand-btn:focus-visible,
+.sdawchfo-inline-close:focus-visible,
+.sdawchfo-mute-toggle.sdawchfo-mute-desktop:focus-visible {
+    opacity: 1;
+}
+
 /* ==========================================================================
    Accessibility: honor prefers-reduced-motion.
    Disables decorative animations, transitions, and smooth-scroll inside

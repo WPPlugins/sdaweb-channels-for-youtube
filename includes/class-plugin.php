@@ -40,6 +40,11 @@ class SDAWCHFO_Plugin {
 
         add_action( 'init', array( $this, 'init' ) );
         add_action( 'admin_init', array( $this, 'add_privacy_policy_content' ) );
+        // Put the two cron jobs back if they went missing (site clone/migration, a
+        // cron clean-up tool, a network where activation ran for one site only).
+        // schedule_cron() checks wp_next_scheduled() first, so on a healthy site
+        // this does nothing (1.5.20).
+        add_action( 'admin_init', array( 'SDAWCHFO_Cache', 'schedule_cron' ) );
         // Textdomain is loaded automatically by WordPress since 4.6.
     }
 
@@ -72,17 +77,27 @@ class SDAWCHFO_Plugin {
         SDAWCHFO_Cache::clear_cron();
     }
 
-    public function init() {
-        // Migrate from old "ytc_" prefix if needed.
-        $this->maybe_migrate_from_ytc();
-
-        // Run DB migrations when plugin version changes.
+    /**
+     * Run once per plugin version: DB migrations, and — since 1.5.20 — make sure
+     * the cron jobs exist. WordPress does not run the activation hook on an
+     * update, and that hook used to be the only place they were scheduled.
+     * Public so it can be unit-tested.
+     */
+    public function maybe_upgrade() {
         $db_version = get_option( 'sdawchfo_db_version', '0' );
         if ( version_compare( $db_version, SDAWCHFO_VERSION, '<' ) ) {
             SDAWCHFO_DB::create_tables();
             SDAWCHFO_Channel_Manager::clear_transients();
+            SDAWCHFO_Cache::schedule_cron();
             update_option( 'sdawchfo_db_version', SDAWCHFO_VERSION );
         }
+    }
+
+    public function init() {
+        // Migrate from old "ytc_" prefix if needed.
+        $this->maybe_migrate_from_ytc();
+
+        $this->maybe_upgrade();
 
         // Initialize components that need 'init'.
         SDAWCHFO_Shortcodes::register();

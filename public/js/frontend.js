@@ -331,10 +331,29 @@
             }
         }
 
-        // Trap focus inside lightbox.
+        // Can the element take focus right now? Not when it is disabled, and not when
+        // it or an ancestor is hidden (the mobile navigation row on a wide screen).
+        function canFocus(el) {
+            if (el.disabled) return false;
+            for (var node = el; node && node.nodeType === 1; node = node.parentNode) {
+                var style = window.getComputedStyle(node);
+                if (style.display === 'none' || style.visibility === 'hidden') return false;
+                if (node === lightbox) break;
+            }
+            return true;
+        }
+
+        // Trap focus inside lightbox. Only elements that can take focus count: the
+        // first and last in the markup are the Previous / Next arrows, and on the
+        // first video, the last video or a one-video list they are disabled. A
+        // disabled button is never document.activeElement, so the wrap below never
+        // fired and Tab walked out of the dialog into the page behind it (1.5.20).
         lightbox.addEventListener('keydown', function(e) {
             if (e.key !== 'Tab') return;
-            var focusable = lightbox.querySelectorAll('button, [href], iframe, [tabindex]:not([tabindex="-1"])');
+            var focusable = Array.prototype.filter.call(
+                lightbox.querySelectorAll('button, [href], iframe, [tabindex]:not([tabindex="-1"])'),
+                canFocus
+            );
             if (!focusable.length) return;
             var first = focusable[0];
             var last  = focusable[focusable.length - 1];

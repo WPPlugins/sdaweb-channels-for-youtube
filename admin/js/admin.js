@@ -250,7 +250,7 @@
         };
 
         var playerDescs = {
-            auto: 'Adapts to screen size: inline on desktop, lightbox on mobile phones. Best for mixed audiences.',
+            auto: 'Adapts to screen size: lightbox on desktop and tablet, inline on mobile phones. Best for mixed audiences.',
             lightbox: 'Always opens a fullscreen overlay. Navigate between videos with arrows. Best for desktop-heavy audiences.',
             inline: 'Always plays inside the card. Tap the expand icon for fullscreen. Best for mobile-heavy audiences.',
             link: 'Opens the video on YouTube in a new tab. No on-site playback.'
