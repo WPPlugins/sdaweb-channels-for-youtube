@@ -4,7 +4,7 @@ Tags: youtube, video, channel, live stream, embed
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.5.20
+Stable tag: 1.5.21
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -222,6 +222,10 @@ As of version 1.4.9, the plugin uses YouTube's privacy-enhanced embed domain (`y
 
 The most recent releases are listed here. The complete history is in changelog.txt in the plugin folder.
 
+= 1.5.21 =
+* Fix: On phones, the round close button in the lightbox sat partly above and outside the video frame, on the dark sheet background, so it looked cut off. It now sits fully inside the top-right corner of the video. Desktop and tablet are unchanged.
+* Fix: On small phones held in landscape, the same close button was pushed above the top of the screen and could not be tapped. It now stays inside the video frame there too.
+
 = 1.5.20 =
 * Fix: The two scheduled jobs that fetch new videos and check for live streams were only set up when the plugin was activated. If they went missing — after cloning or migrating a site, after a cron clean-up tool, or on a multisite network where activation ran for one site only — the site silently stopped getting new videos until the plugin was deactivated and activated again. The plugin now puts missing jobs back when it is updated and when an administrator opens the dashboard. On a site where the jobs exist, nothing changes.
 * Fix: The "Auto" player was described the wrong way round in the plugin description, on the Overview screen and in the Shortcode Builder. What it does — and has always done — is open a lightbox on desktop and tablet and play inline on mobile phones. Only the texts changed.
@@ -238,6 +242,9 @@ The most recent releases are listed here. The complete history is in changelog.t
 * Code quality: the scheduled refresh no longer builds part of its database query at run time. 1.5.17 generated a list of placeholders for channels that are temporarily skipped after a failed refresh; the values were always passed safely through the database layer, but the Plugin Check tool cannot verify a generated query and raised a warning. The query now has two fixed placeholders and the skipped channels are filtered out afterwards. No change in behaviour.
 
 == Upgrade Notice ==
+
+= 1.5.21 =
+Fixes the lightbox close button on phones: it sat partly outside the video frame and looked cut off, and in landscape on small phones it was pushed off the top of the screen.
 
 = 1.5.20 =
 Restores the scheduled video refresh if its cron jobs have gone missing (site clone, cron clean-up, multisite), corrects the description of the Auto player, and fixes keyboard focus in the lightbox and slider.
