@@ -10,7 +10,7 @@ If you find yourself needing a hook that isn't listed here, please open an
 issue or feature request — adding new hooks is cheap and we'd rather support
 your use case than have you fork the plugin.
 
-All hooks are introduced in **version 1.5.0** unless otherwise noted.
+All hooks are introduced in **version 1.5.0** unless otherwise noted. `sdawchfo_refresh_channel_failed` was added in 1.6.0.
 
 ---
 
@@ -30,7 +30,7 @@ which in turn powers every shortcode, the block, and the public REST endpoint.
 
 **Returns:** The (possibly modified) `$args` array.
 
-**Example — always exclude Shorts site-wide:**
+**Example — always exclude Shorts site-wide** (since 1.6.0 every shortcode and the block also have an `exclude_shorts` option; the filter is still the way to apply it everywhere at once):
 
 ```php
 add_filter( 'sdawchfo_video_query_args', function( $args ) {
@@ -258,8 +258,7 @@ add_action( 'sdawchfo_before_refresh_channel', function( $yt_channel_id, $channe
 
 Fires after a channel's videos have been successfully refreshed from the
 YouTube API. Receives the number of videos stored in this run. **Does not
-fire on errors** — wrap your callback in `is_wp_error()` checks if you also
-want to react to failures (use `sdawchfo_before_refresh_channel` for that).
+fire on errors** — use `sdawchfo_refresh_channel_failed` (below) for those.
 
 **Arguments:**
 - `string $yt_channel_id` — The YouTube channel ID that was refreshed.
@@ -287,6 +286,36 @@ add_action( 'sdawchfo_after_refresh_channel', function( $yt_channel_id, $channel
             ) ),
         ) );
     }
+}, 10, 3 );
+```
+
+---
+
+### `sdawchfo_refresh_channel_failed`
+
+Fires when a channel refresh fails: YouTube answered with an error (quota,
+key, not found), the answer could not be read, or the server could not reach
+Google. The cached videos are left untouched. **Introduced in:** 1.6.0.
+
+**Arguments:**
+- `string   $yt_channel_id` — The YouTube channel ID.
+- `object   $channel` — The channel row from the database.
+- `WP_Error $error` — What went wrong. The code is `sdawchfo_api_error_{reason}`
+  for YouTube errors (`quotaExceeded`, `keyInvalid`, `playlistNotFound`…),
+  `sdawchfo_api_error_malformed` for an unreadable answer, or a transport error.
+
+**Example — e-mail the site owner the first time the quota runs out today:**
+
+```php
+add_action( 'sdawchfo_refresh_channel_failed', function( $yt_channel_id, $channel, $error ) {
+    if ( 'sdawchfo_api_error_quotaExceeded' !== $error->get_error_code() ) {
+        return;
+    }
+    if ( get_transient( 'my_yt_quota_mail' ) ) {
+        return;
+    }
+    set_transient( 'my_yt_quota_mail', 1, DAY_IN_SECONDS );
+    wp_mail( get_option( 'admin_email' ), 'YouTube quota used up', $error->get_error_message() );
 }, 10, 3 );
 ```
 

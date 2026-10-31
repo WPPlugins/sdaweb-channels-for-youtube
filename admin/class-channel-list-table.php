@@ -86,11 +86,11 @@ class SDAWCHFO_Channel_List_Table extends WP_List_Table {
     public function column_status( $item ) {
         $meta = SDAWCHFO_Cache::get_cache_status( $item->channel_id );
         if ( ! $meta ) {
-            return '<span class="sdawchfo-status sdawchfo-status-pending">pending</span>';
+            return '<span class="sdawchfo-status sdawchfo-status-pending">' . esc_html( SDAWCHFO_Admin::status_label( 'pending' ) ) . '</span>';
         }
 
         $status_class = 'sdawchfo-status-' . esc_attr( $meta->status );
-        $output = '<span class="sdawchfo-status ' . $status_class . '">' . esc_html( $meta->status ) . '</span>';
+        $output = '<span class="sdawchfo-status ' . $status_class . '">' . esc_html( SDAWCHFO_Admin::status_label( $meta->status ) ) . '</span>';
 
         if ( $meta->status === 'error' && ! empty( $meta->error_message ) ) {
             $output .= '<br><small class="sdawchfo-error-msg">' . esc_html( $meta->error_message ) . '</small>';

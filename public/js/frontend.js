@@ -6,6 +6,41 @@
 
     var YT_NOCOOKIE_ORIGIN = 'https://www.youtube-nocookie.com';
 
+    // Browser storage can throw (Safari private mode, "block all cookies",
+    // sandboxed frames). One such throw used to abort the whole init (1.6.0).
+    function storageGet(store, key) {
+        try { return window[store].getItem(key); } catch (e) { return null; }
+    }
+    function storageSet(store, key, value) {
+        try { window[store].setItem(key, value); } catch (e) { /* storage blocked */ }
+    }
+
+    // Script-driven scrolling honours the OS "reduce motion" setting (1.6.0);
+    // CSS scroll-behavior does not override the explicit option passed here.
+    function scrollBehavior() {
+        try {
+            return window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+        } catch (e) {
+            return 'smooth';
+        }
+    }
+
+    // Ctrl/Cmd/Shift-click and middle-click mean "open the link yourself":
+    // the play links now carry the real YouTube URL, so let the browser have it.
+    function isModifiedClick(e) {
+        return e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button === 1;
+    }
+
+    function setPlayerAttributes(iframe, title) {
+        iframe.setAttribute('frameborder', '0');
+        iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
+        iframe.setAttribute('allowfullscreen', '');
+        // YouTube needs a referrer to allow the embed; a site-wide "no-referrer"
+        // policy would otherwise give Error 153 (1.6.0).
+        iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+        iframe.setAttribute('title', title || '');
+    }
+
     function buildEmbedUrl(videoId) {
         if (!/^[a-zA-Z0-9_-]{11}$/.test(videoId)) {
             return '';
@@ -40,48 +75,6 @@
             if (close) wrap.removeChild(close);
             wrap.classList.remove('sdawchfo-inline-active');
         });
-    }
-
-    // ========================================
-    // Lazy-load thumbnails via IntersectionObserver
-    // ========================================
-    function initLazyLoad() {
-        var images = document.querySelectorAll('.sdawchfo-thumbnail[data-src]');
-        if (!images.length) return;
-
-        if ('IntersectionObserver' in window) {
-            var observer = new IntersectionObserver(function(entries) {
-                entries.forEach(function(entry) {
-                    if (entry.isIntersecting) {
-                        var img = entry.target;
-                        var dataSrc = img.getAttribute('data-src');
-                        if (!dataSrc) {
-                            observer.unobserve(img);
-                            return;
-                        }
-                        img.src = dataSrc;
-                        img.removeAttribute('data-src');
-                        img.addEventListener('load', function() {
-                            img.classList.add('sdawchfo-loaded');
-                        });
-                        observer.unobserve(img);
-                    }
-                });
-            }, {
-                rootMargin: '200px 0px'
-            });
-
-            images.forEach(function(img) {
-                observer.observe(img);
-            });
-        } else {
-            // Fallback: load all images immediately.
-            images.forEach(function(img) {
-                img.src = img.getAttribute('data-src');
-                img.removeAttribute('data-src');
-                img.classList.add('sdawchfo-loaded');
-            });
-        }
     }
 
     // ========================================
@@ -204,10 +197,7 @@
             iframe.id = 'sdawchfo-lightbox-player-target';
             iframe.className = 'sdawchfo-lightbox-iframe';
             iframe.src = embedUrl;
-            iframe.setAttribute('frameborder', '0');
-            iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
-            iframe.setAttribute('allowfullscreen', '');
-            iframe.setAttribute('title', item.title || '');
+            setPlayerAttributes(iframe, item.title);
 
             var oldTarget = playerContainer.querySelector('#sdawchfo-lightbox-player-target');
             if (oldTarget) {
@@ -390,6 +380,7 @@
         document.addEventListener('click', function(e) {
             var trigger = e.target.closest('.sdawchfo-lightbox-trigger');
             if (trigger) {
+                if (isModifiedClick(e)) return;
                 e.preventDefault();
                 var videoId = trigger.getAttribute('data-video-id');
                 var title   = trigger.getAttribute('data-title');
@@ -562,6 +553,7 @@
         document.addEventListener('click', function(e) {
             var trigger = e.target.closest('.sdawchfo-inline-trigger');
             if (!trigger) return;
+            if (isModifiedClick(e)) return;
             e.preventDefault();
 
             var wrap = trigger.closest('.sdawchfo-thumbnail-wrap');
@@ -579,9 +571,7 @@
             var iframe = document.createElement('iframe');
             iframe.className = 'sdawchfo-inline-iframe';
             iframe.src = buildEmbedUrl(videoId);
-            iframe.setAttribute('frameborder', '0');
-            iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
-            iframe.setAttribute('allowfullscreen', '');
+            setPlayerAttributes(iframe, trigger.getAttribute('data-title'));
 
             var closeBtn = document.createElement('button');
             closeBtn.className = 'sdawchfo-inline-close';
@@ -623,29 +613,61 @@
             }
 
             // Restore last active tab from sessionStorage.
-            var savedTab = sessionStorage.getItem('sdawchfo_active_tab_' + tabsId);
+            var savedTab = storageGet('sessionStorage', 'sdawchfo_active_tab_' + tabsId);
             if (savedTab !== null) {
                 var savedIndex = parseInt(savedTab, 10);
-                activateTab(savedIndex);
+                if (container.querySelector('.sdawchfo-tab-btn[data-tab="' + savedIndex + '"]')) {
+                    activateTab(savedIndex);
+                }
+            }
+
+            function selectTab(btn) {
+                var index = parseInt(btn.getAttribute('data-tab'), 10);
+                activateTab(index);
+                storageSet('sessionStorage', 'sdawchfo_active_tab_' + tabsId, index);
+                // Avatar mode: update active name + dismiss hint
+                if (navMode === 'avatars') {
+                    updateActiveChannelName();
+                    dismissAvatarHint();
+                }
             }
 
             buttons.forEach(function(btn) {
                 btn.addEventListener('click', function() {
-                    var index = parseInt(btn.getAttribute('data-tab'), 10);
-                    activateTab(index);
-                    sessionStorage.setItem('sdawchfo_active_tab_' + tabsId, index);
-                    // Avatar mode: update active name + dismiss hint
-                    if (navMode === 'avatars') {
-                        updateActiveChannelName();
-                        dismissAvatarHint();
-                    }
+                    selectTab(btn);
                 });
             });
+
+            // Keyboard pattern for a tablist (1.6.0): Left/Right move between
+            // tabs, Home/End jump to the first/last, the selected tab is the
+            // only tab stop (roving tabindex). Before this the markup promised
+            // a tablist that only the mouse could use.
+            if (tabBar) {
+                tabBar.addEventListener('keydown', function(e) {
+                    var keys = { ArrowLeft: -1, ArrowRight: 1, Home: 'first', End: 'last' };
+                    if (!(e.key in keys)) return;
+                    var list = Array.prototype.slice.call(buttons);
+                    var current = list.indexOf(document.activeElement);
+                    if (current === -1) return;
+                    var next;
+                    if (keys[e.key] === 'first') {
+                        next = 0;
+                    } else if (keys[e.key] === 'last') {
+                        next = list.length - 1;
+                    } else {
+                        next = (current + keys[e.key] + list.length) % list.length;
+                    }
+                    e.preventDefault();
+                    list[next].focus();
+                    selectTab(list[next]);
+                });
+            }
 
             function activateTab(index) {
                 buttons.forEach(function(b) {
                     b.classList.remove('sdawchfo-tab-active');
                     b.setAttribute('aria-selected', 'false');
+                    b.setAttribute('tabindex', '-1');
                 });
                 panels.forEach(function(p) {
                     p.hidden = true;
@@ -658,12 +680,11 @@
                 if (activeBtn) {
                     activeBtn.classList.add('sdawchfo-tab-active');
                     activeBtn.setAttribute('aria-selected', 'true');
+                    activeBtn.setAttribute('tabindex', '0');
                 }
                 if (activePanel) {
                     activePanel.hidden = false;
                     activePanel.classList.remove('sdawchfo-tab-hidden');
-                    // Re-run lazy load for newly visible images.
-                    initLazyLoadIn(activePanel);
                 }
             }
 
@@ -683,7 +704,7 @@
 
                 // First-visit hint
                 var hintKey = 'sdawchfo_avatar_hint_seen';
-                if (!localStorage.getItem(hintKey)) {
+                if (!storageGet('localStorage', hintKey)) {
                     var hintText = container.getAttribute('data-avatar-hint') || 'Tap a channel to switch';
                     hintEl = document.createElement('div');
                     hintEl.className = 'sdawchfo-avatar-hint';
@@ -714,7 +735,7 @@
             function dismissAvatarHint() {
                 if (hintDismissed) return;
                 hintDismissed = true;
-                localStorage.setItem('sdawchfo_avatar_hint_seen', '1');
+                storageSet('localStorage', 'sdawchfo_avatar_hint_seen', '1');
                 if (hintEl) {
                     hintEl.classList.add('sdawchfo-hint-fade');
                     setTimeout(function() {
@@ -771,11 +792,11 @@
                 }
 
                 arrowLeft.addEventListener('click', function() {
-                    tabBar.scrollBy({ left: -getTabScrollAmount(), behavior: 'smooth' });
+                    tabBar.scrollBy({ left: -getTabScrollAmount(), behavior: scrollBehavior() });
                 });
 
                 arrowRight.addEventListener('click', function() {
-                    tabBar.scrollBy({ left: getTabScrollAmount(), behavior: 'smooth' });
+                    tabBar.scrollBy({ left: getTabScrollAmount(), behavior: scrollBehavior() });
                 });
 
                 // Nudge animation — once per session on touch devices
@@ -784,8 +805,8 @@
                     var nudgeKey = 'sdawchfo_tab_nudge_' + tabsId;
                     var isTouch  = window.matchMedia('(pointer: coarse)').matches;
 
-                    if (isTouch && !sessionStorage.getItem(nudgeKey)) {
-                        sessionStorage.setItem(nudgeKey, '1');
+                    if (isTouch && !storageGet('sessionStorage', nudgeKey) && scrollBehavior() === 'smooth') {
+                        storageSet('sessionStorage', nudgeKey, '1');
                         setTimeout(function() {
                             tabBar.scrollTo({ left: 100, behavior: 'smooth' });
                             setTimeout(function() {
@@ -795,22 +816,6 @@
                     }
                 }
             }
-        });
-    }
-
-    /**
-     * Lazy-load images within a specific container.
-     */
-    function initLazyLoadIn(container) {
-        var images = container.querySelectorAll('.sdawchfo-thumbnail[data-src]');
-        if (!images.length) return;
-
-        images.forEach(function(img) {
-            img.src = img.getAttribute('data-src');
-            img.removeAttribute('data-src');
-            img.addEventListener('load', function() {
-                img.classList.add('sdawchfo-loaded');
-            });
         });
     }
 
@@ -848,13 +853,13 @@
 
             if (prevBtn) {
                 prevBtn.addEventListener('click', function() {
-                    track.scrollBy({ left: -getScrollAmount(), behavior: 'smooth' });
+                    track.scrollBy({ left: -getScrollAmount(), behavior: scrollBehavior() });
                 });
             }
 
             if (nextBtn) {
                 nextBtn.addEventListener('click', function() {
-                    track.scrollBy({ left: getScrollAmount(), behavior: 'smooth' });
+                    track.scrollBy({ left: getScrollAmount(), behavior: scrollBehavior() });
                 });
             }
 
@@ -865,20 +870,15 @@
             slider.addEventListener('keydown', function(e) {
                 if (e.key === 'ArrowLeft') {
                     e.preventDefault();
-                    track.scrollBy({ left: -getScrollAmount(), behavior: 'smooth' });
+                    track.scrollBy({ left: -getScrollAmount(), behavior: scrollBehavior() });
                 } else if (e.key === 'ArrowRight') {
                     e.preventDefault();
-                    track.scrollBy({ left: getScrollAmount(), behavior: 'smooth' });
+                    track.scrollBy({ left: getScrollAmount(), behavior: scrollBehavior() });
                 }
             });
 
             // Initial arrow state
             updateArrows();
-
-            // Lazy-load images that become visible during scroll
-            track.addEventListener('scroll', function() {
-                initLazyLoadIn(track);
-            }, { passive: true });
         });
     }
 
@@ -966,17 +966,25 @@
             .then(function(data) {
                 if (data && data.html) {
                     var wrap = btn.closest('.sdawchfo-load-more-wrap');
-                    var grid = wrap ? wrap.previousElementSibling : null;
-                    if (grid && grid.classList.contains('sdawchfo-grid')) {
-                        grid.insertAdjacentHTML('beforeend', data.html);
-                        initLazyLoadIn(grid);
+                    // The grid sits right before the button, since 1.6.0 inside a
+                    // sizing wrapper (.sdawchfo-grid-wrap); accept both.
+                    var prev = wrap ? wrap.previousElementSibling : null;
+                    var grid = null;
+                    if (prev) {
+                        grid = prev.classList.contains('sdawchfo-grid') ? prev : prev.querySelector('.sdawchfo-grid');
                     }
+                    var before = grid ? grid.querySelectorAll('.sdawchfo-video-card').length : 0;
+                    if (grid) {
+                        grid.insertAdjacentHTML('beforeend', data.html);
+                    }
+                    var added = grid ? grid.querySelectorAll('.sdawchfo-video-card').length - before : batchSize;
 
-                    // Announce to screen readers (D5).
+                    // Announce to screen readers: the number actually added (the
+                    // last page is usually smaller than the batch size).
                     if (wrap && sdawchfoFront.labels && sdawchfoFront.labels.videosLoaded) {
                         var status = wrap.querySelector('[data-sdawchfo-loadmore-status]');
                         if (status) {
-                            status.textContent = sdawchfoFront.labels.videosLoaded.replace('%d', batchSize);
+                            status.textContent = sdawchfoFront.labels.videosLoaded.replace('%d', added);
                         }
                     }
 
@@ -1019,9 +1027,7 @@
             var iframe = document.createElement('iframe');
             iframe.className = 'sdawchfo-inline-iframe';
             iframe.src = buildEmbedUrl(videoId);
-            iframe.setAttribute('frameborder', '0');
-            iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
-            iframe.setAttribute('allowfullscreen', '');
+            setPlayerAttributes(iframe, trigger.getAttribute('data-title'));
 
             var closeBtn = document.createElement('button');
             closeBtn.className = 'sdawchfo-inline-close';
@@ -1046,6 +1052,7 @@
         document.addEventListener('click', function(e) {
             var trigger = e.target.closest('.sdawchfo-auto-trigger');
             if (!trigger) return;
+            if (isModifiedClick(e)) return;
             e.preventDefault();
 
             if (window.innerWidth >= autoBreakpoint && !landscapeMobile.matches) {
@@ -1069,7 +1076,6 @@
     // Initialize on DOM ready
     // ========================================
     function init() {
-        initLazyLoad();
         initLightbox();
         initInlinePlayer();
         initAutoPlayer();

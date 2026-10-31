@@ -33,7 +33,7 @@ if ( ! defined( 'ABSPATH' ) ) {
                         <span class="dashicons dashicons-grid-view"></span>
                         <div>
                             <strong><?php esc_html_e( 'Grid', 'sdaweb-channels-for-youtube' ); ?></strong>
-                            <span><?php esc_html_e( 'Responsive multi-column grid (1–4 columns). Automatically adapts to mobile, tablet, and desktop.', 'sdaweb-channels-for-youtube' ); ?></span>
+                            <span><?php esc_html_e( 'Responsive multi-column grid (1–6 columns). Automatically adapts to mobile, tablet, and desktop — and to the width of the column it sits in.', 'sdaweb-channels-for-youtube' ); ?></span>
                         </div>
                     </div>
                     <div class="sdawchfo-feature sdawchfo-feature-rich">
@@ -65,7 +65,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
             <!-- Tab: Players -->
             <div class="sdawchfo-ov-panel" data-ov-panel="players">
-                <p class="sdawchfo-ov-intro"><?php esc_html_e( 'Four player modes control how videos play on your site. Set per shortcode or globally.', 'sdaweb-channels-for-youtube' ); ?></p>
+                <p class="sdawchfo-ov-intro"><?php esc_html_e( 'Four player modes control how videos play on your site. Set per shortcode or per block.', 'sdaweb-channels-for-youtube' ); ?></p>
                 <div class="sdawchfo-features-grid">
                     <div class="sdawchfo-feature sdawchfo-feature-rich">
                         <span class="dashicons dashicons-desktop"></span>
@@ -141,7 +141,7 @@ if ( ! defined( 'ABSPATH' ) ) {
                     </div>
                     <div class="sdawchfo-feature">
                         <span class="dashicons dashicons-shield"></span>
-                        <span><?php esc_html_e( 'Stale guard: upcoming streams auto-expire after 6 hours, live streams after 24 hours', 'sdaweb-channels-for-youtube' ); ?>
+                        <span><?php esc_html_e( 'Stale guard: upcoming streams auto-expire 1 hour after their start time, live streams after 24 hours', 'sdaweb-channels-for-youtube' ); ?>
                             <span class="sdawchfo-tip" data-tip="<?php esc_attr_e( 'The stale guard automatically resets streams that are stuck as &quot;live&quot; or &quot;upcoming&quot; long past their scheduled time, so your site never shows outdated status.', 'sdaweb-channels-for-youtube' ); ?>">&#9432;</span>
                         </span>
                     </div>
@@ -164,7 +164,7 @@ if ( ! defined( 'ABSPATH' ) ) {
                         <span class="dashicons dashicons-translation"></span>
                         <div>
                             <strong><?php esc_html_e( 'Frontend Labels', 'sdaweb-channels-for-youtube' ); ?></strong>
-                            <span><?php esc_html_e( '26 customizable text strings — buttons, badges, headings, and status messages. Full translation support via .pot file.', 'sdaweb-channels-for-youtube' ); ?></span>
+                            <span><?php esc_html_e( '29 customizable text strings — buttons, badges, headings, announcements and status messages. Full translation support via .pot file.', 'sdaweb-channels-for-youtube' ); ?></span>
                         </div>
                     </div>
                     <div class="sdawchfo-feature sdawchfo-feature-rich">
@@ -233,7 +233,7 @@ if ( ! defined( 'ABSPATH' ) ) {
                     </div>
                     <div class="sdawchfo-feature">
                         <span class="dashicons dashicons-no"></span>
-                        <span><?php esc_html_e( 'No cookies are set and no visitor data is sent to third parties', 'sdaweb-channels-for-youtube' ); ?></span>
+                        <span><?php esc_html_e( 'The plugin itself sets no cookies and sends no visitor data anywhere; thumbnails come from YouTube’s image servers and the player loads only after a click', 'sdaweb-channels-for-youtube' ); ?></span>
                     </div>
                     <div class="sdawchfo-feature">
                         <span class="dashicons dashicons-dashboard"></span>
@@ -296,7 +296,7 @@ if ( ! defined( 'ABSPATH' ) ) {
                     </div>
                     <div class="sdawchfo-feature">
                         <span class="dashicons dashicons-chart-bar"></span>
-                        <span><?php esc_html_e( 'Video stats: views, likes, duration, publish date, and Shorts detection', 'sdaweb-channels-for-youtube' ); ?></span>
+                        <span><?php esc_html_e( 'Video stats: views, duration, publish date, and Shorts detection with an option to hide Shorts', 'sdaweb-channels-for-youtube' ); ?></span>
                     </div>
                     <div class="sdawchfo-feature">
                         <span class="dashicons dashicons-clock"></span>
@@ -313,7 +313,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
             <!-- Tab: Shortcodes -->
             <div class="sdawchfo-ov-panel" data-ov-panel="shortcodes">
-                <p class="sdawchfo-ov-intro"><?php esc_html_e( 'Four shortcodes cover every use case. Use the Shortcode Builder on the Dashboard for a visual interface.', 'sdaweb-channels-for-youtube' ); ?></p>
+                <p class="sdawchfo-ov-intro"><?php esc_html_e( 'Four shortcodes cover every use case. Use the Shortcode Builder on the Dashboard for a visual interface. The live shortcode has its own, smaller set of attributes: ids, count, columns, player, show_channel, show_stats, show_duration, show_description and empty_message.', 'sdaweb-channels-for-youtube' ); ?></p>
 
                 <div class="sdawchfo-shortcode-cards">
                     <div class="sdawchfo-sc-card">
@@ -349,7 +349,7 @@ if ( ! defined( 'ABSPATH' ) ) {
                         <tr><td><code>label</code></td><td><span class="sdawchfo-na">—</span></td><td><?php esc_html_e( 'Custom label assigned to a channel in the admin', 'sdaweb-channels-for-youtube' ); ?></td></tr>
                         <tr><td><code>ids</code></td><td><span class="sdawchfo-na">—</span></td><td><?php esc_html_e( 'Comma-separated channel IDs for multi-channel shortcodes', 'sdaweb-channels-for-youtube' ); ?></td></tr>
                         <tr><td><code>count</code></td><td><code>50</code></td><td><?php esc_html_e( 'Maximum number of videos to fetch (up to 100)', 'sdaweb-channels-for-youtube' ); ?></td></tr>
-                        <tr><td><code>columns</code></td><td><code>3</code></td><td><?php esc_html_e( 'Number of grid columns (1–4)', 'sdaweb-channels-for-youtube' ); ?></td></tr>
+                        <tr><td><code>columns</code></td><td><code>3</code></td><td><?php esc_html_e( 'Number of grid columns (1–6)', 'sdaweb-channels-for-youtube' ); ?></td></tr>
                         <tr><td><code>layout</code></td><td><code>grid</code></td><td><?php esc_html_e( 'Layout mode: grid, tabs, or slider', 'sdaweb-channels-for-youtube' ); ?></td></tr>
                         <tr><td><code>sort</code></td><td><code>recent</code></td><td><?php esc_html_e( 'Sort order: recent or popular', 'sdaweb-channels-for-youtube' ); ?></td></tr>
                         <tr><td><code>player</code></td><td><code>auto</code></td><td><?php esc_html_e( 'Video player: auto (lightbox on desktop and tablet, inline on mobile phones), lightbox (always overlay), inline (play in card), or link (open on YouTube)', 'sdaweb-channels-for-youtube' ); ?></td></tr>
@@ -358,6 +358,8 @@ if ( ! defined( 'ABSPATH' ) ) {
                         <tr><td><code>show_stats</code></td><td><code>true</code></td><td><?php esc_html_e( 'Show view count and publish date on video cards', 'sdaweb-channels-for-youtube' ); ?></td></tr>
                         <tr><td><code>show_duration</code></td><td><code>true</code></td><td><?php esc_html_e( 'Show video duration badge on thumbnails', 'sdaweb-channels-for-youtube' ); ?></td></tr>
                         <tr><td><code>show_channel</code></td><td><code>false</code></td><td><?php esc_html_e( 'Show channel name on each video card', 'sdaweb-channels-for-youtube' ); ?></td></tr>
+                        <tr><td><code>show_description</code></td><td><code>false</code></td><td><?php esc_html_e( 'Show the first words of the video description under the title', 'sdaweb-channels-for-youtube' ); ?></td></tr>
+                        <tr><td><code>exclude_shorts</code></td><td><code>false</code></td><td><?php esc_html_e( 'Hide YouTube Shorts (not available on sdawchfo_live)', 'sdaweb-channels-for-youtube' ); ?></td></tr>
                         <tr><td><code>live_only</code></td><td><code>false</code></td><td><?php esc_html_e( 'Show only live and upcoming streams', 'sdaweb-channels-for-youtube' ); ?></td></tr>
                         <tr><td><code>empty_message</code></td><td><span class="sdawchfo-na">—</span></td><td><?php esc_html_e( 'Custom message when no live streams are found (sdawchfo_live only)', 'sdaweb-channels-for-youtube' ); ?></td></tr>
                     </tbody>
@@ -380,6 +382,10 @@ if ( ! defined( 'ABSPATH' ) ) {
                     <div class="sdawchfo-example">
                         <code>[sdawchfo_channel handle="mkbhd" player="inline" pagination="loadmore" per_page="6"]</code>
                         <span><?php esc_html_e( 'Inline playback with Load More showing 6 videos at a time', 'sdaweb-channels-for-youtube' ); ?></span>
+                    </div>
+                    <div class="sdawchfo-example">
+                        <code>[sdawchfo_feed exclude_shorts="true"]</code>
+                        <span><?php esc_html_e( 'Combined feed without YouTube Shorts', 'sdaweb-channels-for-youtube' ); ?></span>
                     </div>
                     <div class="sdawchfo-example">
                         <code>[sdawchfo_live]</code>

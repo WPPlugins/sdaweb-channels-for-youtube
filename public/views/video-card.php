@@ -18,6 +18,7 @@ $video         = $data['video'];
 $atts          = isset( $data['atts'] ) ? $data['atts'] : array();
 $thumb_quality = isset( $data['thumb_quality'] ) ? $data['thumb_quality'] : get_option( 'sdawchfo_thumbnail_quality', 'high' );
 $channels_map  = isset( $data['channels_map'] ) ? $data['channels_map'] : array();
+$eager         = ! empty( $data['eager'] );
 
 $player    = isset( $atts['player'] ) ? $atts['player'] : 'lightbox';
 $show_stats    = isset( $atts['show_stats'] ) ? $atts['show_stats'] : true;
@@ -47,6 +48,24 @@ if ( $thumb_quality === 'maxres' && ! empty( $video->thumbnail_maxres ) ) {
  */
 $thumb = apply_filters( 'sdawchfo_thumbnail_url', $thumb, $video, $thumb_quality );
 
+// Responsive candidates for the browser to pick from (1.6.0). YouTube's sizes:
+// medium 320px, high 480px, maxres 1280px; the "maxres" column may hold the
+// 640px "standard" fallback instead, recognisable by its file name.
+$thumb_srcset = array();
+if ( ! empty( $video->thumbnail_medium ) ) {
+    $thumb_srcset[] = esc_url( $video->thumbnail_medium ) . ' 320w';
+}
+if ( ! empty( $video->thumbnail_high ) ) {
+    $thumb_srcset[] = esc_url( $video->thumbnail_high ) . ' 480w';
+}
+if ( ! empty( $video->thumbnail_maxres ) ) {
+    $thumb_srcset[] = esc_url( $video->thumbnail_maxres ) . ( false !== strpos( $video->thumbnail_maxres, 'maxresdefault' ) ? ' 1280w' : ' 640w' );
+}
+// Only offer the candidates when the filter did not swap the image for something else.
+if ( $thumb !== $video->thumbnail_high && $thumb !== $video->thumbnail_medium && $thumb !== $video->thumbnail_maxres ) {
+    $thumb_srcset = array();
+}
+
 $youtube_url = 'https://www.youtube.com/watch?v=' . esc_attr( $video->video_id );
 $is_lightbox = $player === 'lightbox';
 $is_inline   = $player === 'inline';
@@ -70,21 +89,36 @@ $card_classes = apply_filters( 'sdawchfo_video_card_classes', array( 'sdawchfo-v
 ?>
 <div class="<?php echo esc_attr( implode( ' ', (array) $card_classes ) ); ?>" data-video-id="<?php echo esc_attr( $video->video_id ); ?>"<?php if ( in_array( $card_live_status, array( 'live', 'upcoming' ), true ) ) echo ' data-live-status="' . esc_attr( $card_live_status ) . '"'; ?>>
     <div class="sdawchfo-thumbnail-wrap">
-        <?php if ( $is_auto ) : ?>
-            <a href="#" class="sdawchfo-auto-trigger" data-video-id="<?php echo esc_attr( $video->video_id ); ?>"
+        <?php
+        // The play links point at the real YouTube watch page (1.6.0): the script
+        // intercepts a plain click as before, while Ctrl/Cmd-click, middle-click,
+        // "open in new tab" and a page without JavaScript all still reach the video.
+        if ( $is_auto ) : ?>
+            <a href="<?php echo esc_url( $youtube_url ); ?>" class="sdawchfo-auto-trigger" data-video-id="<?php echo esc_attr( $video->video_id ); ?>"
                data-title="<?php echo esc_attr( $video->title ); ?>">
         <?php elseif ( $is_lightbox ) : ?>
-            <a href="#" class="sdawchfo-lightbox-trigger" data-video-id="<?php echo esc_attr( $video->video_id ); ?>"
+            <a href="<?php echo esc_url( $youtube_url ); ?>" class="sdawchfo-lightbox-trigger" data-video-id="<?php echo esc_attr( $video->video_id ); ?>"
                data-title="<?php echo esc_attr( $video->title ); ?>">
         <?php elseif ( $is_inline ) : ?>
-            <a href="#" class="sdawchfo-inline-trigger" data-video-id="<?php echo esc_attr( $video->video_id ); ?>">
+            <a href="<?php echo esc_url( $youtube_url ); ?>" class="sdawchfo-inline-trigger" data-video-id="<?php echo esc_attr( $video->video_id ); ?>"
+               data-title="<?php echo esc_attr( $video->title ); ?>">
         <?php else : ?>
             <a href="<?php echo esc_url( $youtube_url ); ?>" target="_blank" rel="noopener noreferrer">
         <?php endif; ?>
+                <?php
+                // Native lazy loading replaces the script-driven data-src swap (1.6.0):
+                // thumbnails now show without JavaScript and in the block editor preview.
+                ?>
                 <img class="sdawchfo-thumbnail"
-                     src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='360'%3E%3C/svg%3E"
-                     data-src="<?php echo esc_url( $thumb ); ?>"
+                     src="<?php echo esc_url( $thumb ); ?>"
+                     <?php if ( ! empty( $thumb_srcset ) ) : ?>
+                     srcset="<?php echo esc_attr( implode( ', ', $thumb_srcset ) ); ?>"
+                     sizes="(max-width: 480px) 100vw, (max-width: 768px) 50vw, 33vw"
+                     <?php endif; ?>
                      width="480" height="360"
+                     loading="<?php echo esc_attr( $eager ? 'eager' : 'lazy' ); ?>"
+                     decoding="async"
+                     <?php if ( $eager ) : ?>fetchpriority="high"<?php endif; ?>
                      alt="<?php echo esc_attr( $video->title ); ?>" />
                 <span class="sdawchfo-play-btn" aria-label="<?php echo esc_attr( sdawchfo_label( 'play_video' ) ); ?>">
                     <svg viewBox="0 0 24 24" fill="none"><polygon points="9.5,7 9.5,17 17,12" fill="#fff"/></svg>
@@ -92,7 +126,7 @@ $card_classes = apply_filters( 'sdawchfo_video_card_classes', array( 'sdawchfo-v
             </a>
 
         <?php if ( $is_inline || $is_auto ) : ?>
-            <button class="sdawchfo-expand-btn sdawchfo-lightbox-trigger"
+            <button type="button" class="sdawchfo-expand-btn sdawchfo-lightbox-trigger"
                     data-video-id="<?php echo esc_attr( $video->video_id ); ?>"
                     data-title="<?php echo esc_attr( $video->title ); ?>"
                     aria-label="<?php echo esc_attr( sdawchfo_label( 'watch_lightbox' ) ); ?>">
@@ -189,7 +223,7 @@ $card_classes = apply_filters( 'sdawchfo_video_card_classes', array( 'sdawchfo-v
         <div class="sdawchfo-video-info-text">
             <h3 class="sdawchfo-video-title">
                 <?php if ( $is_lightbox || $is_inline || $is_auto ) : ?>
-                    <a href="#" class="sdawchfo-lightbox-trigger" data-video-id="<?php echo esc_attr( $video->video_id ); ?>"
+                    <a href="<?php echo esc_url( $youtube_url ); ?>" class="sdawchfo-lightbox-trigger" data-video-id="<?php echo esc_attr( $video->video_id ); ?>"
                        data-title="<?php echo esc_attr( $video->title ); ?>">
                         <?php echo esc_html( $video->title ); ?>
                     </a>
@@ -246,10 +280,18 @@ $card_classes = apply_filters( 'sdawchfo_video_card_classes', array( 'sdawchfo-v
                         // For archived live broadcasts, YouTube's publishedAt is the time the broadcast
                         // was *scheduled*, not when it aired. Prefer actual_start_at when present.
                         $display_date = ! empty( $video->actual_start_at ) ? $video->actual_start_at : $video->published_at;
+                        /**
+                         * Filter the timestamp used for the "X ago" label on a video card.
+                         *
+                         * @since 1.5.3
+                         * @param string|null $display_date Y-m-d H:i:s UTC, or null.
+                         * @param object      $video        The video row from the DB.
+                         */
                         $display_date = apply_filters( 'sdawchfo_video_display_date', $display_date, $video );
+                        $display_ts   = $display_date ? strtotime( $display_date . ' UTC' ) : false;
                         ?>
-                        <?php if ( $display_date ) : ?>
-                            <span class="sdawchfo-date"><?php echo esc_html( human_time_diff( strtotime( $display_date . ' UTC' ), time() ) ); ?> <?php echo esc_html( sdawchfo_label( 'ago' ) ); ?></span>
+                        <?php if ( $display_ts ) : ?>
+                            <span class="sdawchfo-date"><?php echo esc_html( human_time_diff( $display_ts, time() ) ); ?> <?php echo esc_html( sdawchfo_label( 'ago' ) ); ?></span>
                         <?php endif; ?>
                     <?php endif; ?>
                 </div>

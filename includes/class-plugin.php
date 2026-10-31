@@ -48,7 +48,28 @@ class SDAWCHFO_Plugin {
         // Textdomain is loaded automatically by WordPress since 4.6.
     }
 
-    public function activate() {
+    /**
+     * Activation. On a multisite network activated for the whole network, set up
+     * every site — the hook used to run for the main site only (1.6.0).
+     *
+     * @param bool $network_wide Whether the plugin is being network-activated.
+     */
+    public function activate( $network_wide = false ) {
+        if ( $network_wide && function_exists( 'is_multisite' ) && is_multisite() && function_exists( 'get_sites' ) ) {
+            foreach ( get_sites( array( 'fields' => 'ids', 'number' => 0 ) ) as $site_id ) {
+                switch_to_blog( $site_id );
+                $this->activate_site();
+                restore_current_blog();
+            }
+            return;
+        }
+        $this->activate_site();
+    }
+
+    /**
+     * Set up the current site: tables, cron, default options.
+     */
+    private function activate_site() {
         SDAWCHFO_DB::create_tables();
         SDAWCHFO_Cache::schedule_cron();
 
@@ -136,11 +157,13 @@ class SDAWCHFO_Plugin {
         wp_set_script_translations( 'sdawchfo-block-editor', 'sdaweb-channels-for-youtube' );
 
         wp_localize_script( 'sdawchfo-block-editor', 'sdawchfoBlockDefaults', array(
-            'count' => (int) get_option( 'sdawchfo_default_count', 50 ),
+            'count'  => (int) get_option( 'sdawchfo_default_count', 50 ),
+            'layout' => (string) get_option( 'sdawchfo_default_layout', 'grid' ),
         ) );
 
         register_block_type( $block_dir, array(
             'editor_script' => 'sdawchfo-block-editor',
+            'style'         => 'sdawchfo-frontend',
         ) );
     }
 

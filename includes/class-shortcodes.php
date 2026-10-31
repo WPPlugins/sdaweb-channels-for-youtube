@@ -10,6 +10,10 @@ class SDAWCHFO_Shortcodes {
     private static $enqueued = false;
 
     public static function register() {
+        // The stylesheet handle is registered at init so the block can declare it
+        // in block.json and the editor preview gets styled too (1.6.0).
+        self::register_style();
+
         add_shortcode( 'sdawchfo_channel', array( __CLASS__, 'render_channel' ) );
         add_shortcode( 'sdawchfo_channels', array( __CLASS__, 'render_channels' ) );
         add_shortcode( 'sdawchfo_feed', array( __CLASS__, 'render_feed' ) );
@@ -113,9 +117,16 @@ class SDAWCHFO_Shortcodes {
     /**
      * Register (but don't enqueue) frontend assets early so they can be enqueued later.
      */
+    public static function register_style() {
+        if ( ! wp_style_is( 'sdawchfo-frontend', 'registered' ) ) {
+            wp_register_style( 'sdawchfo-frontend', SDAWCHFO_PLUGIN_URL . 'public/css/frontend.css', array(), SDAWCHFO_VERSION );
+        }
+    }
+
     public static function register_assets() {
-        wp_register_style( 'sdawchfo-frontend', SDAWCHFO_PLUGIN_URL . 'public/css/frontend.css', array(), SDAWCHFO_VERSION );
-        wp_register_script( 'sdawchfo-frontend', SDAWCHFO_PLUGIN_URL . 'public/js/frontend.js', array(), SDAWCHFO_VERSION, true );
+        self::register_style();
+        // Footer + defer (the array form is understood from WordPress 6.3; 6.2 reads it as "in footer").
+        wp_register_script( 'sdawchfo-frontend', SDAWCHFO_PLUGIN_URL . 'public/js/frontend.js', array(), SDAWCHFO_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
         wp_localize_script( 'sdawchfo-frontend', 'sdawchfoFront', array(
             'ajaxUrl'   => admin_url( 'admin-ajax.php' ),
             'restUrl'   => rest_url( 'sdawchfo/v1/' ),
@@ -124,10 +135,9 @@ class SDAWCHFO_Shortcodes {
                 'loadMore'     => sdawchfo_label( 'load_more' ),
                 'loading'      => sdawchfo_label( 'loading' ),
                 'stopVideo'    => sdawchfo_label( 'stop_video' ),
-                'unmute'       => __( 'Unmute', 'sdaweb-channels-for-youtube' ),
-                'mute'         => __( 'Mute', 'sdaweb-channels-for-youtube' ),
-                /* translators: %d is replaced with the number of videos that were just loaded. */
-                'videosLoaded' => __( '%d more videos loaded', 'sdaweb-channels-for-youtube' ),
+                'unmute'       => sdawchfo_label( 'unmute' ),
+                'mute'         => sdawchfo_label( 'mute' ),
+                'videosLoaded' => sdawchfo_label( 'videos_loaded' ),
             ),
         ) );
 
@@ -448,6 +458,7 @@ class SDAWCHFO_Shortcodes {
             'pagination'       => 'none',
             'per_page'         => 12,
             'live_only'        => 'false',
+            'exclude_shorts'   => 'false',
         );
     }
 
@@ -498,7 +509,7 @@ class SDAWCHFO_Shortcodes {
         $channel = self::resolve_channel_from_atts( $atts );
 
         if ( ! $channel ) {
-            return '<!-- SDAWCHFO: Channel not found -->';
+            return self::editor_notice( __( 'SDAweb Channels for YouTube: no channel matches this shortcode. Check the id, handle or label on the Channels page.', 'sdaweb-channels-for-youtube' ), 'Channel not found' );
         }
 
         // Flag the lightbox BEFORE the cache check. The lightbox markup is
@@ -512,22 +523,26 @@ class SDAWCHFO_Shortcodes {
         }
 
         // Check transient cache.
-        $cache_key = 'sdawchfo_sc_' . md5( wp_json_encode( $atts ) . $channel->channel_id );
+        $cache_key = 'sdawchfo_sc_' . md5( SDAWCHFO_Cache::cache_version() . wp_json_encode( $atts ) . $channel->channel_id );
         $cached    = get_transient( $cache_key );
         if ( false !== $cached ) {
             return $cached;
         }
 
-        $count    = min( (int) $atts['count'], 100 );
-        $per_page = min( (int) $atts['per_page'], $count );
+        // Clamp to 1–100: count="0" gave LIMIT 0 and count="-1" an SQL error;
+        // per_page="0" sent count=0 to the REST route, which rejected it (1.6.0).
+        $count    = max( 1, min( (int) $atts['count'], 100 ) );
+        $per_page = max( 1, min( (int) $atts['per_page'], $count ) );
 
-        $is_live_only = self::is_true( $atts['live_only'] );
+        $is_live_only   = self::is_true( $atts['live_only'] );
+        $exclude_shorts = self::is_true( $atts['exclude_shorts'] );
         $videos = SDAWCHFO_Video_Manager::get_videos( array(
-            'channel_id'   => $channel->channel_id,
-            'sort'         => $atts['sort'],
-            'count'        => $count,
-            'live_only'    => $is_live_only,
-            'exclude_live' => ! $is_live_only,
+            'channel_id'     => $channel->channel_id,
+            'sort'           => $atts['sort'],
+            'count'          => $count,
+            'live_only'      => $is_live_only,
+            'exclude_live'   => ! $is_live_only,
+            'exclude_shorts' => $exclude_shorts,
         ) );
 
         // When using Load More, only show the first batch initially.
@@ -549,7 +564,7 @@ class SDAWCHFO_Shortcodes {
             'channel'          => $channel,
             'live_only'        => $is_live_only,
             'exclude_live'     => ! $is_live_only,
-            'exclude_shorts'   => false,
+            'exclude_shorts'   => $exclude_shorts,
         );
 
         ob_start();
@@ -559,6 +574,7 @@ class SDAWCHFO_Shortcodes {
                 'channels'    => array( $channel ),
                 'videos_map'  => array( $channel->channel_id => $initial_videos ),
                 'atts'        => $display_atts,
+                'instance'    => substr( md5( $cache_key ), 0, 8 ),
             ) );
         } elseif ( $atts['layout'] === 'slider' ) {
             self::render_template( 'slider', array(
@@ -601,7 +617,7 @@ class SDAWCHFO_Shortcodes {
         $channels = SDAWCHFO_Channel_Manager::get_channels( $args );
 
         if ( empty( $channels ) ) {
-            return '<!-- SDAWCHFO: No channels found -->';
+            return self::editor_notice( __( 'SDAweb Channels for YouTube: no channels found for this shortcode. Add channels on the Channels page or check the ids attribute.', 'sdaweb-channels-for-youtube' ), 'No channels found' );
         }
 
         // Flag the lightbox BEFORE the cache check — see render_channel for rationale. (1.5.8)
@@ -610,16 +626,19 @@ class SDAWCHFO_Shortcodes {
         }
 
         // Check transient cache.
-        $cache_key = 'sdawchfo_sc_' . md5( 'sdawchfo_channels' . wp_json_encode( $atts ) );
+        $cache_key = 'sdawchfo_sc_' . md5( SDAWCHFO_Cache::cache_version() . 'sdawchfo_channels' . wp_json_encode( $atts ) );
         $cached    = get_transient( $cache_key );
         if ( false !== $cached ) {
             return $cached;
         }
 
-        $count    = min( (int) $atts['count'], 100 );
-        $per_page = min( (int) $atts['per_page'], $count );
+        // Clamp to 1–100: count="0" gave LIMIT 0 and count="-1" an SQL error;
+        // per_page="0" sent count=0 to the REST route, which rejected it (1.6.0).
+        $count    = max( 1, min( (int) $atts['count'], 100 ) );
+        $per_page = max( 1, min( (int) $atts['per_page'], $count ) );
 
-        $is_live_only = self::is_true( $atts['live_only'] );
+        $is_live_only   = self::is_true( $atts['live_only'] );
+        $exclude_shorts = self::is_true( $atts['exclude_shorts'] );
 
         $display_atts = array(
             'columns'          => (int) $atts['columns'],
@@ -634,18 +653,19 @@ class SDAWCHFO_Shortcodes {
             'sort'             => $atts['sort'],
             'live_only'        => $is_live_only,
             'exclude_live'     => ! $is_live_only,
-            'exclude_shorts'   => false,
+            'exclude_shorts'   => $exclude_shorts,
         );
 
         // Build videos map per channel.
         $videos_map = array();
         foreach ( $channels as $ch ) {
             $all_videos = SDAWCHFO_Video_Manager::get_videos( array(
-                'channel_id'   => $ch->channel_id,
-                'sort'         => $atts['sort'],
-                'count'        => $count,
-                'live_only'    => $is_live_only,
-                'exclude_live' => ! $is_live_only,
+                'channel_id'     => $ch->channel_id,
+                'sort'           => $atts['sort'],
+                'count'          => $count,
+                'live_only'      => $is_live_only,
+                'exclude_live'   => ! $is_live_only,
+                'exclude_shorts' => $exclude_shorts,
             ) );
             $videos_map[ $ch->channel_id ] = ( $atts['pagination'] === 'loadmore' )
                 ? array_slice( $all_videos, 0, $per_page )
@@ -659,6 +679,7 @@ class SDAWCHFO_Shortcodes {
                 'channels'   => $channels,
                 'videos_map' => $videos_map,
                 'atts'       => $display_atts,
+                'instance'   => substr( md5( $cache_key ), 0, 8 ),
             ) );
         } elseif ( $atts['layout'] === 'slider' ) {
             // Slider: show all channels sequentially with slider layout.
@@ -709,25 +730,29 @@ class SDAWCHFO_Shortcodes {
         }
 
         // Check transient cache.
-        $cache_key = 'sdawchfo_sc_' . md5( 'sdawchfo_feed' . wp_json_encode( $atts ) );
+        $cache_key = 'sdawchfo_sc_' . md5( SDAWCHFO_Cache::cache_version() . 'sdawchfo_feed' . wp_json_encode( $atts ) );
         $cached    = get_transient( $cache_key );
         if ( false !== $cached ) {
             return $cached;
         }
 
-        $count    = min( (int) $atts['count'], 100 );
-        $per_page = min( (int) $atts['per_page'], $count );
+        // Clamp to 1–100: count="0" gave LIMIT 0 and count="-1" an SQL error;
+        // per_page="0" sent count=0 to the REST route, which rejected it (1.6.0).
+        $count    = max( 1, min( (int) $atts['count'], 100 ) );
+        $per_page = max( 1, min( (int) $atts['per_page'], $count ) );
 
-        $is_live_only = self::is_true( $atts['live_only'] );
-        $feed_ids     = ! empty( $atts['ids'] )
+        $is_live_only   = self::is_true( $atts['live_only'] );
+        $exclude_shorts = self::is_true( $atts['exclude_shorts'] );
+        $feed_ids       = ! empty( $atts['ids'] )
             ? array_filter( array_map( 'trim', explode( ',', $atts['ids'] ) ) )
             : array();
 
         $feed_args = array(
-            'sort'         => $atts['sort'],
-            'count'        => $count,
-            'live_only'    => $is_live_only,
-            'exclude_live' => ! $is_live_only,
+            'sort'           => $atts['sort'],
+            'count'          => $count,
+            'live_only'      => $is_live_only,
+            'exclude_live'   => ! $is_live_only,
+            'exclude_shorts' => $exclude_shorts,
         );
 
         if ( ! empty( $feed_ids ) ) {
@@ -754,7 +779,7 @@ class SDAWCHFO_Shortcodes {
             'sort'             => $atts['sort'],
             'live_only'        => $is_live_only,
             'exclude_live'     => ! $is_live_only,
-            'exclude_shorts'   => false,
+            'exclude_shorts'   => $exclude_shorts,
             'channel_ids'      => $feed_ids,
         );
 
@@ -806,13 +831,13 @@ class SDAWCHFO_Shortcodes {
         }
 
         // Check transient cache (60-second TTL for faster updates).
-        $cache_key = 'sdawchfo_sc_' . md5( 'sdawchfo_live' . wp_json_encode( $atts ) );
+        $cache_key = 'sdawchfo_sc_' . md5( SDAWCHFO_Cache::cache_version() . 'sdawchfo_live' . wp_json_encode( $atts ) );
         $cached    = get_transient( $cache_key );
         if ( false !== $cached ) {
             return $cached;
         }
 
-        $count = min( (int) $atts['count'], 100 );
+        $count = max( 1, min( (int) $atts['count'], 100 ) );
 
         $feed_args = array(
             'sort'      => 'recent',
@@ -899,6 +924,22 @@ class SDAWCHFO_Shortcodes {
         set_transient( $cache_key, $output, 60 );
 
         return $output;
+    }
+
+    /**
+     * What a broken shortcode renders: a visible note for people who can edit
+     * content, an HTML comment for everybody else (1.6.0). Visitors never saw
+     * anything before either; editors used to get an empty space and no clue.
+     *
+     * @param string $message Translated message for editors.
+     * @param string $comment Short ASCII note for the HTML comment.
+     * @return string Escaped HTML.
+     */
+    private static function editor_notice( $message, $comment ) {
+        if ( current_user_can( 'edit_posts' ) ) {
+            return '<p class="sdawchfo-editor-notice">' . esc_html( $message ) . '</p>';
+        }
+        return '<!-- SDAWCHFO: ' . esc_html( $comment ) . ' -->';
     }
 
     /**

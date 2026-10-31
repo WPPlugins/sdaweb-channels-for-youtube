@@ -48,15 +48,7 @@
     height: 100%;
     object-fit: cover;
     display: block;
-    transition: opacity 0.3s ease;
-}
-
-.sdawchfo-thumbnail[src*="svg"] {
-    opacity: 0;
-}
-
-.sdawchfo-thumbnail.sdawchfo-loaded {
-    opacity: 1;
+    background: #e5e5e5;
 }
 
 /* Subtle scrim over thumbnail for guaranteed icon contrast */
@@ -219,7 +211,7 @@
 .sdawchfo-live-section-heading {
     font-size: 15px;
     font-weight: 600;
-    color: #1d2327;
+    color: var(--sdawchfo-text, #1d2327);
     margin: 0 0 12px;
     padding: 0;
     display: flex;
@@ -326,7 +318,7 @@
 }
 
 .sdawchfo-video-title a:hover {
-    color: #6366f1;
+    color: var(--sdawchfo-accent, #6366f1);
 }
 
 /* Channel badge on video card */
@@ -336,7 +328,7 @@
     gap: 6px;
     margin-bottom: 4px;
     font-size: 13px;
-    color: #606060;
+    color: var(--sdawchfo-muted, #606060);
 }
 
 .sdawchfo-video-channel-avatar {
@@ -348,14 +340,14 @@
 .sdawchfo-video-channel-name {
     display: none;
     font-size: 12px;
-    color: #606060;
+    color: var(--sdawchfo-muted, #606060);
     margin-bottom: 2px;
 }
 
 /* Video meta (views, date) */
 .sdawchfo-video-meta {
     font-size: 12px;
-    color: #606060;
+    color: var(--sdawchfo-muted, #606060);
     display: flex;
     gap: 8px;
     flex-wrap: wrap;
@@ -409,7 +401,7 @@
 
 .sdawchfo-channel-subs {
     font-size: 13px;
-    color: #606060;
+    color: var(--sdawchfo-muted, #606060);
 }
 
 .sdawchfo-channel-section {
@@ -426,7 +418,7 @@
 .sdawchfo-tab-bar {
     display: flex;
     gap: 4px;
-    border-bottom: 2px solid #e5e5e5;
+    border-bottom: 2px solid var(--sdawchfo-border, #e5e5e5);
     padding-bottom: 0;
     margin-bottom: 20px;
     overflow-x: auto;
@@ -460,12 +452,12 @@
 
 .sdawchfo-tab-bar-wrap::before {
     left: 0;
-    background: linear-gradient(to right, rgba(255, 255, 255, 1) 0%, rgba(255, 255, 255, 0.8) 40%, transparent 100%);
+    background: linear-gradient(to right, var(--sdawchfo-surface, #fff) 0%, transparent 100%);
 }
 
 .sdawchfo-tab-bar-wrap::after {
     right: 0;
-    background: linear-gradient(to left, rgba(255, 255, 255, 1) 0%, rgba(255, 255, 255, 0.8) 40%, transparent 100%);
+    background: linear-gradient(to left, var(--sdawchfo-surface, #fff) 0%, transparent 100%);
 }
 
 .sdawchfo-tab-bar-wrap.sdawchfo-scroll-left::before {
@@ -495,13 +487,13 @@
     transition: opacity 0.3s, background 0.2s, box-shadow 0.2s;
     cursor: pointer;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.95);
+    background: var(--sdawchfo-surface, rgba(255, 255, 255, 0.95));
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
 }
 
 .sdawchfo-tab-scroll-arrow:hover {
-    background: #fff;
-    color: #222;
+    background: var(--sdawchfo-surface, #fff);
+    color: var(--sdawchfo-text, #222);
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
 }
 
@@ -535,7 +527,7 @@
     cursor: pointer;
     font-size: 14px;
     font-weight: 500;
-    color: #606060;
+    color: var(--sdawchfo-muted, #606060);
     white-space: nowrap;
     border-radius: 6px 6px 0 0;
     transition: color 0.2s, border-color 0.2s, background 0.2s;
@@ -547,10 +539,10 @@
 }
 
 .sdawchfo-tab-btn.sdawchfo-tab-active {
-    color: #1d2327;
+    color: var(--sdawchfo-text, #1d2327);
     font-weight: 600;
-    background: #f0f0f1;
-    border-bottom-color: #6366f1;
+    background: var(--sdawchfo-surface-alt, #f0f0f1);
+    border-bottom-color: var(--sdawchfo-accent, #6366f1);
 }
 
 .sdawchfo-tab-avatar {
@@ -1008,9 +1000,9 @@
     top: 50%;
     transform: translateY(-50%);
     z-index: 2;
-    background: rgba(255, 255, 255, 0.95);
-    border: 1px solid #ddd;
-    color: #333;
+    background: var(--sdawchfo-surface, rgba(255, 255, 255, 0.95));
+    border: 1px solid var(--sdawchfo-border, #ddd);
+    color: var(--sdawchfo-text, #333);
     font-size: 28px;
     line-height: 1;
     width: 40px;
@@ -1227,7 +1219,7 @@
     padding: 4px 16px;
     font-size: 14px;
     font-weight: 600;
-    color: #1d2327;
+    color: var(--sdawchfo-text, #1d2327);
     letter-spacing: -0.01em;
     animation: sdawchfoNameReveal 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
@@ -1320,7 +1312,7 @@
 
     /* Hover: label brightens */
     .sdawchfo-tabs[data-desktop-nav="avatars"] .sdawchfo-tab-btn:not(.sdawchfo-tab-active):hover .sdawchfo-tab-label {
-        color: #606060;
+        color: var(--sdawchfo-muted, #606060);
     }
 
     /* Active label: bold + colored */
@@ -1604,7 +1596,7 @@
     .sdawchfo-live-wrap .sdawchfo-video-channel-name {
         display: block;
         font-size: 12px;
-        color: #606060;
+        color: var(--sdawchfo-muted, #606060);
         margin-bottom: 2px;
     }
 
@@ -1622,7 +1614,7 @@
 
     .sdawchfo-live-wrap .sdawchfo-video-meta {
         font-size: 12px;
-        color: #606060;
+        color: var(--sdawchfo-muted, #606060);
     }
 
     .sdawchfo-live-section-heading {
@@ -1668,6 +1660,44 @@
     .sdawchfo-slider-next {
         right: -4px;
     }
+}
+
+/* ==========================================================================
+   Column count follows the width of the container, not the viewport (1.6.0).
+   A grid in a sidebar or a page-builder column used to get three columns of
+   tiny cards on a wide screen. The media queries above stay as the fallback
+   for browsers without container queries; these rules come later and win.
+   ========================================================================== */
+.sdawchfo-grid-wrap {
+    container-type: inline-size;
+}
+
+@container (max-width: 1024px) {
+    .sdawchfo-grid {
+        grid-template-columns: repeat(min(var(--sdawchfo-columns, 3), 3), 1fr);
+    }
+}
+
+@container (max-width: 768px) {
+    .sdawchfo-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+    }
+}
+
+@container (max-width: 480px) {
+    .sdawchfo-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* A broken shortcode: visible only to people who can edit content (1.6.0). */
+.sdawchfo-editor-notice {
+    padding: 12px 16px;
+    border-left: 4px solid #dba617;
+    background: #fcf9e8;
+    color: #1d2327;
+    font-size: 14px;
 }
 
 /* ==========================================================================

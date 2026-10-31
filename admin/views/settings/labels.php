@@ -36,9 +36,19 @@ $label_fields = array(
     'live_now'       => __( 'Live now', 'sdaweb-channels-for-youtube' ),
     /* translators: {count} is a placeholder that the plugin replaces with the current concurrent viewer count. Keep the literal token {count} in your translation. */
     'watching_now'   => __( '{count} watching now', 'sdaweb-channels-for-youtube' ),
+    'watch_on_yt'    => __( 'Watch on YouTube', 'sdaweb-channels-for-youtube' ),
+    /* translators: %d is replaced with the number of videos that were just loaded. */
+    'videos_loaded'  => __( '%d more videos loaded', 'sdaweb-channels-for-youtube' ),
+    'mute'           => __( 'Mute', 'sdaweb-channels-for-youtube' ),
+    'unmute'         => __( 'Unmute', 'sdaweb-channels-for-youtube' ),
 );
 
 $label_descriptions = array(
+    'watch_on_yt'   => __( 'Tooltip and screen-reader label of the small YouTube icon on each video card.', 'sdaweb-channels-for-youtube' ),
+    /* translators: %d is shown literally to the admin as the token to type into the label; it is not replaced here. */
+    'videos_loaded' => __( 'Read out by screen readers after Load More has added videos. Use %d where the number should appear.', 'sdaweb-channels-for-youtube' ),
+    'mute'          => __( 'Label of the sound button in the lightbox while the video plays with sound.', 'sdaweb-channels-for-youtube' ),
+    'unmute'        => __( 'Label of the sound button in the lightbox while the video is muted.', 'sdaweb-channels-for-youtube' ),
     'upcoming'      => __( 'Badge text shown on upcoming stream thumbnails.', 'sdaweb-channels-for-youtube' ),
     'starting_soon' => __( 'Shown on an upcoming stream once its scheduled start time has passed (or if no time was set), instead of a countdown.', 'sdaweb-channels-for-youtube' ),
     'no_live_subtext' => __( 'Secondary line under the empty-state message on the live shortcode. Hidden automatically when a custom empty message is set in the shortcode.', 'sdaweb-channels-for-youtube' ),
@@ -79,6 +89,10 @@ $label_names = array(
     'avatar_hint'    => __( 'Avatar strip hint', 'sdaweb-channels-for-youtube' ),
     'live_now'       => __( '“Live now” heading', 'sdaweb-channels-for-youtube' ),
     'watching_now'   => __( 'Concurrent viewers text', 'sdaweb-channels-for-youtube' ),
+    'watch_on_yt'    => __( '“Watch on YouTube” link label', 'sdaweb-channels-for-youtube' ),
+    'videos_loaded'  => __( 'Load More announcement', 'sdaweb-channels-for-youtube' ),
+    'mute'           => __( 'Mute button label', 'sdaweb-channels-for-youtube' ),
+    'unmute'         => __( 'Unmute button label', 'sdaweb-channels-for-youtube' ),
 );
 ?>
 <table class="form-table">

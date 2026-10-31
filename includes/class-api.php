@@ -34,6 +34,7 @@ class SDAWCHFO_API {
         ) );
 
         if ( is_wp_error( $response ) ) {
+            self::record_error( 'transport', $response->get_error_message() );
             return $response;
         }
 
@@ -43,6 +44,12 @@ class SDAWCHFO_API {
         if ( $code !== 200 ) {
             $message = isset( $body['error']['message'] ) ? $body['error']['message'] : __( 'YouTube API request failed.', 'sdaweb-channels-for-youtube' );
             $reason  = isset( $body['error']['errors'][0]['reason'] ) ? $body['error']['errors'][0]['reason'] : 'unknown';
+            // "Not found" answers are data, not a connection problem: a channel
+            // without Shorts has no UUSH playlist, a deleted channel has no row.
+            // Only the rest counts against the connection health.
+            if ( 404 !== (int) $code && ! in_array( $reason, array( 'playlistNotFound', 'channelNotFound', 'videoNotFound', 'notFound' ), true ) ) {
+                self::record_error( $reason, $message );
+            }
             return new WP_Error( 'sdawchfo_api_error_' . $reason, $message, array( 'status' => $code ) );
         }
 
@@ -52,6 +59,7 @@ class SDAWCHFO_API {
         // as "zero videos" — and for videos.list that meant "every cached video
         // of this channel is gone from YouTube", so the whole channel was purged.
         if ( ! is_array( $body ) ) {
+            self::record_error( 'malformed', __( 'YouTube returned a response that could not be read.', 'sdaweb-channels-for-youtube' ) );
             return new WP_Error(
                 'sdawchfo_api_error_malformed',
                 __( 'YouTube returned a response that could not be read. Cached videos were kept.', 'sdaweb-channels-for-youtube' ),
@@ -59,7 +67,92 @@ class SDAWCHFO_API {
             );
         }
 
+        self::record_ok();
         return $body;
+    }
+
+    /**
+     * Remember that the last API call succeeded (1.6.0). Written at most once a
+     * minute so the 5-minute live check does not churn the options table.
+     */
+    private static function record_ok() {
+        $last = (int) get_option( 'sdawchfo_api_last_ok', 0 );
+        if ( time() - $last >= 60 ) {
+            update_option( 'sdawchfo_api_last_ok', time(), false );
+        }
+    }
+
+    /**
+     * Remember the last API failure with its reason (1.6.0).
+     *
+     * @param string $reason  YouTube error reason (quotaExceeded, keyInvalid…), 'transport' or 'malformed'.
+     * @param string $message Human-readable message.
+     */
+    private static function record_error( $reason, $message ) {
+        update_option( 'sdawchfo_api_last_error', array(
+            'time'    => time(),
+            'reason'  => (string) $reason,
+            'message' => (string) $message,
+        ), false );
+    }
+
+    /**
+     * Health of the YouTube connection, for the dashboard, the admin notice and Site Health.
+     *
+     * @since 1.6.0
+     * @return array{state:string,label:string,message:string,hint:string} state is
+     *               'unconfigured', 'unknown', 'ok' or 'error'.
+     */
+    public static function get_health() {
+        if ( '' === (string) get_option( 'sdawchfo_api_key', '' ) ) {
+            return array(
+                'state'   => 'unconfigured',
+                'label'   => __( 'Not set up', 'sdaweb-channels-for-youtube' ),
+                'message' => __( 'No API key has been entered yet.', 'sdaweb-channels-for-youtube' ),
+                'hint'    => '',
+            );
+        }
+        $ok    = (int) get_option( 'sdawchfo_api_last_ok', 0 );
+        $error = get_option( 'sdawchfo_api_last_error', array() );
+        $error = is_array( $error ) ? $error : array();
+        $etime = isset( $error['time'] ) ? (int) $error['time'] : 0;
+
+        if ( 0 === $ok && 0 === $etime ) {
+            return array(
+                'state'   => 'unknown',
+                'label'   => __( 'Unknown', 'sdaweb-channels-for-youtube' ),
+                'message' => __( 'No request has been made yet. Add a channel or use Test Connection.', 'sdaweb-channels-for-youtube' ),
+                'hint'    => '',
+            );
+        }
+        if ( $etime > $ok ) {
+            $reason = isset( $error['reason'] ) ? $error['reason'] : '';
+            $hints  = array(
+                'quotaExceeded'       => __( 'The free daily quota is used up. Google resets it at midnight Pacific time; videos keep showing from the local cache meanwhile.', 'sdaweb-channels-for-youtube' ),
+                'keyInvalid'          => __( 'The API key is not valid. Check it in Settings, or create a new one with the guide there.', 'sdaweb-channels-for-youtube' ),
+                'accessNotConfigured' => __( 'The YouTube Data API v3 is not enabled for this key’s Google Cloud project.', 'sdaweb-channels-for-youtube' ),
+                'ipRefererBlocked'    => __( 'The key’s website restriction does not allow this site. Add this site’s URL pattern to the key in Google Cloud Console.', 'sdaweb-channels-for-youtube' ),
+                'transport'           => __( 'The server could not reach googleapis.com. This is usually a temporary network problem or a firewall on the host.', 'sdaweb-channels-for-youtube' ),
+            );
+            return array(
+                'state'   => 'error',
+                'label'   => __( 'Error', 'sdaweb-channels-for-youtube' ),
+                'message' => sprintf(
+                    /* translators: 1: time ago, 2: error message from YouTube */
+                    __( 'Last request failed %1$s ago: %2$s', 'sdaweb-channels-for-youtube' ),
+                    human_time_diff( $etime, time() ),
+                    isset( $error['message'] ) ? $error['message'] : $reason
+                ),
+                'hint'    => isset( $hints[ $reason ] ) ? $hints[ $reason ] : '',
+            );
+        }
+        return array(
+            'state'   => 'ok',
+            'label'   => __( 'OK', 'sdaweb-channels-for-youtube' ),
+            /* translators: %s: time ago */
+            'message' => sprintf( __( 'Last successful request %s ago.', 'sdaweb-channels-for-youtube' ), human_time_diff( $ok, time() ) ),
+            'hint'    => '',
+        );
     }
 
     /**
@@ -108,15 +201,26 @@ class SDAWCHFO_API {
             return self::get_channel_info( $m[1] );
         }
 
-        // youtube.com/@handle
-        if ( preg_match( '#youtube\.com/@([a-zA-Z0-9_.-]+)#', $input, $m ) ) {
+        // youtube.com/@handle (handles may contain non-Latin letters).
+        if ( preg_match( '#youtube\.com/@([\p{L}\p{N}_.-]+)#u', $input, $m ) ) {
             return self::get_channel_by_handle( $m[1] );
         }
 
-        // youtube.com/c/customname or youtube.com/user/username (legacy)
-        if ( preg_match( '#youtube\.com/(?:c|user)/([a-zA-Z0-9_.-]+)#', $input, $m ) ) {
-            // Try searching by handle first.
-            return self::get_channel_by_handle( $m[1] );
+        // youtube.com/user/username — a legacy username is not a handle; the API
+        // has its own lookup for it (1.6.0). It used to be queried as @username,
+        // which found nothing or, worse, a different channel.
+        if ( preg_match( '#youtube\.com/user/([a-zA-Z0-9_.-]+)#', $input, $m ) ) {
+            return self::get_channel_by_username( $m[1] );
+        }
+
+        // youtube.com/c/customname — a custom URL has no API lookup. Most channels
+        // kept the same word as their handle, so try that and say so if it fails.
+        if ( preg_match( '#youtube\.com/c/([\p{L}\p{N}_.-]+)#u', $input, $m ) ) {
+            $result = self::get_channel_by_handle( $m[1] );
+            if ( is_wp_error( $result ) && 'sdawchfo_channel_not_found' === $result->get_error_code() ) {
+                return new WP_Error( 'sdawchfo_channel_not_found', __( 'Custom /c/ URLs cannot be looked up directly. Open the channel on YouTube and paste its @handle or its channel ID (starts with UC) instead.', 'sdaweb-channels-for-youtube' ) );
+            }
+            return $result;
         }
 
         // Direct channel ID (UC + 22 chars).
@@ -125,7 +229,7 @@ class SDAWCHFO_API {
         }
 
         // Raw handle: @handle or just handle
-        if ( preg_match( '/^@?([a-zA-Z0-9_.-]+)$/', $input, $m ) ) {
+        if ( preg_match( '/^@?([\p{L}\p{N}_.-]+)$/u', $input, $m ) ) {
             return self::get_channel_by_handle( $m[1] );
         }
 
@@ -170,6 +274,31 @@ class SDAWCHFO_API {
         if ( empty( $result['items'] ) ) {
             /* translators: %s: YouTube handle */
             return new WP_Error( 'sdawchfo_channel_not_found', sprintf( __( 'Channel not found for handle: @%s', 'sdaweb-channels-for-youtube' ), $handle ) );
+        }
+
+        return self::normalize_channel_data( $result['items'][0] );
+    }
+
+    /**
+     * Fetch channel info by legacy YouTube username (youtube.com/user/NAME).
+     *
+     * @since 1.6.0
+     * @param string $username The legacy username.
+     * @return array|WP_Error
+     */
+    public static function get_channel_by_username( $username ) {
+        $result = self::request( 'channels', array(
+            'part'        => 'snippet,contentDetails,brandingSettings,statistics',
+            'forUsername' => $username,
+        ) );
+
+        if ( is_wp_error( $result ) ) {
+            return $result;
+        }
+
+        if ( empty( $result['items'] ) ) {
+            /* translators: %s: legacy YouTube username */
+            return new WP_Error( 'sdawchfo_channel_not_found', sprintf( __( 'No channel found for the username "%s". Try the channel’s @handle or its channel ID instead.', 'sdaweb-channels-for-youtube' ), $username ) );
         }
 
         return self::normalize_channel_data( $result['items'][0] );
@@ -333,7 +462,7 @@ class SDAWCHFO_API {
 
         foreach ( $chunks as $chunk ) {
             $result = self::request( 'videos', array(
-                'part' => 'snippet,contentDetails,statistics,player,liveStreamingDetails',
+                'part' => 'snippet,contentDetails,statistics,liveStreamingDetails',
                 'id'   => implode( ',', $chunk ),
             ) );
 
@@ -364,7 +493,6 @@ class SDAWCHFO_API {
         $snippet  = $item['snippet'] ?? array();
         $content  = $item['contentDetails'] ?? array();
         $stats    = $item['statistics'] ?? array();
-        $player   = $item['player'] ?? array();
         $live     = $item['liveStreamingDetails'] ?? array();
 
         $duration_iso = $content['duration'] ?? 'PT0S';
@@ -409,7 +537,7 @@ class SDAWCHFO_API {
             'actual_start_at'  => isset( $live['actualStartTime'] ) ? gmdate( 'Y-m-d H:i:s', strtotime( $live['actualStartTime'] ) ) : null,
             'concurrent_viewers' => (int) ( $live['concurrentViewers'] ?? 0 ),
             'definition'       => $content['definition'] ?? 'hd',
-            'embed_html'       => $player['embedHtml'] ?? '',
+            'embed_html'       => '',
         );
     }
 
@@ -431,12 +559,16 @@ class SDAWCHFO_API {
 
         $response = wp_remote_get( $url, array( 'timeout' => 10 ) );
 
+        // A failed feed is remembered for 5 minutes (1.6.0). Without that, an RSS
+        // outage made every live-check tick wait up to 10 s per channel again.
         if ( is_wp_error( $response ) || wp_remote_retrieve_response_code( $response ) !== 200 ) {
+            set_transient( $cache_key, array(), 300 );
             return array();
         }
 
         $body = wp_remote_retrieve_body( $response );
         if ( empty( $body ) ) {
+            set_transient( $cache_key, array(), 300 );
             return array();
         }
 
@@ -446,6 +578,7 @@ class SDAWCHFO_API {
         libxml_use_internal_errors( $prev );
 
         if ( ! $xml ) {
+            set_transient( $cache_key, array(), 300 );
             return array();
         }
 

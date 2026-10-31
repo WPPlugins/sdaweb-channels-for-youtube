@@ -191,17 +191,49 @@
         });
     }
 
-    // Toggle API key visibility (type=password masks the key in every browser;
-    // Firefox ignores CSS text-security, so we flip the input type instead).
+    // The eye button. The saved key is never printed into the page (1.6.0), so
+    // with an empty field the eye fetches it on request and shows it; clicking
+    // again empties the field (= "keep the saved key") and masks it. While a
+    // new key is being typed the eye simply flips the field between masked
+    // and plain text (Firefox ignores CSS text-security, hence the type flip).
     $(document).on('click', '.sdawchfo-toggle-key-btn', function() {
+        var $btn   = $(this);
         var $input = $('#sdawchfo_api_key');
-        var $icon  = $(this).find('.dashicons');
-        if ($input.attr('type') === 'password') {
+        var $icon  = $btn.find('.dashicons');
+        function show() {
             $input.attr('type', 'text');
             $icon.removeClass('dashicons-visibility').addClass('dashicons-hidden');
-        } else {
+        }
+        function hide() {
             $input.attr('type', 'password');
             $icon.removeClass('dashicons-hidden').addClass('dashicons-visibility');
+        }
+        if ($input.data('revealed')) {
+            // Showing the saved key: go back to "nothing typed, keep the key".
+            $input.val('').removeData('revealed');
+            hide();
+            return;
+        }
+        if ($input.val() === '' && String($input.data('has-key')) === '1') {
+            $btn.prop('disabled', true);
+            $.post(sdawchfoAdmin.ajaxUrl, {
+                action: 'sdawchfo_reveal_api_key',
+                nonce: sdawchfoAdmin.nonce
+            }, function(response) {
+                $btn.prop('disabled', false);
+                if (response.success && response.data && response.data.key) {
+                    $input.val(response.data.key).data('revealed', true);
+                    show();
+                }
+            }).fail(function() {
+                $btn.prop('disabled', false);
+            });
+            return;
+        }
+        if ($input.attr('type') === 'password') {
+            show();
+        } else {
+            hide();
         }
     });
 
@@ -235,26 +267,33 @@
 
     var $builder = $('#sdawchfo-builder');
     if ($builder.length) {
-        var defaults = {
-            layout: 'grid', columns: '3',
+        // What each shortcode falls back to when an attribute is omitted. The
+        // Default Layout / Default Video Count settings are the site-wide
+        // defaults; [sdawchfo_live] has its own, smaller set (1.6.0).
+        var siteDefaults = {
+            layout: (sdawchfoAdmin && sdawchfoAdmin.defaultLayout) || 'grid',
+            columns: '3',
             count: String((sdawchfoAdmin && sdawchfoAdmin.defaultCount) || 50),
             sort: 'recent',
             player: 'auto', pagination: 'none', per_page: '12',
-            show_stats: true, show_duration: true, show_channel: false
+            show_stats: true, show_duration: true, show_channel: false,
+            show_description: false, exclude_shorts: false
         };
+        var liveDefaults = {
+            layout: 'grid', columns: '3', count: '12', sort: 'recent',
+            player: 'link', pagination: 'none', per_page: '12',
+            show_stats: true, show_duration: false, show_channel: true,
+            show_description: false, exclude_shorts: false
+        };
+        // Options the live shortcode does not have.
+        var liveUnsupported = ['#sdawchfo-b-layout', '#sdawchfo-b-sort', '#sdawchfo-b-pagination', '#sdawchfo-b-count', '#sdawchfo-b-exclude-shorts'];
 
-        var layoutDescs = {
-            grid: 'Videos displayed in a responsive multi-column grid.',
-            tabs: 'Each channel gets its own tab. Click tabs to switch.',
-            slider: 'Horizontal carousel. Scroll or use arrows to browse.'
-        };
+        var layoutDescs = (sdawchfoAdmin.i18n && sdawchfoAdmin.i18n.layoutDescs) || {};
+        var playerDescs = (sdawchfoAdmin.i18n && sdawchfoAdmin.i18n.playerDescs) || {};
 
-        var playerDescs = {
-            auto: 'Adapts to screen size: lightbox on desktop and tablet, inline on mobile phones. Best for mixed audiences.',
-            lightbox: 'Always opens a fullscreen overlay. Navigate between videos with arrows. Best for desktop-heavy audiences.',
-            inline: 'Always plays inside the card. Tap the expand icon for fullscreen. Best for mobile-heavy audiences.',
-            link: 'Opens the video on YouTube in a new tab. No on-site playback.'
-        };
+        function defaultsFor(type) {
+            return type === 'sdawchfo_live' ? liveDefaults : siteDefaults;
+        }
 
         function updateDescs() {
             var layout = $('#sdawchfo-b-layout').val();
@@ -269,16 +308,14 @@
 
         function buildShortcode() {
             var type = getActiveType();
+            var defaults = defaultsFor(type);
+            var isLive = type === 'sdawchfo_live';
             var parts = [];
 
-            // Channel identifier
+            // Channel identifier — the channel ID never changes, a handle can (1.6.0).
             if (type === 'sdawchfo_channel') {
-                var $opt = $('#sdawchfo-b-channel option:selected');
-                var handle = $opt.data('handle');
-                var chId = $opt.val();
-                if (handle) {
-                    parts.push('handle="' + handle.replace(/^@/, '') + '"');
-                } else if (chId) {
+                var chId = $('#sdawchfo-b-channel option:selected').val();
+                if (chId) {
                     parts.push('id="' + chId + '"');
                 }
             } else if (type === 'sdawchfo_channels' || type === 'sdawchfo_live') {
@@ -294,38 +331,44 @@
                 }
             }
 
-            // Only include non-default values
+            // Only include values that differ from what the shortcode would use anyway.
             var layout = $('#sdawchfo-b-layout').val();
-            if (layout !== defaults.layout) parts.push('layout="' + layout + '"');
+            if (!isLive && layout !== defaults.layout) parts.push('layout="' + layout + '"');
 
             var columns = $('#sdawchfo-b-columns').val();
             if (columns !== defaults.columns) parts.push('columns="' + columns + '"');
 
             var count = $('#sdawchfo-b-count').val();
-            if (count !== defaults.count) parts.push('count="' + count + '"');
+            if (!isLive && count !== defaults.count) parts.push('count="' + count + '"');
 
             var sort = $('#sdawchfo-b-sort').val();
-            if (sort !== defaults.sort) parts.push('sort="' + sort + '"');
+            if (!isLive && sort !== defaults.sort) parts.push('sort="' + sort + '"');
 
             var player = $('#sdawchfo-b-player').val();
             if (player !== defaults.player) parts.push('player="' + player + '"');
 
             var pagination = $('#sdawchfo-b-pagination').val();
-            if (pagination !== defaults.pagination) parts.push('pagination="' + pagination + '"');
+            if (!isLive && pagination !== defaults.pagination) parts.push('pagination="' + pagination + '"');
 
-            if (pagination === 'loadmore') {
+            if (!isLive && pagination === 'loadmore') {
                 var perPage = $('#sdawchfo-b-per-page').val();
                 if (perPage !== defaults.per_page) parts.push('per_page="' + perPage + '"');
             }
 
             var stats = $('#sdawchfo-b-stats').is(':checked');
-            if (stats !== defaults.show_stats) parts.push('show_stats="false"');
+            if (stats !== defaults.show_stats) parts.push('show_stats="' + (stats ? 'true' : 'false') + '"');
 
             var duration = $('#sdawchfo-b-duration').is(':checked');
-            if (duration !== defaults.show_duration) parts.push('show_duration="false"');
+            if (duration !== defaults.show_duration) parts.push('show_duration="' + (duration ? 'true' : 'false') + '"');
 
             var showCh = $('#sdawchfo-b-show-channel').is(':checked');
-            if (showCh !== defaults.show_channel) parts.push('show_channel="true"');
+            if (showCh !== defaults.show_channel) parts.push('show_channel="' + (showCh ? 'true' : 'false') + '"');
+
+            var showDesc = $('#sdawchfo-b-show-description').is(':checked');
+            if (showDesc !== defaults.show_description) parts.push('show_description="' + (showDesc ? 'true' : 'false') + '"');
+
+            var noShorts = $('#sdawchfo-b-exclude-shorts').is(':checked');
+            if (!isLive && noShorts !== defaults.exclude_shorts) parts.push('exclude_shorts="' + (noShorts ? 'true' : 'false') + '"');
 
             var shortcode = '[' + type;
             if (parts.length) {
@@ -342,24 +385,30 @@
             $(this).addClass('sdawchfo-active');
 
             var type = $(this).data('type');
+            var d = defaultsFor(type);
+            // Reset the form to the defaults of the chosen type so the preview
+            // starts from what the shortcode does on its own.
+            $('#sdawchfo-b-layout').val(type === 'sdawchfo_channels' ? 'tabs' : d.layout);
+            $('#sdawchfo-b-player').val(d.player);
+            $('#sdawchfo-b-stats').prop('checked', d.show_stats);
+            $('#sdawchfo-b-duration').prop('checked', d.show_duration);
+            $('#sdawchfo-b-show-channel').prop('checked', d.show_channel);
+            $('#sdawchfo-b-show-description').prop('checked', d.show_description);
+            $('#sdawchfo-b-exclude-shorts').prop('checked', d.exclude_shorts);
             if (type === 'sdawchfo_channel') {
                 $('.sdawchfo-opt-single-channel').show();
                 $('.sdawchfo-opt-multi-channel').hide();
-                $('#sdawchfo-b-layout').val('grid');
-            } else if (type === 'sdawchfo_channels') {
+            } else if (type === 'sdawchfo_channels' || type === 'sdawchfo_live') {
                 $('.sdawchfo-opt-single-channel').hide();
                 $('.sdawchfo-opt-multi-channel').show();
-                $('#sdawchfo-b-layout').val('tabs');
-            } else if (type === 'sdawchfo_live') {
-                $('.sdawchfo-opt-single-channel').hide();
-                $('.sdawchfo-opt-multi-channel').show();
-                $('#sdawchfo-b-layout').val('grid');
-                $('#sdawchfo-b-player').val('link');
             } else {
                 $('.sdawchfo-opt-single-channel').hide();
                 $('.sdawchfo-opt-multi-channel').hide();
-                $('#sdawchfo-b-layout').val('grid');
             }
+            // The live shortcode has no layout/sort/pagination/count/shorts options.
+            liveUnsupported.forEach(function(sel) {
+                $(sel).closest('.sdawchfo-opt-row, .sdawchfo-check-label').toggle(type !== 'sdawchfo_live');
+            });
 
             updateDescs();
             buildShortcode();

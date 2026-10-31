@@ -272,6 +272,13 @@ class SDAWCHFO_REST_API {
             $html .= ob_get_clean();
         }
 
+        // embed_html was stored but never used and is no longer fetched (1.6.0).
+        foreach ( $videos as $video ) {
+            if ( is_object( $video ) && isset( $video->embed_html ) ) {
+                unset( $video->embed_html );
+            }
+        }
+
         $payload = array(
             'videos'   => $videos,
             'html'     => $html,

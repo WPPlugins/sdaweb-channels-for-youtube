@@ -100,17 +100,29 @@ class SDAWCHFO_Video_Manager {
 
     /**
      * Insert or update a video in the DB.
+     *
+     * @param array     $video    Normalised video data from SDAWCHFO_API.
+     * @param bool|null $changed  Set to true when the row was inserted or a stored
+     *                            value actually differs, false when nothing shown
+     *                            to visitors changed (1.6.0). The live check used
+     *                            to treat every call as a change and emptied the
+     *                            rendering cache on every tick.
+     * @param bool|null $inserted Set to true when the video was new to the database.
+     * @return bool Whether the write succeeded.
      */
-    public static function upsert_video( $video ) {
+    public static function upsert_video( $video, &$changed = null, &$inserted = null ) {
         global $wpdb;
-        $table = esc_sql( SDAWCHFO_DB::videos_table() );
+        $table    = esc_sql( SDAWCHFO_DB::videos_table() );
+        $changed  = false;
+        $inserted = false;
 
         // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-        $existing = $wpdb->get_var( $wpdb->prepare(
-            "SELECT id FROM {$table} WHERE video_id = %s",
+        $existing_row = $wpdb->get_row( $wpdb->prepare(
+            "SELECT * FROM {$table} WHERE video_id = %s",
             $video['video_id']
-        ) );
+        ), ARRAY_A );
         // phpcs:enable
+        $existing = ( is_array( $existing_row ) && ! empty( $existing_row['id'] ) ) ? (int) $existing_row['id'] : 0;
 
         $data = array(
             'video_id'         => $video['video_id'],
@@ -144,12 +156,69 @@ class SDAWCHFO_Video_Manager {
         }
 
         if ( $existing ) {
+            foreach ( $data as $column => $value ) {
+                if ( 'fetched_at' === $column ) {
+                    continue;
+                }
+                $stored = isset( $existing_row[ $column ] ) ? $existing_row[ $column ] : null;
+                if ( (string) $stored !== (string) $value ) {
+                    $changed = true;
+                    break;
+                }
+            }
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
             return $wpdb->update( $table, $data, array( 'id' => $existing ) ) !== false;
         }
 
+        $changed  = true;
+        $inserted = true;
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
         return $wpdb->insert( $table, $data ) !== false;
+    }
+
+    /**
+     * Of the given video IDs, those that are stored, are not live or upcoming and
+     * were published more than 48 hours ago — their live state cannot change any
+     * more, so the live check need not ask YouTube about them (1.6.0).
+     *
+     * @since 1.6.0
+     * @param string[] $video_ids Candidate IDs.
+     * @return string[] The settled subset.
+     */
+    public static function get_settled_video_ids( array $video_ids ) {
+        global $wpdb;
+        $video_ids = array_values( array_unique( array_filter( array_map( 'strval', $video_ids ) ) ) );
+        if ( empty( $video_ids ) ) {
+            return array();
+        }
+        $table        = esc_sql( SDAWCHFO_DB::videos_table() );
+        $placeholders = implode( ',', array_fill( 0, count( $video_ids ), '%s' ) );
+        // The age is a fixed placeholder so the query always carries one the
+        // checker can see; the IN (…) list is generated like purge_stale_videos().
+        $params = array_merge( array( 48 ), $video_ids );
+        // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared
+        $settled = $wpdb->get_col( $wpdb->prepare(
+            "SELECT video_id FROM {$table} WHERE live_status = 'none' AND published_at < DATE_SUB(UTC_TIMESTAMP(), INTERVAL %d HOUR) AND video_id IN ($placeholders)",
+            $params
+        ) );
+        // phpcs:enable
+        return is_array( $settled ) ? $settled : array();
+    }
+
+    /**
+     * Set the Shorts flag of specific rows from an authoritative Shorts list (1.6.0).
+     *
+     * @since 1.6.0
+     * @param string[] $video_ids  Rows to update.
+     * @param string[] $shorts_ids The channel's Shorts video IDs.
+     */
+    public static function mark_shorts( array $video_ids, array $shorts_ids ) {
+        global $wpdb;
+        $lookup = array_flip( $shorts_ids );
+        foreach ( $video_ids as $video_id ) {
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+            $wpdb->update( SDAWCHFO_DB::videos_table(), array( 'is_short' => isset( $lookup[ $video_id ] ) ? 1 : 0 ), array( 'video_id' => $video_id ), array( '%d' ), array( '%s' ) );
+        }
     }
 
     /**

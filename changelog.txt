@@ -2,6 +2,27 @@
 
 Full version history for SDAweb Channels for YouTube. The most recent releases are also listed in readme.txt.
 
+= 1.6.0 =
+* New: Hide YouTube Shorts with `exclude_shorts="true"` on `[sdawchfo_channel]`, `[sdawchfo_channels]` and `[sdawchfo_feed]`, an "Exclude Shorts" switch in the block and a checkbox in the Shortcode Builder. Requested on the support forum.
+* New: The Dashboard shows the health of the YouTube connection (last successful call, last error explained in plain language), the plugin's own screens warn when the API has started failing, and Tools → Site Health gets a test and an info section.
+* New: Three more editable visitor texts: the screen-reader announcement after Load More and the Mute/Unmute button labels (they stayed English on translated sites), plus the "Watch on YouTube" link label.
+* New: Settings and Channels links on the Plugins screen; CSS variables for dark themes; a `sdawchfo_refresh_channel_failed` action for developers.
+* Improved: Live detection on sites with more than three channels — the live check silently dropped the RSS data of the fourth channel onwards; it now skips videos that cannot change any more and asks YouTube about the rest in batches.
+* Improved: Cache invalidation now works with Redis and Memcached object caches (new videos and settings changes used to stay invisible there for up to five minutes), and the live check no longer empties the rendering cache every five minutes when nothing changed.
+* Improved: Channel name, avatar and subscriber count are refreshed once a day by the scheduled job, and a new upload discovered by the live check gets its Shorts flag from the channel's Shorts list right away.
+* Improved: Thumbnails use native lazy loading with responsive sizes and priority for the first card; they now show without JavaScript and in the block editor preview. Grid columns follow the width of their container, not only the screen.
+* Improved: Block editor — styled, non-clickable preview; "Layout" has a "Site default" choice so the Default Layout setting applies to blocks; video count up to 100 with reset; "Show Description" and "Exclude Shorts" toggles.
+* Improved: Shortcode Builder — correct defaults per shortcode type (the live shortcode no longer gets attributes it ignores), uses the permanent channel id instead of the handle, new "Show description" and "Exclude Shorts" boxes, translatable descriptions.
+* Improved: Accessibility — tabs follow the keyboard pattern (arrow keys, Home/End), the lightbox is named after the current video, script-driven scrolling respects "reduce motion", inline players have a title.
+* Improved: Play links carry the real YouTube URL, so Ctrl/Cmd-click, middle-click and "open in new tab" work and the video is reachable without JavaScript. Editors see a note when a shortcode names a channel that does not exist.
+* Improved: The API key is no longer printed into the settings page; the field shows a masked hint. Leave it empty to keep the key or tick "Remove the saved key".
+* Fix: "Hide play button" survived an export/import; Broadcast Boost settings are exported too; colour and label changes saved for the very first time took up to a day to appear; the "Channel Name Truncation" row was visible when it should be hidden.
+* Fix: `count="0"` or `per_page="0"` no longer break a feed; import on hosts without direct filesystem access gives a clear message; Broadcast Boost refuses impossible times; Dashboard "Last refresh" times are read as UTC like the Channels list.
+* Fix: Legacy `youtube.com/user/NAME` URLs are looked up by username, `/c/` URLs get a clear hint, handles with non-Latin letters are accepted; counts round correctly (999,950 showed as "1000K") and use the site's decimal separator; screen readers hear the number of videos actually added.
+* Fix: Multisite — network activation sets up every site and uninstall cleans every site; a failing YouTube RSS feed is not retried for five minutes; a channel's error message is cleared after a successful refresh; status words are translatable.
+* Removed: the unused "refresh all" AJAX handler and the YouTube player part of API requests.
+* Note: Blocks that used the default Grid layout now follow the Default Layout setting; if that setting is Tabs or Slider, set the block's Layout to Grid explicitly to keep the old look.
+
 = 1.5.21 =
 * Fix: On phones, the round close button in the lightbox sat partly above and outside the video frame, on the dark sheet background, so it looked cut off. It now sits fully inside the top-right corner of the video. Desktop and tablet are unchanged.
 * Fix: On small phones held in landscape, the same close button was pushed above the top of the screen and could not be tapped. It now stays inside the video frame there too.

@@ -377,7 +377,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     </tr>
 
     <!-- Avatar Label Truncation (shown when Avatar Strip is selected) -->
-    <tr class="sdawchfo-avatar-label-dir-row"<?php echo esc_attr( $desktop_nav !== 'avatars' ? ' style="display:none"' : '' ); ?>>
+    <tr class="sdawchfo-avatar-label-dir-row"<?php if ( 'avatars' !== $desktop_nav ) { echo ' style="display:none"'; } ?>>
         <th scope="row"><?php esc_html_e( 'Channel Name Truncation', 'sdaweb-channels-for-youtube' ); ?></th>
         <td>
             <p class="description" style="margin-bottom:10px;">

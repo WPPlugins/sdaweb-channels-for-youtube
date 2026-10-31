@@ -10,9 +10,12 @@ if ( ! defined( 'ABSPATH' ) ) {
             <label for="sdawchfo_api_key"><?php esc_html_e( 'YouTube API Key', 'sdaweb-channels-for-youtube' ); ?></label>
         </th>
         <td>
+            <?php $sdawchfo_masked_key = SDAWCHFO_Admin::masked_api_key(); ?>
             <input type="password" name="sdawchfo_api_key" id="sdawchfo_api_key"
-                   value="<?php echo esc_attr( get_option( 'sdawchfo_api_key', '' ) ); ?>"
-                   class="regular-text sdawchfo-api-key-input" autocomplete="off" />
+                   value=""
+                   placeholder="<?php echo esc_attr( '' !== $sdawchfo_masked_key ? $sdawchfo_masked_key : __( 'Paste your YouTube Data API v3 key', 'sdaweb-channels-for-youtube' ) ); ?>"
+                   class="regular-text sdawchfo-api-key-input" autocomplete="new-password"
+                   data-has-key="<?php echo esc_attr( '' !== $sdawchfo_masked_key ? '1' : '0' ); ?>" />
             <button type="button" class="button sdawchfo-toggle-key-btn" aria-label="<?php esc_attr_e( 'Show/hide API key', 'sdaweb-channels-for-youtube' ); ?>">
                 <span class="dashicons dashicons-visibility"></span>
             </button>
@@ -20,6 +23,15 @@ if ( ! defined( 'ABSPATH' ) ) {
                 <?php esc_html_e( 'Test Connection', 'sdaweb-channels-for-youtube' ); ?>
             </button>
             <span class="sdawchfo-test-result"></span>
+            <?php if ( '' !== $sdawchfo_masked_key ) : ?>
+                <p class="description">
+                    <?php esc_html_e( 'A key is saved (the field shows its last four characters). Click the eye to show the whole key, leave the field empty to keep it, paste a new key to replace it, or tick the box below to remove it.', 'sdaweb-channels-for-youtube' ); ?>
+                </p>
+                <label>
+                    <input type="checkbox" name="sdawchfo_api_key_remove" value="1" />
+                    <?php esc_html_e( 'Remove the saved key', 'sdaweb-channels-for-youtube' ); ?>
+                </label>
+            <?php endif; ?>
             <p class="description">
                 <?php
                 printf(
@@ -42,7 +54,7 @@ if ( ! defined( 'ABSPATH' ) ) {
         <td>
             <select name="sdawchfo_default_count" id="sdawchfo_default_count">
                 <?php
-                $current = (int) get_option( 'sdawchfo_default_count', 12 );
+                $current = (int) get_option( 'sdawchfo_default_count', 50 );
                 foreach ( array( 6, 12, 24, 50, 100 ) as $val ) :
                 ?>
                     <option value="<?php echo esc_attr( $val ); ?>" <?php selected( $current, $val ); ?>>

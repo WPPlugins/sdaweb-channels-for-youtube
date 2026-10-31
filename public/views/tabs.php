@@ -21,7 +21,9 @@ if ( empty( $channels ) ) {
     return;
 }
 
-$tab_id      = 'sdawchfo-tabs-' . wp_rand( 1000, 9999 );
+// A stable id per shortcode instance (1.6.0) — it used to be random on every
+// cache rebuild, so "remember the last tab" broke within minutes.
+$tab_id      = 'sdawchfo-tabs-' . ( ! empty( $data['instance'] ) ? preg_replace( '/[^a-z0-9]/', '', (string) $data['instance'] ) : wp_rand( 1000, 9999 ) );
 $columns     = isset( $atts['columns'] ) ? (int) $atts['columns'] : 3;
 $player      = isset( $atts['player'] ) ? $atts['player'] : 'lightbox';
 $desktop_nav = sdawchfo_style( 'desktop_nav' );
@@ -37,10 +39,12 @@ $desktop_nav = sdawchfo_style( 'desktop_nav' );
             $active = $i === 0 ? ' sdawchfo-tab-active' : '';
             $label  = ! empty( $ch->custom_label ) ? $ch->custom_label : $ch->title;
         ?>
-            <button class="sdawchfo-tab-btn<?php echo esc_attr( $active ); ?>"
+            <button type="button" class="sdawchfo-tab-btn<?php echo esc_attr( $active ); ?>"
                     role="tab"
+                    id="<?php echo esc_attr( $tab_id . '-tab-' . $i ); ?>"
                     aria-selected="<?php echo esc_attr( $i === 0 ? 'true' : 'false' ); ?>"
                     aria-controls="<?php echo esc_attr( $tab_id . '-panel-' . $i ); ?>"
+                    tabindex="<?php echo esc_attr( $i === 0 ? '0' : '-1' ); ?>"
                     data-tab="<?php echo esc_attr( $i ); ?>">
                 <?php if ( ! empty( $ch->avatar_url ) ) : ?>
                     <img src="<?php echo esc_url( $ch->avatar_url ); ?>"
@@ -59,6 +63,8 @@ $desktop_nav = sdawchfo_style( 'desktop_nav' );
         <div class="sdawchfo-tab-panel<?php echo esc_attr( $hidden ? ' sdawchfo-tab-hidden' : '' ); ?>"
              id="<?php echo esc_attr( $tab_id . '-panel-' . $i ); ?>"
              role="tabpanel"
+             aria-labelledby="<?php echo esc_attr( $tab_id . '-tab-' . $i ); ?>"
+             tabindex="0"
              data-tab="<?php echo esc_attr( $i ); ?>"
              <?php echo $hidden ? 'hidden' : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Hardcoded boolean HTML attribute. ?>>
 

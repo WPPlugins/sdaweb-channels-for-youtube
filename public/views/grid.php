@@ -37,16 +37,21 @@ if ( empty( $videos ) ) {
     return;
 }
 ?>
+<div class="sdawchfo-grid-wrap">
 <div class="sdawchfo-grid" style="--sdawchfo-columns: <?php echo esc_attr( $columns ); ?>;" data-player="<?php echo esc_attr( $player ); ?>">
-    <?php foreach ( $videos as $video ) :
+    <?php foreach ( $videos as $card_index => $video ) :
         $card_data = array(
             'video'          => $video,
             'atts'           => $atts,
             'thumb_quality'  => $thumb_quality,
             'channels_map'   => $channels_map,
+            // The first card of a grid is usually above the fold: load its
+            // thumbnail eagerly and with priority (1.6.0).
+            'eager'          => 0 === $card_index,
         );
         SDAWCHFO_Shortcodes::render_template( 'video-card', $card_data );
     endforeach; ?>
+</div>
 </div>
 
 <?php if ( $pagination === 'loadmore' ) :
@@ -65,7 +70,7 @@ if ( empty( $videos ) ) {
         : '';
 ?>
     <div class="sdawchfo-load-more-wrap">
-        <button class="sdawchfo-load-more-btn" data-offset="<?php echo esc_attr( count( $videos ) ); ?>"
+        <button type="button" class="sdawchfo-load-more-btn" data-offset="<?php echo esc_attr( count( $videos ) ); ?>"
                 data-channel="<?php echo esc_attr( isset( $atts['channel'] ) ? $atts['channel']->channel_id : '' ); ?>"
                 data-channel-ids="<?php echo esc_attr( $lm_channel_ids ); ?>"
                 data-count="<?php echo esc_attr( $per_page ); ?>"

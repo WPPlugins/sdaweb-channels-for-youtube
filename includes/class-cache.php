@@ -275,6 +275,7 @@ class SDAWCHFO_Cache {
 
         $succeeded = 0;
         foreach ( $stale_channels as $channel_meta ) {
+            self::maybe_refresh_channel_info( $channel_meta->channel_id );
             $result = self::refresh_channel( $channel_meta->channel_id );
             if ( ! is_wp_error( $result ) ) {
                 $succeeded++;
@@ -287,6 +288,27 @@ class SDAWCHFO_Cache {
         if ( $more_waiting && $succeeded > 0 && ! wp_next_scheduled( self::FOLLOWUP_HOOK ) ) {
             wp_schedule_single_event( time() + MINUTE_IN_SECONDS, self::FOLLOWUP_HOOK );
         }
+    }
+
+    /**
+     * Refresh a channel's title, avatar and subscriber count once a day from the
+     * scheduled path (1.6.0). Until now only a manual Refresh did this, so on
+     * sites nobody touched these stayed as they were the day the channel was added.
+     * Costs 1 quota unit per channel per day.
+     *
+     * @since 1.6.0
+     * @param string $yt_channel_id YouTube channel ID.
+     */
+    private static function maybe_refresh_channel_info( $yt_channel_id ) {
+        $channel = SDAWCHFO_Channel_Manager::get_channel_by_yt_id( $yt_channel_id );
+        if ( ! $channel || empty( $channel->id ) ) {
+            return;
+        }
+        $updated = isset( $channel->updated_at ) ? strtotime( $channel->updated_at . ' UTC' ) : 0;
+        if ( $updated && $updated > time() - 24 * HOUR_IN_SECONDS ) {
+            return;
+        }
+        SDAWCHFO_Channel_Manager::refresh_channel_info( $channel->id );
     }
 
     /**
@@ -307,20 +329,6 @@ class SDAWCHFO_Cache {
 
         // Fetch videos.
         return self::refresh_channel( $channel->channel_id );
-    }
-
-    /**
-     * Force-refresh all channels.
-     */
-    public static function force_refresh_all() {
-        $channels = SDAWCHFO_Channel_Manager::get_channels();
-        $results  = array();
-
-        foreach ( $channels as $ch ) {
-            $results[ $ch->channel_id ] = self::refresh_channel( $ch->channel_id );
-        }
-
-        return $results;
     }
 
     /**
@@ -356,6 +364,16 @@ class SDAWCHFO_Cache {
         if ( is_wp_error( $result ) ) {
             self::update_cache_meta( $yt_channel_id, 'error', $result->get_error_message() );
             self::note_refresh_outcome( $yt_channel_id, true );
+
+            /**
+             * Fires when a channel refresh fails. The cached videos are untouched.
+             *
+             * @since 1.6.0
+             * @param string   $yt_channel_id The YouTube channel ID.
+             * @param object   $channel       The channel row from the DB.
+             * @param WP_Error $error         What went wrong (code like sdawchfo_api_error_quotaExceeded).
+             */
+            do_action( 'sdawchfo_refresh_channel_failed', $yt_channel_id, $channel, $result );
             return $result;
         }
         self::note_refresh_outcome( $yt_channel_id, false );
@@ -395,6 +413,8 @@ class SDAWCHFO_Cache {
         $data = array( 'status' => $status );
         if ( $error ) {
             $data['error_message'] = $error;
+        } elseif ( 'ok' === $status ) {
+            $data['error_message'] = '';
         }
         if ( $last_fetch ) {
             $data['last_fetch'] = $last_fetch;
@@ -509,25 +529,59 @@ class SDAWCHFO_Cache {
             }
         }
 
-        // Order matters for the 50-ID cap below: live > playlist (most authoritative for
-        // new schedules) > rss > recent. Ensures newly-scheduled streams survive the slice.
-        $video_ids = array_unique( array_merge( $live_ids, $playlist_ids, $rss_ids, $recent_ids ) );
+        // Most authoritative first: live > playlist (new schedules) > rss > recent.
+        $video_ids = array_values( array_unique( array_merge( $live_ids, $playlist_ids, $rss_ids, $recent_ids ) ) );
         if ( empty( $video_ids ) ) {
             return;
         }
 
-        // Limit to 50 videos per check (one API call = 1 quota unit).
-        $video_ids = array_slice( $video_ids, 0, 50 );
+        // Videos that are stored, not live and older than two days cannot change
+        // state any more — leave them out before asking YouTube (1.6.0). The RSS
+        // feeds are mostly such videos, and with the old fixed cap of 50 IDs the
+        // feeds of the 4th channel onwards were silently thrown away every tick,
+        // so their new broadcasts were only noticed at the next full refresh.
+        // What remains is sent in chunks of 50 (1 quota unit each), capped at 150.
+        $settled   = SDAWCHFO_Video_Manager::get_settled_video_ids( $video_ids );
+        $video_ids = array_values( array_diff( $video_ids, $settled ) );
+        if ( empty( $video_ids ) ) {
+            return;
+        }
+        $video_ids = array_slice( $video_ids, 0, 150 );
 
         $videos = SDAWCHFO_API::get_video_details( $video_ids );
         if ( is_wp_error( $videos ) ) {
             return;
         }
 
-        $changed = false;
+        $changed      = false;
+        $new_by_chan  = array();
         foreach ( $videos as $video ) {
-            if ( SDAWCHFO_Video_Manager::upsert_video( $video ) ) {
-                $changed = true;
+            $row_changed  = false;
+            $row_inserted = false;
+            if ( SDAWCHFO_Video_Manager::upsert_video( $video, $row_changed, $row_inserted ) ) {
+                if ( $row_changed ) {
+                    $changed = true;
+                }
+                if ( $row_inserted && ! empty( $video['channel_id'] ) ) {
+                    $new_by_chan[ $video['channel_id'] ][] = $video['video_id'];
+                }
+            }
+        }
+
+        // A video first seen by the live check has no authoritative Shorts flag
+        // yet (that comes from the channel's Shorts playlist during a full
+        // refresh). Look it up now for the channels concerned — 1 unit each, and
+        // only on the rare tick that discovers something new (1.6.0). Before, a
+        // new upload of 3 minutes or less wore a "Short" badge until the next
+        // scheduled refresh, hours later.
+        foreach ( $new_by_chan as $yt_channel_id => $new_ids ) {
+            $channel = SDAWCHFO_Channel_Manager::get_channel_by_yt_id( $yt_channel_id );
+            if ( ! $channel || empty( $channel->uploads_playlist_id ) ) {
+                continue;
+            }
+            $shorts = SDAWCHFO_API::get_shorts_video_ids( $channel->uploads_playlist_id, 50 );
+            if ( ! is_wp_error( $shorts ) ) {
+                SDAWCHFO_Video_Manager::mark_shorts( $new_ids, $shorts );
             }
         }
 
@@ -537,21 +591,34 @@ class SDAWCHFO_Cache {
     }
 
     /**
-     * Clear rendering caches: shortcode-output transients and the inline-CSS transient.
+     * Invalidate the rendering caches: every shortcode-output transient and the
+     * inline-CSS transient.
+     *
+     * Since 1.6.0 the shortcode transients are not deleted but outdated: their
+     * keys include a version stamp (see cache_version()) and bumping it makes
+     * every existing entry unreachable. Deleting rows from wp_options with LIKE
+     * did nothing on sites with a persistent object cache (Redis, Memcached),
+     * where transients do not live in that table — settings changes and new
+     * videos stayed invisible there for up to five minutes. The stale entries
+     * expire by themselves within their 60–300 s lifetime.
      *
      * Deliberately does NOT touch the RSS feed cache (`sdawchfo_rss_*`) or the
      * live-check throttle marker (`sdawchfo_last_live_check`) — those are
-     * independent of rendered HTML, and re-fetching them on every settings
-     * save or refresh would waste network round-trips.
+     * independent of rendered HTML.
      */
     public static function clear_transients() {
-        global $wpdb;
-        // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-        // Bulk transient cleanup — no per-key API exists for wildcard deletion.
-        $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like( '_transient_sdawchfo_sc_' ) . '%' ) );
-        $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like( '_transient_timeout_sdawchfo_sc_' ) . '%' ) );
-        // phpcs:enable
+        update_option( 'sdawchfo_cache_ver', (string) time() . '.' . wp_rand( 100, 999 ), true );
         delete_transient( 'sdawchfo_inline_css' );
+    }
+
+    /**
+     * The current version stamp for rendered-output cache keys.
+     *
+     * @since 1.6.0
+     * @return string
+     */
+    public static function cache_version() {
+        return (string) get_option( 'sdawchfo_cache_ver', '0' );
     }
 
     /**

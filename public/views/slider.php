@@ -47,8 +47,8 @@ if ( empty( $videos ) ) {
             SDAWCHFO_Shortcodes::render_template( 'video-card', $card_data );
         endforeach; ?>
     </div>
-    <button class="sdawchfo-slider-prev" aria-label="<?php echo esc_attr( sdawchfo_label( 'previous_video' ) ); ?>">&#8249;</button>
-    <button class="sdawchfo-slider-next" aria-label="<?php echo esc_attr( sdawchfo_label( 'next_video' ) ); ?>">&#8250;</button>
+    <button type="button" class="sdawchfo-slider-prev" aria-label="<?php echo esc_attr( sdawchfo_label( 'previous_video' ) ); ?>">&#8249;</button>
+    <button type="button" class="sdawchfo-slider-next" aria-label="<?php echo esc_attr( sdawchfo_label( 'next_video' ) ); ?>">&#8250;</button>
 </div>
 
 <?php if ( in_array( $player, array( 'lightbox', 'inline', 'auto' ), true ) ) :

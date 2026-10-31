@@ -1711,3 +1711,21 @@
         width: 220px;
     }
 }
+/* Dashboard: YouTube API health card (1.6.0) */
+.sdawchfo-health-card .sdawchfo-stat-note {
+    display: block;
+    font-size: 12px;
+    color: #646970;
+    margin-top: 4px;
+    line-height: 1.4;
+}
+.sdawchfo-health-ok .sdawchfo-stat-number {
+    color: #00a32a;
+}
+.sdawchfo-health-error .sdawchfo-stat-number {
+    color: #d63638;
+}
+.sdawchfo-health-unknown .sdawchfo-stat-number,
+.sdawchfo-health-unconfigured .sdawchfo-stat-number {
+    color: #dba617;
+}

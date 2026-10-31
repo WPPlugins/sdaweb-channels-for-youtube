@@ -118,5 +118,8 @@ class SDAWCHFO_DB {
         delete_option( 'sdawchfo_styles' );
         delete_option( 'sdawchfo_boost' );
         delete_option( 'sdawchfo_ytc_migrated' );
+        delete_option( 'sdawchfo_cache_ver' );
+        delete_option( 'sdawchfo_api_last_ok' );
+        delete_option( 'sdawchfo_api_last_error' );
     }
 }

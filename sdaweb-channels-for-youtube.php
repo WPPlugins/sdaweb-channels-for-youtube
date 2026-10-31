@@ -2,7 +2,7 @@
 /**
  * Plugin Name: SDAweb Channels for YouTube
  * Description: Curate YouTube channels and display their videos on your site with grids, tabs, and lightbox playback.
- * Version:     1.5.21
+ * Version:     1.6.0
  * Author:      SDAweb - Rune Stake Stavdal, Vinjar Romsvik, Christer Andvik
  * Author URI:  https://sdaweb.no
  * License:     GPL-2.0-or-later
@@ -71,6 +71,10 @@ function sdawchfo_label( $key ) {
             'coming_up'      => __( 'Coming up', 'sdaweb-channels-for-youtube' ),
             /* translators: {count} is a placeholder that the plugin replaces with the current concurrent viewer count. Keep the literal token {count} in your translation. */
             'watching_now'   => __( '{count} watching now', 'sdaweb-channels-for-youtube' ),
+            /* translators: %d is replaced with the number of videos that were just loaded. */
+            'videos_loaded'  => __( '%d more videos loaded', 'sdaweb-channels-for-youtube' ),
+            'mute'           => __( 'Mute', 'sdaweb-channels-for-youtube' ),
+            'unmute'         => __( 'Unmute', 'sdaweb-channels-for-youtube' ),
         );
         $saved  = get_option( 'sdawchfo_labels', array() );
         $labels = array_merge( $defaults, array_filter( (array) $saved, function( $v ) { return '' !== $v; } ) );
@@ -128,11 +132,15 @@ function sdawchfo() {
  * Format large numbers (e.g. 1.2M, 45K).
  */
 function sdawchfo_format_count( $num ) {
-    if ( $num >= 1000000 ) {
-        return round( $num / 1000000, 1 ) . 'M';
-    }
+    $num = (float) $num;
     if ( $num >= 1000 ) {
-        return round( $num / 1000, 1 ) . 'K';
+        $k = round( $num / 1000, 1 );
+        // 999,950 used to come out as "1000K" (1.6.0); the decimal now follows the site locale (1,5K in Norwegian).
+        if ( $k >= 1000 ) {
+            $m = round( $num / 1000000, 1 );
+            return number_format_i18n( $m, floor( $m ) === $m ? 0 : 1 ) . 'M';
+        }
+        return number_format_i18n( $k, floor( $k ) === $k ? 0 : 1 ) . 'K';
     }
     return number_format_i18n( $num );
 }

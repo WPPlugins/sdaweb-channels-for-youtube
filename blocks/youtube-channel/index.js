@@ -10,11 +10,12 @@
     var ToggleControl     = components.ToggleControl;
     var CheckboxControl   = components.CheckboxControl;
     var Spinner           = components.Spinner;
+    var Disabled          = components.Disabled;
     var ServerSideRender  = serverSideRender;
-    var useSelect         = data.useSelect;
     var useState          = element.useState;
     var useEffect         = element.useEffect;
-    var adminDefaultCount = ( typeof sdawchfoBlockDefaults !== 'undefined' ) ? sdawchfoBlockDefaults.count : 50;
+    var adminDefaultCount  = ( typeof sdawchfoBlockDefaults !== 'undefined' ) ? sdawchfoBlockDefaults.count : 50;
+    var adminDefaultLayout = ( typeof sdawchfoBlockDefaults !== 'undefined' && sdawchfoBlockDefaults.layout ) ? sdawchfoBlockDefaults.layout : 'grid';
 
     registerBlockType( 'sdawchfo/youtube-channel', {
         edit: function( props ) {
@@ -75,8 +76,10 @@
                 el( PanelBody, { title: __( 'Layout', 'sdaweb-channels-for-youtube' ), initialOpen: false },
                     el( SelectControl, {
                         label: __( 'Layout', 'sdaweb-channels-for-youtube' ),
-                        value: attributes.layout,
+                        value: attributes.layout || '',
+                        help: attributes.layout ? '' : __( 'Using the Default Layout from the plugin settings', 'sdaweb-channels-for-youtube' ) + ' (' + adminDefaultLayout + ')',
                         options: [
+                            { label: __( 'Site default', 'sdaweb-channels-for-youtube' ), value: '' },
                             { label: __( 'Grid', 'sdaweb-channels-for-youtube' ), value: 'grid' },
                             { label: __( 'Tabs', 'sdaweb-channels-for-youtube' ), value: 'tabs' },
                             { label: __( 'Slider', 'sdaweb-channels-for-youtube' ), value: 'slider' },
@@ -94,9 +97,11 @@
                         label: __( 'Video Count', 'sdaweb-channels-for-youtube' ),
                         value: attributes.count || adminDefaultCount,
                         min: 1,
-                        max: 50,
-                        help: attributes.count === 0 ? __( 'Using site default', 'sdaweb-channels-for-youtube' ) : '',
-                        onChange: function( val ) { setAttributes( { count: val } ); }
+                        max: 100,
+                        allowReset: true,
+                        resetFallbackValue: 0,
+                        help: attributes.count === 0 ? __( 'Using site default', 'sdaweb-channels-for-youtube' ) + ' (' + adminDefaultCount + ')' : '',
+                        onChange: function( val ) { setAttributes( { count: val || 0 } ); }
                     } ),
                     el( SelectControl, {
                         label: __( 'Sort By', 'sdaweb-channels-for-youtube' ),
@@ -115,6 +120,11 @@
                         label: __( 'Show Channel Info', 'sdaweb-channels-for-youtube' ),
                         checked: attributes.showChannel,
                         onChange: function( val ) { setAttributes( { showChannel: val } ); }
+                    } ),
+                    el( ToggleControl, {
+                        label: __( 'Show Description', 'sdaweb-channels-for-youtube' ),
+                        checked: !! attributes.showDescription,
+                        onChange: function( val ) { setAttributes( { showDescription: val } ); }
                     } ),
                     el( ToggleControl, {
                         label: __( 'Show Stats', 'sdaweb-channels-for-youtube' ),
@@ -151,12 +161,21 @@
                         help: __( 'Show only live and upcoming streams.', 'sdaweb-channels-for-youtube' ),
                         checked: attributes.liveOnly,
                         onChange: function( val ) { setAttributes( { liveOnly: val } ); }
+                    } ),
+                    el( ToggleControl, {
+                        label: __( 'Exclude Shorts', 'sdaweb-channels-for-youtube' ),
+                        help: __( 'Hide YouTube Shorts from the list.', 'sdaweb-channels-for-youtube' ),
+                        checked: !! attributes.excludeShorts,
+                        onChange: function( val ) { setAttributes( { excludeShorts: val } ); }
                     } )
                 )
             );
 
+            // Disabled: the preview's play links and buttons must not react to
+            // clicks inside the editor (1.6.0).
             return el( 'div', blockProps,
                 inspectorControls,
+                el( Disabled, {},
                 el( ServerSideRender, {
                     block: 'sdawchfo/youtube-channel',
                     attributes: attributes,
@@ -175,7 +194,7 @@
                         el( 'p', { style: { fontSize: '12px' } }, __( 'Select channels in the block settings panel.', 'sdaweb-channels-for-youtube' ) )
                         );
                     }
-                } )
+                } ) )
             );
         },
 

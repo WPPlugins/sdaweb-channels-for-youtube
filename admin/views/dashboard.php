@@ -47,6 +47,12 @@ $channels      = SDAWCHFO_Channel_Manager::get_channels();
             <span class="sdawchfo-stat-number"><?php echo esc_html( $live_count ); ?></span>
             <span class="sdawchfo-stat-label"><?php esc_html_e( 'Live / Upcoming', 'sdaweb-channels-for-youtube' ); ?></span>
         </div>
+        <?php $sdawchfo_health = SDAWCHFO_API::get_health(); ?>
+        <div class="sdawchfo-stat-card sdawchfo-health-card sdawchfo-health-<?php echo esc_attr( $sdawchfo_health['state'] ); ?>">
+            <span class="sdawchfo-stat-number"><?php echo esc_html( $sdawchfo_health['label'] ); ?></span>
+            <span class="sdawchfo-stat-label"><?php esc_html_e( 'YouTube API', 'sdaweb-channels-for-youtube' ); ?></span>
+            <span class="sdawchfo-stat-note"><?php echo esc_html( $sdawchfo_health['message'] ); ?></span>
+        </div>
     </div>
 
     <?php if ( empty( $api_key ) || empty( $channels ) ) : ?>
@@ -148,7 +154,8 @@ $channels      = SDAWCHFO_Channel_Manager::get_channels();
                         <td>
                             <?php
                             if ( $meta && $meta->last_fetch ) {
-                                echo esc_html( human_time_diff( strtotime( $meta->last_fetch ), time() ) ) . ' ' . esc_html__( 'ago', 'sdaweb-channels-for-youtube' );
+                                // Stored as Y-m-d H:i:s UTC; tag the string so strtotime() never reads it as server-local.
+                                echo esc_html( human_time_diff( strtotime( $meta->last_fetch . ' UTC' ), time() ) ) . ' ' . esc_html__( 'ago', 'sdaweb-channels-for-youtube' );
                             } else {
                                 echo '<em>' . esc_html__( 'Never', 'sdaweb-channels-for-youtube' ) . '</em>';
                             }
@@ -157,9 +164,10 @@ $channels      = SDAWCHFO_Channel_Manager::get_channels();
                         <td>
                             <?php
                             if ( $meta && $meta->next_fetch ) {
-                                $next = strtotime( $meta->next_fetch );
+                                $next = strtotime( $meta->next_fetch . ' UTC' );
                                 if ( $next > time() ) {
-                                    echo esc_html__( 'in ', 'sdaweb-channels-for-youtube' ) . esc_html( human_time_diff( time(), $next ) );
+                                    /* translators: %s: a duration such as "3 hours" */
+                                    echo esc_html( sprintf( __( 'in %s', 'sdaweb-channels-for-youtube' ), human_time_diff( time(), $next ) ) );
                                 } else {
                                     echo '<em>' . esc_html__( 'Due now', 'sdaweb-channels-for-youtube' ) . '</em>';
                                 }
@@ -171,10 +179,10 @@ $channels      = SDAWCHFO_Channel_Manager::get_channels();
                         <td>
                             <?php if ( $meta ) : ?>
                                 <span class="sdawchfo-status sdawchfo-status-<?php echo esc_attr( $meta->status ); ?>">
-                                    <?php echo esc_html( $meta->status ); ?>
+                                    <?php echo esc_html( SDAWCHFO_Admin::status_label( $meta->status ) ); ?>
                                 </span>
                             <?php else : ?>
-                                <span class="sdawchfo-status sdawchfo-status-pending">pending</span>
+                                <span class="sdawchfo-status sdawchfo-status-pending"><?php echo esc_html( SDAWCHFO_Admin::status_label( 'pending' ) ); ?></span>
                             <?php endif; ?>
                         </td>
                     </tr>
@@ -340,7 +348,7 @@ $channels      = SDAWCHFO_Channel_Manager::get_channels();
                     <div class="sdawchfo-opt-toggles">
                         <label class="sdawchfo-check-label">
                             <input type="checkbox" id="sdawchfo-b-stats" checked />
-                            <?php esc_html_e( 'Show stats (views & likes)', 'sdaweb-channels-for-youtube' ); ?>
+                            <?php esc_html_e( 'Show stats (views & date)', 'sdaweb-channels-for-youtube' ); ?>
                         </label>
                         <label class="sdawchfo-check-label">
                             <input type="checkbox" id="sdawchfo-b-duration" checked />
@@ -349,6 +357,14 @@ $channels      = SDAWCHFO_Channel_Manager::get_channels();
                         <label class="sdawchfo-check-label">
                             <input type="checkbox" id="sdawchfo-b-show-channel" />
                             <?php esc_html_e( 'Show channel name', 'sdaweb-channels-for-youtube' ); ?>
+                        </label>
+                        <label class="sdawchfo-check-label">
+                            <input type="checkbox" id="sdawchfo-b-show-description" />
+                            <?php esc_html_e( 'Show description', 'sdaweb-channels-for-youtube' ); ?>
+                        </label>
+                        <label class="sdawchfo-check-label">
+                            <input type="checkbox" id="sdawchfo-b-exclude-shorts" />
+                            <?php esc_html_e( 'Exclude Shorts', 'sdaweb-channels-for-youtube' ); ?>
                         </label>
                     </div>
                 </div>
