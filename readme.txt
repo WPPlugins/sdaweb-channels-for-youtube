@@ -2,9 +2,9 @@
 Contributors: rstake, sdaweb
 Tags: youtube, video, channel, live stream, embed
 Requires at least: 6.2
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.6.0
+Stable tag: 1.6.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -222,6 +222,10 @@ The plugin uses YouTube's privacy-enhanced domain (youtube-nocookie.com) and no 
 
 The most recent releases are listed here. The complete history is in changelog.txt in the plugin folder.
 
+= 1.6.1 =
+* Tested with WordPress 7.2.
+* Housekeeping: the "Tested up to" line now lives only in readme.txt, as the plugin directory asks. Nothing changes in how the plugin works.
+
 = 1.6.0 =
 * New: Hide YouTube Shorts with `exclude_shorts="true"` on `[sdawchfo_channel]`, `[sdawchfo_channels]` and `[sdawchfo_feed]`, an "Exclude Shorts" switch in the block and a checkbox in the Shortcode Builder. Requested on the support forum.
 * New: The Dashboard shows the health of the YouTube connection (last successful call, last error explained in plain language), the plugin's own screens warn when the API has started failing, and Tools → Site Health gets a test and an info section.
@@ -260,6 +264,9 @@ The most recent releases are listed here. The complete history is in changelog.t
 * Fix: Videos added by "Load More" ignored the feed's display settings and were always rendered with the lightbox player, statistics and duration on, and no description. With player="link" the added videos did nothing when clicked (they tried to open a lightbox that is not on the page); with "auto" they behaved differently on phones from the videos above them; show_stats, show_duration, show_channel and show_description were ignored. Added videos now look and behave like the rest of the feed. Pages served from a page cache keep working as before until the cache is refreshed.
 
 == Upgrade Notice ==
+
+= 1.6.1 =
+Tested with WordPress 7.2. A maintenance release: nothing changes in how the plugin works.
 
 = 1.6.0 =
 Adds an Exclude Shorts option, a YouTube connection health check, cache clearing that works with Redis, better live detection with many channels, native lazy thumbnails, keyboard tabs, a styled block preview and many fixes. Blocks on the default layout now follow the Default Layout setting.

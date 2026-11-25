@@ -2,6 +2,10 @@
 
 Full version history for SDAweb Channels for YouTube. The most recent releases are also listed in readme.txt.
 
+= 1.6.1 =
+* Tested with WordPress 7.2.
+* Housekeeping: the "Tested up to" line now lives only in readme.txt, as the plugin directory asks. Nothing changes in how the plugin works.
+
 = 1.6.0 =
 * New: Hide YouTube Shorts with `exclude_shorts="true"` on `[sdawchfo_channel]`, `[sdawchfo_channels]` and `[sdawchfo_feed]`, an "Exclude Shorts" switch in the block and a checkbox in the Shortcode Builder. Requested on the support forum.
 * New: The Dashboard shows the health of the YouTube connection (last successful call, last error explained in plain language), the plugin's own screens warn when the API has started failing, and Tools → Site Health gets a test and an info section.
