@@ -17,8 +17,6 @@ if ( ! defined( 'ABSPATH' ) ) {
         <button type="button" class="sdawchfo-lightbox-close" aria-label="<?php echo esc_attr( sdawchfo_label( 'close' ) ); ?>">&times;</button>
         <div class="sdawchfo-lightbox-player">
             <div id="sdawchfo-lightbox-player-target"></div>
-            <div class="sdawchfo-swipe-zone sdawchfo-swipe-left"></div>
-            <div class="sdawchfo-swipe-zone sdawchfo-swipe-right"></div>
         </div>
         <div class="sdawchfo-lightbox-footer">
             <h4 class="sdawchfo-lightbox-title" id="sdawchfo-lightbox-title"></h4>

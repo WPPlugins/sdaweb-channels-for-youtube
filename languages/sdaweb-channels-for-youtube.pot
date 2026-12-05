@@ -2,9 +2,9 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: SDAweb Channels for YouTube 1.6.1\n"
+"Project-Id-Version: SDAweb Channels for YouTube 1.6.2\n"
 "Report-Msgid-Bugs-To: https://sdaweb.no\n"
-"POT-Creation-Date: 2026-10-31 08:34+0000\n"
+"POT-Creation-Date: 2026-12-05 15:00+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -126,14 +126,6 @@ msgstr ""
 #. translators: %d is replaced with the number of videos that were just loaded.
 #: sdaweb-channels-for-youtube.php:75 admin/views/settings/labels.php:41
 msgid "%d more videos loaded"
-msgstr ""
-
-#: sdaweb-channels-for-youtube.php:76 admin/views/settings/labels.php:42
-msgid "Mute"
-msgstr ""
-
-#: sdaweb-channels-for-youtube.php:77 admin/views/settings/labels.php:43
-msgid "Unmute"
 msgstr ""
 
 #: admin/class-admin.php:51
@@ -1397,14 +1389,6 @@ msgstr ""
 msgid "Read out by screen readers after Load More has added videos. Use %d where the number should appear."
 msgstr ""
 
-#: admin/views/settings/labels.php:50
-msgid "Label of the sound button in the lightbox while the video plays with sound."
-msgstr ""
-
-#: admin/views/settings/labels.php:51
-msgid "Label of the sound button in the lightbox while the video is muted."
-msgstr ""
-
 #: admin/views/settings/labels.php:52
 msgid "Badge text shown on upcoming stream thumbnails."
 msgstr ""
@@ -1535,14 +1519,6 @@ msgstr ""
 
 #: admin/views/settings/labels.php:93
 msgid "Load More announcement"
-msgstr ""
-
-#: admin/views/settings/labels.php:94
-msgid "Mute button label"
-msgstr ""
-
-#: admin/views/settings/labels.php:95
-msgid "Unmute button label"
 msgstr ""
 
 #: admin/views/settings/labels.php:119
@@ -1714,7 +1690,7 @@ msgid "Tailor the look and language of every frontend element to match your site
 msgstr ""
 
 #: admin/views/settings/overview.php:167
-msgid "29 customizable text strings — buttons, badges, headings, announcements and status messages. Full translation support via .pot file."
+msgid "27 customizable text strings — buttons, badges, headings, announcements and status messages. Full translation support via .pot file."
 msgstr ""
 
 #: admin/views/settings/overview.php:173
@@ -2234,11 +2210,11 @@ msgid "The plugin uses the YouTube Data API to fetch channel information and vid
 msgstr ""
 
 #: includes/class-plugin.php:268
-msgid "Video Thumbnails"
+msgid "Video Thumbnails and Channel Pictures"
 msgstr ""
 
 #: includes/class-plugin.php:269
-msgid "Video thumbnail images are loaded directly from YouTube's image servers (i.ytimg.com) when a page containing the plugin is rendered. This means YouTube can see the visitor's IP address as soon as the page loads, before any video is played."
+msgid "Video thumbnail images are loaded directly from YouTube's image servers (i.ytimg.com), and channel profile pictures from Google's image servers (for example yt3.ggpht.com), when a page containing the plugin is rendered. This means Google can see the visitor's IP address as soon as the page loads, before any video is played."
 msgstr ""
 
 #: includes/class-plugin.php:270
@@ -2246,7 +2222,7 @@ msgid "YouTube Video Player"
 msgstr ""
 
 #: includes/class-plugin.php:271
-msgid "When a visitor plays a video, an iframe from youtube-nocookie.com (privacy-enhanced mode) is loaded. At that point, YouTube may set cookies and collect data according to its privacy policy."
+msgid "So that the first video starts quickly, the visitor's browser opens a connection to youtube-nocookie.com when a page containing the plugin is loaded. No video, cookies or page content are sent at that point, but YouTube can see the visitor's IP address. When a visitor plays a video, an iframe from youtube-nocookie.com (privacy-enhanced mode) is loaded. At that point, YouTube may set cookies and collect data according to its privacy policy."
 msgstr ""
 
 #: includes/class-plugin.php:272
@@ -2332,4 +2308,89 @@ msgstr ""
 #: blocks/youtube-channel/block.json
 msgctxt "block keyword"
 msgid "channel"
+msgstr ""
+
+#: admin/views/settings/general.php
+msgid "Live Page Updates"
+msgstr ""
+
+#: admin/views/settings/general.php
+msgid "Keep live and upcoming streams up to date without reloading the page"
+msgstr ""
+
+#: admin/views/settings/general.php
+msgid "While a page with the live streams shortcode is open, it asks this site about once a minute for new streams, status changes and viewer numbers. This uses no YouTube API quota. The countdown to an upcoming stream keeps ticking either way."
+msgstr ""
+
+#: includes/class-rest-api.php
+msgid "This live section cannot be refreshed."
+msgstr ""
+
+#. translators: %d: number of seconds.
+#: sdaweb-channels-for-youtube.php
+#, php-format
+msgid "%d second"
+msgid_plural "%d seconds"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of minutes.
+#: sdaweb-channels-for-youtube.php
+#, php-format
+msgid "%d minute"
+msgid_plural "%d minutes"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of hours.
+#: sdaweb-channels-for-youtube.php
+#, php-format
+msgid "%d hour"
+msgid_plural "%d hours"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of days.
+#: sdaweb-channels-for-youtube.php
+#, php-format
+msgid "%d day"
+msgid_plural "%d days"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d is shown literally to the admin as the token to type into the label; it is not replaced here.
+#: admin/views/settings/labels.php
+msgid "The eight time unit fields fill in the time in “Starts in” and “Live for”, for example “2 hours 14 minutes”. Each unit has one field for exactly 1 and one for every other number. Use %d where the number should appear, or type only the word."
+msgstr ""
+
+#: admin/views/settings/labels.php
+msgid "Time unit: 1 second"
+msgstr ""
+
+#: admin/views/settings/labels.php
+msgid "Time unit: several seconds"
+msgstr ""
+
+#: admin/views/settings/labels.php
+msgid "Time unit: 1 minute"
+msgstr ""
+
+#: admin/views/settings/labels.php
+msgid "Time unit: several minutes"
+msgstr ""
+
+#: admin/views/settings/labels.php
+msgid "Time unit: 1 hour"
+msgstr ""
+
+#: admin/views/settings/labels.php
+msgid "Time unit: several hours"
+msgstr ""
+
+#: admin/views/settings/labels.php
+msgid "Time unit: 1 day"
+msgstr ""
+
+#: admin/views/settings/labels.php
+msgid "Time unit: several days"
 msgstr ""

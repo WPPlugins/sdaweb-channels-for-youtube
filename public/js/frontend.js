@@ -1,9 +1,6 @@
 (function() {
     'use strict';
 
-    // Global mute state — videos start muted for better UX.
-    var isMuted = true;
-
     var YT_NOCOOKIE_ORIGIN = 'https://www.youtube-nocookie.com';
 
     // Browser storage can throw (Safari private mode, "block all cookies",
@@ -41,39 +38,176 @@
         iframe.setAttribute('title', title || '');
     }
 
-    function buildEmbedUrl(videoId) {
-        if (!/^[a-zA-Z0-9_-]{11}$/.test(videoId)) {
-            return '';
-        }
-        return YT_NOCOOKIE_ORIGIN + '/embed/' + videoId + '?autoplay=1&rel=0&mute=' + (isMuted ? '1' : '0');
-    }
+    // ---- What the player tells us (1.6.2) ------------------------------------
+    // The plugin has no sound button of its own any more; the visitor uses
+    // YouTube's. To carry that choice to the next video we only LISTEN: with
+    // enablejsapi=1 the player reports its state (muted, playing, position) to
+    // the page by postMessage once the page has said it is listening. Nothing
+    // here is required for playback — if the reports ever stop coming, every
+    // video simply starts muted, as before.
+    var soundOn = false; // the visitor turned sound on in a player on this page.
 
-    // Lightbox embed: same nocookie host, but with enablejsapi=1 so we can drive
-    // mute/unmute via postMessage without loading youtube.com/iframe_api (which
-    // is blocked by Firefox ETP Strict and Vivaldi/Brave tracker blockers, and
-    // loses user-activation across its async load on Firefox/iPad Safari).
-    function buildLightboxEmbedUrl(videoId) {
+    function buildEmbedUrl(videoId, startAt) {
         if (!/^[a-zA-Z0-9_-]{11}$/.test(videoId)) {
             return '';
         }
         var origin = '';
         try { origin = window.location.origin || ''; } catch (e) { origin = ''; }
+        // Muted unless the visitor has turned sound on: browsers only allow an
+        // unmuted start after the visitor has acted, and they have by then.
+        // playsinline=1 keeps an iPhone from forcing fullscreen.
         var url = YT_NOCOOKIE_ORIGIN + '/embed/' + videoId
-            + '?autoplay=1&mute=1&rel=0&playsinline=1&enablejsapi=1';
-        if (origin) {
+            + '?autoplay=1&mute=' + (soundOn ? '0' : '1') + '&rel=0&playsinline=1&enablejsapi=1';
+        if (origin && origin !== 'null') {
             url += '&origin=' + encodeURIComponent(origin);
+        }
+        if (startAt > 1) {
+            url += '&start=' + Math.floor(startAt);
         }
         return url;
     }
 
-    function stopAllInline() {
-        var active = document.querySelectorAll('.sdawchfo-thumbnail-wrap.sdawchfo-inline-active');
+    // Where to continue a video that moves to another player. A live stream
+    // always opens at the live moment: its reported position is a clock value,
+    // not seconds into a recording (seen 2026-12-05: 11,127,430).
+    function resumeTime(iframe) {
+        if (!iframe || iframe._sdawchfoLive) return 0;
+        var card = iframe.closest ? iframe.closest('[data-live-status]') : null;
+        if (card) return 0;
+        return iframe._sdawchfoTime || 0;
+    }
+
+    function ourPlayers() {
+        return document.querySelectorAll('iframe.sdawchfo-lightbox-iframe, iframe.sdawchfo-inline-iframe');
+    }
+
+    // Create a player iframe and start listening to it.
+    function createPlayer(className, videoId, title, startAt) {
+        var url = buildEmbedUrl(videoId, startAt);
+        if (!url) return null;
+        var iframe = document.createElement('iframe');
+        iframe.className = className;
+        iframe.src = url;
+        setPlayerAttributes(iframe, title);
+        iframe._sdawchfoVideoId = videoId;
+        iframe._sdawchfoTime = 0;
+        iframe._sdawchfoLive = false;    // a live stream has no position worth carrying over.
+        iframe._sdawchfoHeard = false;   // has it reported anything yet?
+        iframe._sdawchfoPlayed = false;  // has it reported "playing"?
+        iframe._sdawchfoWithSound = soundOn;
+
+        iframe.addEventListener('load', function() {
+            var tries = 0;
+            var timer = setInterval(function() {
+                tries++;
+                if (iframe._sdawchfoHeard || tries > 12 || !iframe.parentNode) {
+                    clearInterval(timer);
+                    return;
+                }
+                try {
+                    iframe.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), YT_NOCOOKIE_ORIGIN);
+                } catch (err) { /* not ready yet */ }
+            }, 250);
+        });
+
+        // Started with sound but the browser would not play it (Safari can refuse
+        // an unmuted start): fall back to a muted start instead of a still frame.
+        if (iframe._sdawchfoWithSound) {
+            setTimeout(function() {
+                if (!iframe.parentNode || iframe._sdawchfoPlayed || !iframe._sdawchfoHeard) return;
+                soundOn = false;
+                iframe._sdawchfoWithSound = false;
+                iframe._sdawchfoHeard = false;
+                iframe.src = buildEmbedUrl(videoId, resumeTime(iframe));
+            }, 4000);
+        }
+        return iframe;
+    }
+
+    window.addEventListener('message', function(e) {
+        if (e.origin !== YT_NOCOOKIE_ORIGIN || typeof e.data !== 'string') return;
+        var iframe = null;
+        var frames = ourPlayers();
+        for (var i = 0; i < frames.length; i++) {
+            if (frames[i].contentWindow === e.source) { iframe = frames[i]; break; }
+        }
+        if (!iframe) return;
+        var data;
+        try { data = JSON.parse(e.data); } catch (err) { return; }
+        if (!data || typeof data !== 'object') return;
+        iframe._sdawchfoHeard = true;
+        var info = data.info;
+        if (!info || typeof info !== 'object') return;
+        if (typeof info.currentTime === 'number') {
+            iframe._sdawchfoTime = info.currentTime;
+        }
+        if (info.videoData && info.videoData.isLive === true) {
+            iframe._sdawchfoLive = true;
+        }
+        if (info.playerState === 1) {
+            iframe._sdawchfoPlayed = true;
+        }
+        if (typeof info.muted === 'boolean') {
+            soundOn = !info.muted;
+        }
+    });
+
+    // Stop in-card players: all of them, or only those inside `root`.
+    function stopAllInline(root) {
+        var active = (root || document).querySelectorAll('.sdawchfo-thumbnail-wrap.sdawchfo-inline-active');
         active.forEach(function(wrap) {
             var iframe = wrap.querySelector('.sdawchfo-inline-iframe');
-            var close = wrap.querySelector('.sdawchfo-inline-close');
+            var close = wrap._sdawchfoClose;
             if (iframe) wrap.removeChild(iframe);
-            if (close) wrap.removeChild(close);
+            if (close && close.parentNode) close.parentNode.removeChild(close);
+            wrap._sdawchfoClose = null;
             wrap.classList.remove('sdawchfo-inline-active');
+        });
+    }
+
+    // Play a video inside its card. The stop button goes below the video, at the
+    // top of the card's text area (1.6.2): on top of the player it covered
+    // YouTube's settings button, and on touch screens it was invisible.
+    function startInline(trigger) {
+        var wrap = trigger.closest('.sdawchfo-thumbnail-wrap');
+        if (!wrap) return;
+        if (wrap.querySelector('.sdawchfo-inline-iframe')) return; // already playing
+
+        var videoId = trigger.getAttribute('data-video-id') || '';
+        if (!/^[a-zA-Z0-9_-]{11}$/.test(videoId)) return;
+
+        stopAllInline();
+
+        var iframe = createPlayer('sdawchfo-inline-iframe', videoId, trigger.getAttribute('data-title'), 0);
+        if (!iframe) return;
+
+        var closeBtn = document.createElement('button');
+        closeBtn.type = 'button';
+        closeBtn.className = 'sdawchfo-inline-close';
+        var cross = document.createElement('span');
+        cross.setAttribute('aria-hidden', 'true');
+        cross.textContent = '\u00d7';
+        closeBtn.appendChild(cross);
+        closeBtn.appendChild(document.createTextNode(' ' + sdawchfoFront.labels.stopVideo));
+
+        wrap.classList.add('sdawchfo-inline-active');
+        wrap.appendChild(iframe);
+        wrap._sdawchfoClose = closeBtn;
+
+        var card = wrap.closest('.sdawchfo-video-card');
+        var info = card ? card.querySelector('.sdawchfo-video-info') : null;
+        if (info) {
+            info.insertBefore(closeBtn, info.firstChild);
+        } else if (wrap.parentNode) {
+            wrap.parentNode.insertBefore(closeBtn, wrap.nextSibling);
+        }
+
+        closeBtn.addEventListener('click', function(ev) {
+            ev.preventDefault();
+            ev.stopPropagation();
+            stopAllInline(wrap.parentNode);
+            // The button is gone: hand keyboard focus back to the card's play link.
+            if (trigger.focus) trigger.focus();
         });
     }
 
@@ -106,54 +240,10 @@
         var touchStartY = 0;
 
         // Mobile detection
-        var mobileQuery = window.matchMedia('(max-width: 768px)');
+        var mobileQuery = window.matchMedia('(max-width: 767px)');
         function isMobileSheet() {
             return mobileQuery.matches;
         }
-
-        var isTouch = window.matchMedia('(pointer: coarse)').matches;
-
-        // --- Mute toggle overlay (touch devices only) ---
-        var muteBtn = document.createElement('button');
-        muteBtn.className = 'sdawchfo-mute-toggle' + (isTouch ? '' : ' sdawchfo-mute-desktop');
-        muteBtn.setAttribute('aria-label', sdawchfoFront.labels.unmute);
-        // SVG icons for consistent rendering
-        var svgMuted   = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>';
-        var svgUnmuted = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>';
-        muteBtn.innerHTML = svgMuted;
-        playerContainer.appendChild(muteBtn);
-
-        function updateMuteButton() {
-            muteBtn.innerHTML = isMuted ? svgMuted : svgUnmuted;
-            muteBtn.setAttribute('aria-label', isMuted ? sdawchfoFront.labels.unmute : sdawchfoFront.labels.mute);
-            muteBtn.classList.toggle('sdawchfo-muted', isMuted);
-        }
-
-        function postToLightboxIframe(func) {
-            if (!lightboxIframe || !lightboxIframe.contentWindow) return;
-            try {
-                lightboxIframe.contentWindow.postMessage(
-                    JSON.stringify({ event: 'command', func: func, args: [] }),
-                    YT_NOCOOKIE_ORIGIN
-                );
-            } catch (err) {
-                // postMessage can throw on a cross-origin iframe that hasn't loaded yet — ignore.
-            }
-        }
-
-        muteBtn.addEventListener('click', function(e) {
-            e.preventDefault();
-            e.stopPropagation();
-            if (!lightboxIframe) return;
-            if (isMuted) {
-                postToLightboxIframe('unMute');
-                isMuted = false;
-            } else {
-                postToLightboxIframe('mute');
-                isMuted = true;
-            }
-            updateMuteButton();
-        });
 
         var playlistScope = null;
 
@@ -174,7 +264,7 @@
             });
         }
 
-        function showVideo(index) {
+        function showVideo(index, startAt) {
             if (index < 0 || index >= playlist.length) return;
             currentIndex = index;
             var item = playlist[index];
@@ -190,14 +280,9 @@
 
             // Build and mount a fresh iframe synchronously inside the click handler
             // so user-activation is preserved (required for autoplay in Firefox / iPad Safari).
-            var embedUrl = buildLightboxEmbedUrl(item.videoId);
-            if (!embedUrl) return;
-
-            var iframe = document.createElement('iframe');
+            var iframe = createPlayer('sdawchfo-lightbox-iframe', item.videoId, item.title, startAt || 0);
+            if (!iframe) return;
             iframe.id = 'sdawchfo-lightbox-player-target';
-            iframe.className = 'sdawchfo-lightbox-iframe';
-            iframe.src = embedUrl;
-            setPlayerAttributes(iframe, item.title);
 
             var oldTarget = playerContainer.querySelector('#sdawchfo-lightbox-player-target');
             if (oldTarget) {
@@ -206,10 +291,6 @@
                 playerContainer.insertBefore(iframe, playerContainer.firstChild);
             }
             lightboxIframe = iframe;
-
-            // Always start muted for reliable autoplay; reset overlay state to match.
-            isMuted = true;
-            updateMuteButton();
 
             if (titleEl) titleEl.textContent = item.title;
             if (counterEl) counterEl.textContent = (index + 1) + ' / ' + playlist.length;
@@ -225,44 +306,22 @@
             if (mobileNext) mobileNext.disabled = atEnd;
         }
 
-        // Swipe hint — shown once per session on touch devices.
-        var swipeHintShown = false;
-        var player = lightbox.querySelector('.sdawchfo-lightbox-player');
-
-        var svgArrowLeft  = '<svg class="sdawchfo-swipe-hint-arrow" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5"/><path d="M12 5l-7 7 7 7"/></svg>';
-        var svgArrowRight = '<svg class="sdawchfo-swipe-hint-arrow" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>';
-
-        function showSwipeHint() {
-            if (swipeHintShown || !player) return;
-            if (!window.matchMedia('(pointer: coarse)').matches) return;
-            if (playlist.length <= 1) return;
-
-            swipeHintShown = true;
-
-            var hintLeft = document.createElement('div');
-            hintLeft.className = 'sdawchfo-swipe-hint sdawchfo-swipe-hint-left';
-            hintLeft.innerHTML = svgArrowLeft;
-
-            var hintRight = document.createElement('div');
-            hintRight.className = 'sdawchfo-swipe-hint sdawchfo-swipe-hint-right';
-            hintRight.innerHTML = svgArrowRight;
-
-            player.appendChild(hintLeft);
-            player.appendChild(hintRight);
-
-            setTimeout(function() {
-                hintLeft.classList.add('sdawchfo-hint-fade');
-                hintRight.classList.add('sdawchfo-hint-fade');
-                setTimeout(function() {
-                    if (hintLeft.parentNode) hintLeft.parentNode.removeChild(hintLeft);
-                    if (hintRight.parentNode) hintRight.parentNode.removeChild(hintRight);
-                }, 600);
-            }, 3500);
-        }
-
         var previousFocus = null;
 
+        // The browser's back button closes the lightbox (1.6.2): opening adds one
+        // history entry, closing by any other means takes it away again.
+        var historyEntry = false;
+
         function openLightbox(videoId, title) {
+            // The same video is already playing in its card: carry on from there.
+            var startAt = 0;
+            var inline = document.querySelectorAll('iframe.sdawchfo-inline-iframe');
+            for (var n = 0; n < inline.length; n++) {
+                if (inline[n]._sdawchfoVideoId === videoId) {
+                    startAt = resumeTime(inline[n]);
+                }
+            }
+            stopAllInline();
             collectPlaylist();
             // Find the index of the clicked video
             currentIndex = -1;
@@ -277,8 +336,15 @@
                 currentIndex = 0;
                 playlist = [{ videoId: videoId, title: title }];
             }
-            showVideo(currentIndex);
-            previousFocus = document.activeElement;
+            var wasOpen = !lightbox.hidden;
+            showVideo(currentIndex, startAt);
+            if (!wasOpen) {
+                previousFocus = document.activeElement;
+                try {
+                    window.history.pushState({ sdawchfoLightbox: true }, '');
+                    historyEntry = true;
+                } catch (err) { historyEntry = false; }
+            }
             lightbox.hidden = false;
             document.body.style.overflow = 'hidden';
             // Neutralize any CSS transform on body (e.g. vc_transform from themes)
@@ -287,10 +353,16 @@
             // Focus the close button for keyboard users.
             var closeBtn = lightbox.querySelector('.sdawchfo-lightbox-close');
             if (closeBtn) closeBtn.focus();
-            showSwipeHint();
         }
 
-        function closeLightbox() {
+        function closeLightbox(fromBackButton) {
+            if (lightbox.hidden) return;
+            if (historyEntry) {
+                historyEntry = false;
+                if (fromBackButton !== true) {
+                    try { window.history.back(); } catch (err) { /* nothing to undo */ }
+                }
+            }
             if (lightboxIframe) {
                 lightboxIframe.src = 'about:blank';
                 if (lightboxIframe.parentNode) {
@@ -391,6 +463,10 @@
             }
         });
 
+        window.addEventListener('popstate', function() {
+            if (!lightbox.hidden) closeLightbox(true);
+        });
+
         // Close button.
         if (closeBtn) {
             closeBtn.addEventListener('click', function(e) {
@@ -401,7 +477,7 @@
 
         // Click backdrop to close.
         if (backdrop) {
-            backdrop.addEventListener('click', closeLightbox);
+            backdrop.addEventListener('click', function() { closeLightbox(); });
         }
 
         // Prev/Next buttons.
@@ -446,40 +522,10 @@
             });
         }
 
-        // Swipe zones — transparent edge zones over the iframe for touch navigation.
-        var swipeLeft  = lightbox.querySelector('.sdawchfo-swipe-left');
-        var swipeRight = lightbox.querySelector('.sdawchfo-swipe-right');
-
-        function addSwipeZone(zone, onSwipe) {
-            if (!zone) return;
-            var startX = 0;
-            var startY = 0;
-
-            zone.addEventListener('touchstart', function(e) {
-                startX = e.changedTouches[0].screenX;
-                startY = e.changedTouches[0].screenY;
-            }, { passive: true });
-
-            zone.addEventListener('touchend', function(e) {
-                var deltaX = e.changedTouches[0].screenX - startX;
-                var deltaY = e.changedTouches[0].screenY - startY;
-                // Only act if horizontal movement dominates and exceeds threshold.
-                if (Math.abs(deltaX) > 50 && Math.abs(deltaX) > Math.abs(deltaY) * 1.5) {
-                    onSwipe(deltaX);
-                }
-            }, { passive: true });
-        }
-
-        // Left zone: swipe right = previous video.
-        addSwipeZone(swipeLeft, function(deltaX) {
-            if (deltaX > 0) prevVideo();
-        });
-        // Right zone: swipe left = next video.
-        addSwipeZone(swipeRight, function(deltaX) {
-            if (deltaX < 0) nextVideo();
-        });
-
-        // Touch swipe on lightbox — horizontal to navigate.
+        // Swipe left/right anywhere on the lightbox outside the video (title area,
+        // sheet, backdrop) to navigate. Touches on the video itself belong to YouTube's
+        // player; the invisible strips that used to catch them there covered its
+        // fullscreen button and are gone (1.6.2).
         lightbox.addEventListener('touchstart', function(e) {
             touchStartX = e.changedTouches[0].screenX;
             touchStartY = e.changedTouches[0].screenY;
@@ -556,40 +602,7 @@
             if (isModifiedClick(e)) return;
             e.preventDefault();
 
-            var wrap = trigger.closest('.sdawchfo-thumbnail-wrap');
-            if (!wrap) return;
-
-            // If this card is already playing, ignore
-            if (wrap.querySelector('.sdawchfo-inline-iframe')) return;
-
-            var videoId = trigger.getAttribute('data-video-id');
-            if (!videoId) return;
-
-            // Stop any other inline video first
-            stopAllInline();
-
-            var iframe = document.createElement('iframe');
-            iframe.className = 'sdawchfo-inline-iframe';
-            iframe.src = buildEmbedUrl(videoId);
-            setPlayerAttributes(iframe, trigger.getAttribute('data-title'));
-
-            var closeBtn = document.createElement('button');
-            closeBtn.className = 'sdawchfo-inline-close';
-            closeBtn.setAttribute('aria-label', sdawchfoFront.labels.stopVideo);
-            closeBtn.innerHTML = '&times;';
-
-            // Hide thumbnail content, show iframe
-            wrap.classList.add('sdawchfo-inline-active');
-            wrap.appendChild(iframe);
-            wrap.appendChild(closeBtn);
-
-            closeBtn.addEventListener('click', function(ev) {
-                ev.preventDefault();
-                ev.stopPropagation();
-                wrap.removeChild(iframe);
-                wrap.removeChild(closeBtn);
-                wrap.classList.remove('sdawchfo-inline-active');
-            });
+            startInline(trigger);
         });
     }
 
@@ -664,6 +677,7 @@
             }
 
             function activateTab(index) {
+                stopAllInline(container);
                 buttons.forEach(function(b) {
                     b.classList.remove('sdawchfo-tab-active');
                     b.setAttribute('aria-selected', 'false');
@@ -1014,39 +1028,6 @@
     function initAutoPlayer() {
         var autoBreakpoint = 768;
 
-        function playInline(trigger) {
-            var wrap = trigger.closest('.sdawchfo-thumbnail-wrap');
-            if (!wrap) return;
-            if (wrap.querySelector('.sdawchfo-inline-iframe')) return;
-
-            var videoId = trigger.getAttribute('data-video-id');
-            if (!videoId) return;
-
-            stopAllInline();
-
-            var iframe = document.createElement('iframe');
-            iframe.className = 'sdawchfo-inline-iframe';
-            iframe.src = buildEmbedUrl(videoId);
-            setPlayerAttributes(iframe, trigger.getAttribute('data-title'));
-
-            var closeBtn = document.createElement('button');
-            closeBtn.className = 'sdawchfo-inline-close';
-            closeBtn.setAttribute('aria-label', sdawchfoFront.labels.stopVideo);
-            closeBtn.innerHTML = '&times;';
-
-            wrap.classList.add('sdawchfo-inline-active');
-            wrap.appendChild(iframe);
-            wrap.appendChild(closeBtn);
-
-            closeBtn.addEventListener('click', function(ev) {
-                ev.preventDefault();
-                ev.stopPropagation();
-                wrap.removeChild(iframe);
-                wrap.removeChild(closeBtn);
-                wrap.classList.remove('sdawchfo-inline-active');
-            });
-        }
-
         var landscapeMobile = window.matchMedia('(orientation: landscape) and (max-height: 500px)');
 
         document.addEventListener('click', function(e) {
@@ -1067,7 +1048,321 @@
                 }
             } else {
                 // Narrow screen or landscape mobile — play inline.
-                playInline(trigger);
+                startInline(trigger);
+            }
+        });
+    }
+
+    // ========================================
+    // Live and upcoming streams: clocks that tick, and a quiet refresh (1.6.2)
+    // ========================================
+    // The page used to be frozen at the moment it was built: "Starts in 3 hours"
+    // stayed that way, and a stream that went live only showed after a reload.
+    //  - Clocks: every card says when its stream starts or started; the texts
+    //    are rewritten here, with the same words the server uses, and with no
+    //    server traffic.
+    //  - Refresh: a live section asks this site (never YouTube) for its current
+    //    content, about once a minute while the tab is visible, and takes over
+    //    what changed. A card that is playing is never rebuilt.
+
+    // Server clock minus browser clock, in ms. Only used when the browser's
+    // clock is clearly wrong; small differences are not worth chasing.
+    var clockOffset = 0;
+    function nowMs() { return Date.now() + clockOffset; }
+
+    // "5 minutes": the words are the plugin's own (English, translated through
+    // the plugin's language files like every other text), sent along by the
+    // server with the plural rules of the site language already worked out:
+    // per unit the forms ('f') and which form each number takes ('i').
+    function formatUnit(n, unit) {
+        var table = (typeof sdawchfoFront !== 'undefined' && sdawchfoFront.timeUnits) ? sdawchfoFront.timeUnits[unit] : null;
+        if (!table || !table.f || !table.i) return null;
+        var len = table.i.length;
+        var pos = n <= len ? n : ((n - 1) % len) + 1;
+        var form = table.f[parseInt(table.i.charAt(pos - 1), 10)];
+        return typeof form === 'string' ? form.replace('%d', function() { return n; }) : null;
+    }
+
+    // A time span in words: "45 seconds", "14 minutes", "2 hours 14 minutes",
+    // "3 days 5 hours". A countdown is rounded up (never "0 minutes" too early),
+    // time already passed is rounded down.
+    function formatSpan(seconds, countdown) {
+        if (countdown && seconds < 60) {
+            return formatUnit(Math.max(1, Math.ceil(seconds)), 'second');
+        }
+        var mins = Math.max(1, countdown ? Math.ceil(seconds / 60) : Math.floor(seconds / 60));
+        var parts;
+        if (mins < 60) {
+            parts = [formatUnit(mins, 'minute')];
+        } else if (mins < 1440) {
+            parts = [formatUnit(Math.floor(mins / 60), 'hour'), mins % 60 ? formatUnit(mins % 60, 'minute') : ''];
+        } else {
+            var hours = Math.floor(mins / 60);
+            parts = [formatUnit(Math.floor(hours / 24), 'day'), hours % 24 ? formatUnit(hours % 24, 'hour') : ''];
+        }
+        if (parts[0] === null || parts[1] === null) return null;
+        return parts[1] ? parts[0] + ' ' + parts[1] : parts[0];
+    }
+
+    var clockTimer = null;
+
+    // Rewrite every clock on the page; returns ms until the next rewrite is due.
+    function tickClocks() {
+        var els = document.querySelectorAll('[data-sdawchfo-clock]');
+        var now = nowMs();
+        var next = 0;
+        for (var i = 0; i < els.length; i++) {
+            var el = els[i];
+            var ts = parseInt(el.getAttribute('data-sdawchfo-ts'), 10) * 1000;
+            var tpl = el.getAttribute('data-sdawchfo-tpl') || '{time}';
+            if (!ts) continue;
+            var text = null;
+            if (el.getAttribute('data-sdawchfo-clock') === 'starts') {
+                var left = (ts - now) / 1000;
+                if (left <= 0) {
+                    // Start time reached: say so, and let the refresh find the live stream.
+                    text = el.getAttribute('data-sdawchfo-soon');
+                    el.removeAttribute('data-sdawchfo-clock');
+                } else {
+                    var span = formatSpan(left, true);
+                    text = span === null ? null : tpl.replace('{time}', function() { return span; });
+                    var wait = left <= 61 ? 1000 : Math.min(15000, (left - 60) * 1000);
+                    next = next ? Math.min(next, wait) : wait;
+                }
+            } else {
+                var since = formatSpan(Math.max(0, (now - ts) / 1000), false);
+                text = since === null ? null : tpl.replace('{time}', function() { return since; });
+                next = next ? Math.min(next, 15000) : 15000;
+            }
+            if (text !== null && text !== '' && el.textContent !== text) {
+                el.textContent = text;
+            }
+        }
+        return next;
+    }
+
+    function runClocks() {
+        if (clockTimer) { clearTimeout(clockTimer); clockTimer = null; }
+        if (document.hidden) return;   // picked up again by visibilitychange.
+        var next = tickClocks();
+        if (next) clockTimer = setTimeout(runClocks, Math.max(1000, next));
+    }
+
+    function initLiveClocks() {
+        runClocks();
+        document.addEventListener('visibilitychange', function() {
+            if (!document.hidden) runClocks();
+        });
+    }
+
+    function initLiveRefresh() {
+        if (typeof window.fetch !== 'function' || typeof sdawchfoFront === 'undefined' || !sdawchfoFront.restUrl) return;
+        var wraps = document.querySelectorAll('.sdawchfo-live-wrap[data-sdawchfo-live]');
+        if (!wraps.length) return;
+
+        var cfg = sdawchfoFront.liveRefresh || {};
+        var NORMAL = Math.max(15, parseInt(cfg.interval, 10) || 60) * 1000;
+        var FAST   = Math.max(15, parseInt(cfg.fast, 10) || 30) * 1000;
+        var states = [];
+
+        function cardsOf(root) { return root.querySelectorAll('.sdawchfo-video-card'); }
+        function isPlaying(card) { return !!card.querySelector('iframe'); }
+        function lightboxOpen() {
+            var lb = document.getElementById('sdawchfo-lightbox');
+            return !!lb && !lb.hidden;
+        }
+
+        // A card as the server sent it: without the clock texts, which this script rewrites.
+        function fingerprint(card) {
+            var copy = card.cloneNode(true);
+            var clocks = copy.querySelectorAll('[data-sdawchfo-ts]');
+            for (var i = 0; i < clocks.length; i++) {
+                clocks[i].textContent = '';
+                clocks[i].setAttribute('data-sdawchfo-clock', '');
+            }
+            return copy.outerHTML;
+        }
+
+        // Which cards, in which order and state, under how many headings.
+        function shape(root) {
+            var out = [root.querySelectorAll('.sdawchfo-live-section-heading').length, root.querySelectorAll('.sdawchfo-grid').length];
+            var cards = cardsOf(root);
+            for (var i = 0; i < cards.length; i++) {
+                out.push(cards[i].getAttribute('data-video-id') + ':' + (cards[i].getAttribute('data-live-status') || ''));
+            }
+            return out.join('|');
+        }
+
+        function findCard(root, id) {
+            var cards = cardsOf(root);
+            for (var i = 0; i < cards.length; i++) {
+                if (cards[i].getAttribute('data-video-id') === id) return cards[i];
+            }
+            return null;
+        }
+
+        // Where the keyboard is, so a rebuilt card does not drop the focus.
+        function focusMark(wrap) {
+            var el = document.activeElement;
+            if (!el || !wrap.contains(el)) return null;
+            var card = el.closest('.sdawchfo-video-card');
+            if (!card) return null;
+            var all = card.querySelectorAll('a[href], button');
+            return { id: card.getAttribute('data-video-id'), index: Array.prototype.indexOf.call(all, el) };
+        }
+        function focusRestore(wrap, mark) {
+            if (!mark || mark.index < 0) return;
+            var card = findCard(wrap, mark.id);
+            var all = card ? card.querySelectorAll('a[href], button') : [];
+            if (all[mark.index]) {
+                try { all[mark.index].focus({ preventScroll: true }); } catch (e) { all[mark.index].focus(); }
+            }
+        }
+
+        // A card that is new or changed fades in (frontend.css; not for visitors
+        // who asked for reduced motion). The class goes away with the animation.
+        function fadeIn(card) {
+            card.classList.add('sdawchfo-card-fresh');
+            var done = function() { card.classList.remove('sdawchfo-card-fresh'); };
+            card.addEventListener('animationend', done, { once: true });
+            setTimeout(done, 1000);   // no animation ran (reduced motion, hidden tab).
+        }
+
+        // Take over the server's content. Returns false when part of it has to
+        // wait (a video is playing in a card that would be moved or removed);
+        // the same content is then offered again on the next round.
+        function apply(wrap, html) {
+            var fresh = document.createElement('div');
+            fresh.innerHTML = html;
+
+            var mark = focusMark(wrap);
+            var oldCards = cardsOf(wrap);
+            var playing = false;
+            var i;
+            for (i = 0; i < oldCards.length; i++) {
+                if (isPlaying(oldCards[i])) playing = true;
+            }
+            var sameShape = shape(wrap) === shape(fresh);
+
+            if (!playing && !sameShape) {
+                // Streams came, went or changed state: rebuild the section.
+                // Cards that were already there in the same state stay calm;
+                // the ones that are new, or changed state, fade in.
+                var had = {};
+                for (i = 0; i < oldCards.length; i++) {
+                    had[oldCards[i].getAttribute('data-video-id') + ':' + (oldCards[i].getAttribute('data-live-status') || '')] = true;
+                }
+                while (wrap.firstChild) wrap.removeChild(wrap.firstChild);
+                while (fresh.firstChild) wrap.appendChild(fresh.firstChild);
+                var nowCards = cardsOf(wrap);
+                for (i = 0; i < nowCards.length; i++) {
+                    if (!had[nowCards[i].getAttribute('data-video-id') + ':' + (nowCards[i].getAttribute('data-live-status') || '')]) {
+                        fadeIn(nowCards[i]);
+                    }
+                }
+                focusRestore(wrap, mark);
+                return true;
+            }
+
+            // Card by card, in place. Moving a playing card would restart its
+            // video, so that one only gets its text lines renewed.
+            for (i = 0; i < oldCards.length; i++) {
+                var oldCard = oldCards[i];
+                var newCard = findCard(fresh, oldCard.getAttribute('data-video-id'));
+                if (!newCard) continue;
+                if (isPlaying(oldCard)) {
+                    var oldInfo = oldCard.querySelector('.sdawchfo-video-meta');
+                    var newInfo = newCard.querySelector('.sdawchfo-video-meta');
+                    if (oldInfo && newInfo && !oldInfo.contains(document.activeElement)) {
+                        oldInfo.parentNode.replaceChild(newInfo, oldInfo);
+                    }
+                } else if (fingerprint(oldCard) !== fingerprint(newCard)) {
+                    oldCard.parentNode.replaceChild(newCard, oldCard);
+                    fadeIn(newCard);
+                }
+            }
+            focusRestore(wrap, mark);
+            return sameShape;
+        }
+
+        // Around the start of an upcoming stream the answer is asked for more often.
+        function nearStart(wrap) {
+            var els = wrap.querySelectorAll('[data-live-status="upcoming"] [data-sdawchfo-ts]');
+            var now = nowMs();
+            for (var i = 0; i < els.length; i++) {
+                var ts = parseInt(els[i].getAttribute('data-sdawchfo-ts'), 10) * 1000;
+                if (ts && ts - now < 120000 && now - ts < 600000) return true;
+            }
+            return false;
+        }
+
+        function schedule(state, delay) {
+            if (state.timer) clearTimeout(state.timer);
+            state.timer = null;
+            if (state.stopped) return;
+            state.due = Date.now() + delay;
+            state.timer = setTimeout(function() { run(state); }, delay);
+        }
+
+        function run(state) {
+            if (state.stopped || state.busy) return;
+            if (document.hidden) { state.due = 0; return; }   // visibilitychange runs it.
+            if (lightboxOpen()) { schedule(state, 15000); return; }
+
+            var base = sdawchfoFront.restUrl;
+            var url = base + 'live' + (base.indexOf('?') === -1 ? '?' : '&') +
+                'a=' + encodeURIComponent(state.wrap.getAttribute('data-sdawchfo-live')) +
+                '&s=' + encodeURIComponent(state.wrap.getAttribute('data-sdawchfo-live-sig')) +
+                '&h=' + encodeURIComponent(state.hash);
+
+            state.busy = true;
+            // Anonymous on purpose: the answer is the same for everybody, so
+            // browsers and page caches may reuse it.
+            fetch(url, { credentials: 'omit' })
+            .then(function(response) {
+                if (response.status === 403 || response.status === 404) {
+                    state.stopped = true;   // switched off, or the page is older than the site's keys.
+                    throw new Error('HTTP ' + response.status);
+                }
+                if (!response.ok) throw new Error('HTTP ' + response.status);
+                return response.json();
+            })
+            .then(function(data) {
+                state.busy = false;
+                state.failures = 0;
+                if (data && data.now) {
+                    var off = data.now * 1000 - Date.now();
+                    clockOffset = Math.abs(off) > 90000 ? off : 0;
+                }
+                if (data && typeof data.html === 'string' && data.hash && data.hash !== state.hash) {
+                    if (apply(state.wrap, data.html)) state.hash = data.hash;
+                }
+                runClocks();
+                schedule(state, nearStart(state.wrap) ? FAST : NORMAL);
+            })
+            .catch(function() {
+                state.busy = false;
+                state.failures++;
+                // Back off: 2, 4, then 5 minutes at most. The page keeps what it has.
+                schedule(state, Math.min(NORMAL * Math.pow(2, state.failures), 300000));
+            });
+        }
+
+        for (var w = 0; w < wraps.length; w++) {
+            var state = { wrap: wraps[w], hash: wraps[w].getAttribute('data-sdawchfo-live-hash') || '', timer: null, busy: false, stopped: false, failures: 0, due: 0 };
+            states.push(state);
+            // A page that comes from a cache can be much older than it looks:
+            // bring it up to date at once. A fresh page waits for the first round.
+            var builtAt = parseInt(wraps[w].getAttribute('data-sdawchfo-live-at'), 10) * 1000;
+            var stale = !builtAt || Math.abs(Date.now() - builtAt) > 90000;
+            schedule(state, stale ? 1500 : (nearStart(wraps[w]) ? FAST : NORMAL));
+        }
+
+        document.addEventListener('visibilitychange', function() {
+            if (document.hidden) return;
+            for (var k = 0; k < states.length; k++) {
+                // Back on the tab: catch up if a round was missed, else keep the plan.
+                if (!states[k].stopped && Date.now() >= states[k].due) schedule(states[k], 300);
             }
         });
     }
@@ -1082,6 +1377,8 @@
         initTabs();
         initSlider();
         initLoadMore();
+        initLiveClocks();
+        initLiveRefresh();
     }
 
     if (document.readyState === 'loading') {

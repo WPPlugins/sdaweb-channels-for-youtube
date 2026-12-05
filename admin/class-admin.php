@@ -247,6 +247,9 @@ class SDAWCHFO_Admin {
         register_setting( 'sdawchfo_settings', 'sdawchfo_boost', array(
             'sanitize_callback' => array( __CLASS__, 'sanitize_boost' ),
         ) );
+        register_setting( 'sdawchfo_settings', 'sdawchfo_live_refresh', array(
+            'sanitize_callback' => array( __CLASS__, 'sanitize_live_refresh' ),
+        ) );
 
         // Clear shortcode output cache when any display setting changes.
         // Both hooks: WordPress fires add_option_* (not update_option_*) the very
@@ -437,6 +440,17 @@ class SDAWCHFO_Admin {
 
         // Fall back to hex.
         return sanitize_hex_color( $color ) ?: '';
+    }
+
+    /**
+     * Sanitize the sdawchfo_live_refresh option: '1' (on) or '0' (off).
+     * A save that does not carry the field at all keeps the current value.
+     */
+    public static function sanitize_live_refresh( $input ) {
+        if ( null === $input ) {
+            return '0' === (string) get_option( 'sdawchfo_live_refresh', '1' ) ? '0' : '1';
+        }
+        return ( '1' === (string) $input || true === $input ) ? '1' : '0';
     }
 
     /**
@@ -786,6 +800,7 @@ class SDAWCHFO_Admin {
                 'labels'            => get_option( 'sdawchfo_labels', array() ),
                 'styles'            => get_option( 'sdawchfo_styles', array() ),
                 'boost'             => get_option( 'sdawchfo_boost', array() ),
+                'live_refresh'      => get_option( 'sdawchfo_live_refresh', '1' ),
             ),
         );
 
@@ -920,6 +935,9 @@ class SDAWCHFO_Admin {
             }
             if ( isset( $s['boost'] ) && is_array( $s['boost'] ) ) {
                 update_option( 'sdawchfo_boost', self::sanitize_boost( $s['boost'] ) );
+            }
+            if ( isset( $s['live_refresh'] ) ) {
+                update_option( 'sdawchfo_live_refresh', self::sanitize_live_refresh( $s['live_refresh'] ) );
             }
         }
 

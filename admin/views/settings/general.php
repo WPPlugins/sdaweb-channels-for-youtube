@@ -134,6 +134,20 @@ if ( ! defined( 'ABSPATH' ) ) {
 
     <tr>
         <th scope="row">
+            <label for="sdawchfo-live-refresh"><?php esc_html_e( 'Live Page Updates', 'sdaweb-channels-for-youtube' ); ?></label>
+        </th>
+        <td>
+            <input type="hidden" name="sdawchfo_live_refresh" value="0" />
+            <label>
+                <input type="checkbox" name="sdawchfo_live_refresh" value="1" <?php checked( '0' !== (string) get_option( 'sdawchfo_live_refresh', '1' ) ); ?> id="sdawchfo-live-refresh" />
+                <?php esc_html_e( 'Keep live and upcoming streams up to date without reloading the page', 'sdaweb-channels-for-youtube' ); ?>
+            </label>
+            <p class="description"><?php esc_html_e( 'While a page with the live streams shortcode is open, it asks this site about once a minute for new streams, status changes and viewer numbers. This uses no YouTube API quota. The countdown to an upcoming stream keeps ticking either way.', 'sdaweb-channels-for-youtube' ); ?></p>
+        </td>
+    </tr>
+
+    <tr>
+        <th scope="row">
             <label><?php esc_html_e( 'Live Broadcast Boost', 'sdaweb-channels-for-youtube' ); ?></label>
         </th>
         <td>

@@ -2,6 +2,25 @@
 
 Full version history for SDAweb Channels for YouTube. The most recent releases are also listed in readme.txt.
 
+= 1.6.2 =
+* New: Sound follows the visitor. When sound has been turned on in YouTube's player, the next video starts with sound too; it used to go silent again at every video.
+* New: A video playing in a card continues at the same second when it is opened in the lightbox, instead of starting over.
+* New: The browser's back button closes the lightbox. It used to leave the page.
+* New: Live pages keep themselves up to date. A page with `[sdawchfo_live]` now shows a stream that goes live, ends or is scheduled, and the current viewer number, without a reload: about once a minute, while the tab is visible, it asks your own site (never YouTube, so no API quota) for changes. A video that is playing is left alone, and a new or changed card fades in. Can be switched off under Settings → General → Live Page Updates. Developers: new filter `sdawchfo_live_refresh_seconds` (see docs/hooks.md).
+* New: The countdown to an upcoming stream and the "Live for …" time keep ticking in the browser, down to the second in the last minute. The time is written out in full ("2 hours 14 minutes") with words from the plugin's own translatable texts; a site can also set them itself under Settings → Labels.
+* Fix: On phones, parts of the plugin lay on top of YouTube's own fullscreen and settings buttons. Held sideways, a tap on fullscreen jumped to the next video; upright, most of the fullscreen button did not react; a tap on the settings gear closed the video. Nothing of the plugin's is placed on top of the video any more.
+* Changed: The plugin's own sound button in the lightbox is gone. YouTube's player has a sound button in the same corner, and the two could disagree about whether sound was on. The "Mute" and "Unmute" texts are removed from Settings → Frontend Labels (27 texts remain).
+* Changed: On phones the lightbox close button sits in the bar above the video. The stop button of the in-card player is a labelled button below the video and always visible (it was invisible on touch screens).
+* Changed: Swiping between videos works on the area around the video (title, sheet, background). The invisible strips over the video's edges are gone, and a swipe no longer skips a video.
+* Fix: A video playing in a card stops when the lightbox opens and when another channel tab is chosen. Two videos could play at once, one of them out of sight.
+* Fix: The in-card player asks iPhones to play in place (`playsinline`) and always starts muted.
+* Fix: The previous/next arrows no longer overlap the video on medium-wide screens, and the lightbox fits small phones held sideways.
+* Fix: Channels that fail on their own account (deleted, terminated or made private on YouTube) no longer keep the others from being refreshed. With three such channels, the scheduled refresh never reached the healthy ones; a broken channel is now set aside for two refresh rounds and the rest continue.
+* Changed: The lightbox close button on computers and tablets is a round button with a drawn cross, above the top-right corner of the video and clear of its frame. It was a bare × character that depended on the theme font.
+* Changed: The small buttons on a video thumbnail are tidied up. "Watch in lightbox" sits at the top right, shows its label on hover or keyboard focus and has a larger touch area. "Watch on YouTube" moved off the picture: it is a text link at the right of the line under the title (on cards without that line the YouTube icon stays on the thumbnail).
+* Changed: A screen exactly 768 px wide (a tablet held upright) gets the regular lightbox instead of the phone sheet.
+* Readme and privacy text: now state that channel profile pictures are loaded from Google's image servers, and that the browser opens an early connection to the player's server (youtube-nocookie.com) when the page loads.
+
 = 1.6.1 =
 * Tested with WordPress 7.2.
 * Housekeeping: the "Tested up to" line now lives only in readme.txt, as the plugin directory asks. Nothing changes in how the plugin works.

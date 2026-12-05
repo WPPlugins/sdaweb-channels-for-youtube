@@ -125,26 +125,40 @@ $card_classes = apply_filters( 'sdawchfo_video_card_classes', array( 'sdawchfo-v
                 </span>
             </a>
 
-        <?php if ( $is_inline || $is_auto ) : ?>
-            <button type="button" class="sdawchfo-expand-btn sdawchfo-lightbox-trigger"
-                    data-video-id="<?php echo esc_attr( $video->video_id ); ?>"
-                    data-title="<?php echo esc_attr( $video->title ); ?>"
-                    aria-label="<?php echo esc_attr( sdawchfo_label( 'watch_lightbox' ) ); ?>">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
-                    <rect x="2" y="4" width="20" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/>
-                    <polygon points="10,8 10,16 17,12"/>
-                </svg>
-            </button>
+        <?php
+        // Secondary actions at the top right of the thumbnail (1.6.2): an icon
+        // that grows into its label on hover or keyboard focus. "Watch in
+        // lightbox" where the big button plays in the card; the YouTube mark only
+        // on cards without the line under the title, which otherwise carries the
+        // link to YouTube in words. One button means a click cannot land on the
+        // wrong one.
+        $has_expand_action = ( $is_inline || $is_auto );
+        if ( $has_expand_action || ! $show_stats ) :
+        ?>
+        <div class="sdawchfo-card-actions">
+            <?php if ( $is_inline || $is_auto ) : ?>
+                <button type="button" class="sdawchfo-card-action sdawchfo-expand-btn sdawchfo-lightbox-trigger"
+                        data-video-id="<?php echo esc_attr( $video->video_id ); ?>"
+                        data-title="<?php echo esc_attr( $video->title ); ?>"
+                        aria-label="<?php echo esc_attr( sdawchfo_label( 'watch_lightbox' ) ); ?>">
+                    <span class="sdawchfo-card-action-label" aria-hidden="true"><?php echo esc_html( sdawchfo_label( 'watch_lightbox' ) ); ?></span>
+                    <span class="sdawchfo-card-action-icon">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+                    </span>
+                </button>
+            <?php endif; ?>
+            <?php if ( ! $show_stats ) : ?>
+            <a href="<?php echo esc_url( $youtube_url ); ?>" class="sdawchfo-card-action sdawchfo-yt-link"
+               target="_blank" rel="noopener noreferrer"
+               aria-label="<?php echo esc_attr( sdawchfo_label( 'watch_on_yt' ) ); ?>">
+                <span class="sdawchfo-card-action-label" aria-hidden="true"><?php echo esc_html( sdawchfo_label( 'watch_on_yt' ) ); ?></span>
+                <span class="sdawchfo-card-action-icon">
+                    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><rect class="sdawchfo-yt-mark-bg" x="8" y="8" width="8" height="8"/><path class="sdawchfo-yt-mark" d="M21.58 7.19c-.23-.86-.91-1.54-1.77-1.77C18.25 5 12 5 12 5s-6.25 0-7.81.42c-.86.23-1.54.91-1.77 1.77C2 8.75 2 12 2 12s0 3.25.42 4.81c.23.86.91 1.54 1.77 1.77C5.75 19 12 19 12 19s6.25 0 7.81-.42c.86-.23 1.54-.91 1.77-1.77C22 15.25 22 12 22 12s0-3.25-.42-4.81zM10 15V9l5.2 3L10 15z"/></svg>
+                </span>
+            </a>
+            <?php endif; ?>
+        </div>
         <?php endif; ?>
-
-        <a href="<?php echo esc_url( $youtube_url ); ?>" class="sdawchfo-yt-link"
-           target="_blank" rel="noopener noreferrer"
-           title="<?php echo esc_attr( sdawchfo_label( 'watch_on_yt' ) ); ?>"
-           aria-label="<?php echo esc_attr( sdawchfo_label( 'watch_on_yt' ) ); ?>">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
-                <path d="M21.58 7.19c-.23-.86-.91-1.54-1.77-1.77C18.25 5 12 5 12 5s-6.25 0-7.81.42c-.86.23-1.54.91-1.77 1.77C2 8.75 2 12 2 12s0 3.25.42 4.81c.23.86.91 1.54 1.77 1.77C5.75 19 12 19 12 19s6.25 0 7.81-.42c.86-.23 1.54-.91 1.77-1.77C22 15.25 22 12 22 12s0-3.25-.42-4.81zM10 15V9l5.2 3L10 15z"/>
-            </svg>
-        </a>
 
         <?php
         $live_status = isset( $video->live_status ) ? $video->live_status : 'none';
@@ -239,7 +253,7 @@ $card_classes = apply_filters( 'sdawchfo_video_card_classes', array( 'sdawchfo-v
             <?php endif; ?>
 
             <?php if ( $show_stats ) : ?>
-                <div class="sdawchfo-video-meta">
+                <div class="sdawchfo-video-meta sdawchfo-has-yt">
                     <?php
                     // For an upcoming stream, only show a countdown while its scheduled
                     // start time is still in the future. Once that time has passed (or
@@ -250,9 +264,9 @@ $card_classes = apply_filters( 'sdawchfo_video_card_classes', array( 'sdawchfo-v
                         : 0;
                     ?>
                     <?php if ( 'upcoming' === $live_status && $upcoming_sched_ts > time() ) : ?>
-                        <span class="sdawchfo-scheduled-time"><?php
+                        <span class="sdawchfo-scheduled-time" data-sdawchfo-clock="starts" data-sdawchfo-ts="<?php echo esc_attr( (int) $upcoming_sched_ts ); ?>" data-sdawchfo-tpl="<?php echo esc_attr( sdawchfo_clock_template( sdawchfo_label( 'starts_in' ) ) ); ?>" data-sdawchfo-soon="<?php echo esc_attr( sdawchfo_label( 'starting_soon' ) ); ?>"><?php
                             // DB stores Y-m-d H:i:s in UTC; tag the string so strtotime() does not interpret it as server-local.
-                            $diff  = human_time_diff( time(), $upcoming_sched_ts );
+                            $diff  = sdawchfo_time_span( $upcoming_sched_ts - time(), true );
                             $label = sdawchfo_label( 'starts_in' );
                             if ( strpos( $label, '{time}' ) !== false || strpos( $label, '%s' ) !== false ) {
                                 echo esc_html( str_replace( array( '{time}', '%s' ), $diff, $label ) );
@@ -261,10 +275,10 @@ $card_classes = apply_filters( 'sdawchfo_video_card_classes', array( 'sdawchfo-v
                             }
                         ?></span>
                     <?php elseif ( 'upcoming' === $live_status ) : ?>
-                        <span class="sdawchfo-scheduled-time"><?php echo esc_html( sdawchfo_label( 'starting_soon' ) ); ?></span>
+                        <span class="sdawchfo-scheduled-time" data-sdawchfo-ts="<?php echo esc_attr( (int) $upcoming_sched_ts ); ?>"><?php echo esc_html( sdawchfo_label( 'starting_soon' ) ); ?></span>
                     <?php elseif ( $live_status === 'live' && ! empty( $video->actual_start_at ) ) : ?>
-                        <span class="sdawchfo-live-since"><?php
-                            $diff  = human_time_diff( strtotime( $video->actual_start_at . ' UTC' ), time() );
+                        <span class="sdawchfo-live-since" data-sdawchfo-clock="live" data-sdawchfo-ts="<?php echo esc_attr( (int) strtotime( $video->actual_start_at . ' UTC' ) ); ?>" data-sdawchfo-tpl="<?php echo esc_attr( sdawchfo_clock_template( sdawchfo_label( 'live_for' ) ) ); ?>"><?php
+                            $diff  = sdawchfo_time_span( time() - strtotime( $video->actual_start_at . ' UTC' ), false );
                             $label = sdawchfo_label( 'live_for' );
                             if ( strpos( $label, '{time}' ) !== false || strpos( $label, '%s' ) !== false ) {
                                 echo esc_html( str_replace( array( '{time}', '%s' ), $diff, $label ) );
@@ -294,6 +308,8 @@ $card_classes = apply_filters( 'sdawchfo_video_card_classes', array( 'sdawchfo-v
                             <span class="sdawchfo-date"><?php echo esc_html( human_time_diff( $display_ts, time() ) ); ?> <?php echo esc_html( sdawchfo_label( 'ago' ) ); ?></span>
                         <?php endif; ?>
                     <?php endif; ?>
+                    <?php // The way to YouTube in words: a touch screen has no hover to reveal the icon's label (1.6.2). ?>
+                    <span class="sdawchfo-meta-yt"><a href="<?php echo esc_url( $youtube_url ); ?>" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M21.58 7.19c-.23-.86-.91-1.54-1.77-1.77C18.25 5 12 5 12 5s-6.25 0-7.81.42c-.86.23-1.54.91-1.77 1.77C2 8.75 2 12 2 12s0 3.25.42 4.81c.23.86.91 1.54 1.77 1.77C5.75 19 12 19 12 19s6.25 0 7.81-.42c.86-.23 1.54-.91 1.77-1.77C22 15.25 22 12 22 12s0-3.25-.42-4.81zM10 15V9l5.2 3L10 15z"/></svg><?php echo esc_html( sdawchfo_label( 'watch_on_yt' ) ); ?></a></span>
                 </div>
             <?php endif; ?>
 

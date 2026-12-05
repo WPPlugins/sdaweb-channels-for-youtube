@@ -587,28 +587,66 @@
 
 .sdawchfo-lightbox-content {
     position: relative;
-    width: 90%;
+    /* Leaves 88px on each side for the previous/next arrows (16px + 56px wide),
+       so they never lie on top of the video (1.6.2). */
+    width: min(90%, calc(100% - 176px));
     max-width: 960px;
     z-index: 1;
 }
 
 .sdawchfo-lightbox-close {
+    /* A round button above the video's top-right corner, clear of the frame
+       (1.6.2). The cross is drawn here, so it looks the same in every theme
+       font; the button's own "×" character is hidden. */
     position: absolute;
-    top: -40px;
+    top: -52px;
     right: 0;
-    background: none;
-    border: none;
+    box-sizing: border-box;
+    width: 40px;
+    height: 40px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 50%;
+    box-shadow: none;
     color: #fff;
-    font-size: 32px;
+    font-size: 0;
+    line-height: 0;
     cursor: pointer;
-    padding: 4px 8px;
-    line-height: 1;
-    opacity: 0.8;
-    transition: opacity 0.2s;
+    transition: background 0.2s, border-color 0.2s, transform 0.15s;
+}
+
+.sdawchfo-lightbox-close::before,
+.sdawchfo-lightbox-close::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 18px;
+    height: 2px;
+    margin: -1px 0 0 -9px;
+    background: currentColor;
+    border-radius: 1px;
+}
+
+.sdawchfo-lightbox-close::before {
+    transform: rotate(45deg);
+}
+
+.sdawchfo-lightbox-close::after {
+    transform: rotate(-45deg);
 }
 
 .sdawchfo-lightbox-close:hover {
-    opacity: 1;
+    background: rgba(255, 255, 255, 0.28);
+    border-color: rgba(255, 255, 255, 0.6);
+    color: #fff;
+}
+
+.sdawchfo-lightbox-close:active {
+    transform: scale(0.94);
 }
 
 .sdawchfo-lightbox-player {
@@ -705,81 +743,208 @@
 }
 
 /* ========================================
-   Expand to Lightbox Button (inline mode)
+   Card actions: "open in the player" and "watch on YouTube" (1.6.2)
+   One pair at the top right of the thumbnail. Same size and background; each
+   icon grows into its label on hover or keyboard focus. On a pointer device the
+   pair is faint until the pointer is over the card; on a touch screen it is
+   always fully visible and each button has a 44px finger area.
    ======================================== */
-.sdawchfo-expand-btn {
+.sdawchfo-card-actions {
     position: absolute;
     top: 8px;
     right: 8px;
     z-index: 3;
-    background: rgba(0, 0, 0, 0.7);
-    border: none;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+    transition: opacity 0.2s;
+}
+
+.sdawchfo-thumbnail-wrap .sdawchfo-card-actions .sdawchfo-card-action {
+    position: relative;
+    inset: auto;
+    z-index: auto;
+    display: inline-flex;
+    align-items: center;
+    height: 32px;
+    min-width: 32px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.72);
     color: #fff;
+    font: 600 13px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+/* 44px finger area around the 32px button. Between the two buttons each area
+   stops halfway across the gap: the lower one used to reach up over the gap
+   and the upper button's edge, so a click slightly low on "Watch in lightbox"
+   opened YouTube instead (1.6.2). */
+.sdawchfo-card-action::after {
+    content: "";
+    position: absolute;
+    inset: -6px;
+}
+
+.sdawchfo-card-action:not(:last-child)::after {
+    bottom: -3px;
+}
+
+.sdawchfo-card-action + .sdawchfo-card-action::after {
+    top: -3px;
+}
+
+.sdawchfo-thumbnail-wrap .sdawchfo-card-actions .sdawchfo-card-action:hover,
+.sdawchfo-thumbnail-wrap .sdawchfo-card-actions .sdawchfo-card-action:focus-visible {
+    background: rgba(0, 0, 0, 0.9);
+    color: #fff;
+}
+
+.sdawchfo-card-action:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}
+
+.sdawchfo-card-action-icon {
     width: 32px;
     height: 32px;
-    border-radius: 4px;
-    cursor: pointer;
-    display: flex;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
+    flex: none;
+}
+
+.sdawchfo-card-action-label {
+    /* Full button height as line height: with line-height 1 the hidden overflow
+       cut the descenders (g, y, p) of the label. */
+    line-height: 32px;
+    max-width: 0;
     opacity: 0;
-    transition: opacity 0.2s, background 0.2s;
+    overflow: hidden;
+    white-space: nowrap;
+    transition: max-width 0.22s ease, opacity 0.18s ease, padding 0.22s ease;
 }
 
-.sdawchfo-thumbnail-wrap:hover .sdawchfo-expand-btn {
-    opacity: 1;
+/* The YouTube mark: white like its partner, red when pointed at. */
+.sdawchfo-yt-mark-bg {
+    fill: transparent;
+    transition: fill 0.15s;
 }
 
-.sdawchfo-expand-btn:hover {
-    background: rgba(0, 0, 0, 0.9);
+.sdawchfo-yt-mark {
+    fill: #fff;
+    transition: fill 0.15s;
 }
 
-/* Hide expand button when inline video is playing */
-.sdawchfo-thumbnail-wrap.sdawchfo-inline-active .sdawchfo-expand-btn {
-    display: none;
+.sdawchfo-card-action:hover .sdawchfo-yt-mark,
+.sdawchfo-card-action:focus-visible .sdawchfo-yt-mark {
+    fill: #f03;
 }
 
-/* YouTube external link — top-right, always visible */
-.sdawchfo-yt-link {
-    position: absolute;
-    top: 8px;
-    right: 8px;
-    z-index: 3;
-    background: none;
-    color: #fff;
-    width: 28px;
-    height: 28px;
-    border-radius: 4px;
-    display: flex;
+.sdawchfo-card-action:hover .sdawchfo-yt-mark-bg,
+.sdawchfo-card-action:focus-visible .sdawchfo-yt-mark-bg {
+    fill: #fff;
+}
+
+/* The way to YouTube in words: a small mark and quiet text, set apart at the
+   right end of the views/date line (on its own line when the card is narrow). */
+.sdawchfo-video-meta.sdawchfo-has-yt > span:nth-last-child(2)::after {
+    content: none;
+}
+
+.sdawchfo-video-meta .sdawchfo-meta-yt {
+    margin-left: auto;
+    transition: opacity 0.2s;
+}
+
+.sdawchfo-video-meta .sdawchfo-meta-yt a {
+    display: inline-flex;
     align-items: center;
-    justify-content: center;
-    opacity: 0.75;
-    transition: opacity 0.2s, transform 0.2s;
+    gap: 5px;
+    color: inherit;
+    font-weight: 500;
     text-decoration: none;
-    filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.6));
+    white-space: nowrap;
 }
 
-/* When expand button is also present, stack YouTube link below it */
-.sdawchfo-expand-btn + .sdawchfo-yt-link {
-    top: 48px;
+.sdawchfo-video-meta .sdawchfo-meta-yt svg {
+    flex: none;
+    opacity: 0.75;
 }
 
-.sdawchfo-thumbnail-wrap:hover .sdawchfo-yt-link {
+.sdawchfo-video-meta .sdawchfo-meta-yt a:hover,
+.sdawchfo-video-meta .sdawchfo-meta-yt a:focus-visible {
+    color: #c00;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.sdawchfo-video-meta .sdawchfo-meta-yt a:hover svg,
+.sdawchfo-video-meta .sdawchfo-meta-yt a:focus-visible svg {
     opacity: 1;
 }
 
-.sdawchfo-yt-link:hover {
-    opacity: 1;
-    transform: scale(1.15);
-    color: #fff;
+/* Pointer devices: labels grow on hover/focus; the pair is faint, and the text
+   link hidden, until the pointer or the keyboard is on the card. */
+@media (hover: hover) {
+    .sdawchfo-card-action:hover .sdawchfo-card-action-label,
+    .sdawchfo-card-action:focus-visible .sdawchfo-card-action-label {
+        max-width: 260px;
+        opacity: 1;
+        padding-left: 12px;
+    }
+
+    .sdawchfo-card-actions {
+        opacity: 0.45;
+    }
+
+    .sdawchfo-video-card:hover .sdawchfo-card-actions,
+    .sdawchfo-card-actions:focus-within {
+        opacity: 1;
+    }
+
+    .sdawchfo-video-meta .sdawchfo-meta-yt {
+        opacity: 0;
+    }
+
+    .sdawchfo-video-card:hover .sdawchfo-meta-yt,
+    .sdawchfo-video-card:focus-within .sdawchfo-meta-yt {
+        opacity: 1;
+    }
 }
 
-.sdawchfo-yt-link:hover svg {
-    fill: #f00;
+/* Touch screens: the YouTube mark is red from the start, and the two finger
+   areas do not overlap. */
+@media (hover: none) {
+    .sdawchfo-card-actions {
+        gap: 12px;
+    }
+
+    /* Half of the wider gap each. */
+    .sdawchfo-card-action:not(:last-child)::after {
+        bottom: -6px;
+    }
+
+    .sdawchfo-card-action + .sdawchfo-card-action::after {
+        top: -6px;
+    }
+
+    .sdawchfo-yt-mark {
+        fill: #f03;
+    }
+
+    .sdawchfo-yt-mark-bg {
+        fill: #fff;
+    }
 }
 
-/* Hide YouTube link when inline video is playing */
-.sdawchfo-thumbnail-wrap.sdawchfo-inline-active .sdawchfo-yt-link {
+/* Hidden while the video plays in the card. */
+.sdawchfo-thumbnail-wrap.sdawchfo-inline-active .sdawchfo-card-actions {
     display: none;
 }
 
@@ -799,170 +964,40 @@
     border: 0;
 }
 
+/* Stop button of the in-card player. It sits below the video, at the top of the
+   card's text area — never on top of the player (1.6.2). */
 .sdawchfo-inline-close {
-    position: absolute;
-    top: 8px;
-    right: 8px;
-    z-index: 3;
-    background: rgba(0, 0, 0, 0.7);
-    border: none;
-    color: #fff;
-    font-size: 20px;
-    line-height: 1;
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    cursor: pointer;
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    justify-content: center;
-    opacity: 0;
+    gap: 6px;
+    margin: 0 0 8px;
+    padding: 6px 12px;
+    min-height: 32px;
+    background: transparent;
+    border: 1px solid currentColor;
+    border-radius: 999px;
+    color: inherit;
+    font: inherit;
+    font-size: 13px;
+    line-height: 1.2;
+    cursor: pointer;
+    opacity: 0.85;
     transition: opacity 0.2s;
 }
 
-.sdawchfo-thumbnail-wrap:hover .sdawchfo-inline-close {
+.sdawchfo-inline-close:hover {
     opacity: 1;
 }
 
-/* ========================================
-   Swipe Zones (lightbox video navigation)
-   ======================================== */
-.sdawchfo-swipe-zone {
-    position: absolute;
-    top: 0;
-    bottom: 48px;
-    width: 50px;
-    z-index: 2;
-    background: transparent;
-    border: none;
-    padding: 0;
-    margin: 0;
-    pointer-events: none;
+.sdawchfo-thumbnail-wrap + .sdawchfo-inline-close {
+    margin: 8px 12px 0;
 }
 
 @media (pointer: coarse) {
-    .sdawchfo-swipe-zone {
-        width: 30px;
-        pointer-events: auto;
-        cursor: grab;
+    .sdawchfo-inline-close {
+        min-height: 44px;
+        padding: 8px 16px;
     }
-
-    .sdawchfo-expand-btn {
-        opacity: 0.85;
-    }
-}
-
-.sdawchfo-swipe-left {
-    left: 0;
-}
-
-.sdawchfo-swipe-right {
-    right: 0;
-}
-
-/* ========================================
-   Mute Toggle Overlay (lightbox)
-   ======================================== */
-.sdawchfo-mute-toggle {
-    position: absolute;
-    top: 25%;
-    right: 12px;
-    z-index: 5;
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    border: none;
-    background: rgba(0, 0, 0, 0.7);
-    color: #fff;
-    font-size: 20px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: opacity 0.3s, background 0.3s;
-    opacity: 0.9;
-    -webkit-tap-highlight-color: transparent;
-}
-
-.sdawchfo-mute-toggle:hover,
-.sdawchfo-mute-toggle:focus-visible {
-    background: rgba(0, 0, 0, 0.9);
-    opacity: 1;
-}
-
-/* Pulse once when muted to draw attention */
-.sdawchfo-mute-toggle.sdawchfo-muted {
-    animation: sdawchfoMutePulse 2s ease-in-out 1;
-}
-
-@keyframes sdawchfoMutePulse {
-    0%, 100% { transform: scale(1); }
-    50% { transform: scale(1.15); }
-}
-
-/* On desktop (mouse pointer), only show on hover */
-.sdawchfo-mute-toggle.sdawchfo-mute-desktop {
-    opacity: 0;
-    transition: opacity 0.3s;
-}
-
-.sdawchfo-lightbox-player:hover .sdawchfo-mute-toggle.sdawchfo-mute-desktop {
-    opacity: 0.85;
-}
-
-/* Swipe hint — edge onboarding overlays */
-.sdawchfo-swipe-hint {
-    position: absolute;
-    top: 0;
-    bottom: 48px;
-    width: 50px;
-    z-index: 3;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
-    background: rgba(0, 0, 0, 0.45);
-    pointer-events: none;
-    opacity: 1;
-    transition: opacity 0.6s ease;
-}
-
-.sdawchfo-swipe-hint-left {
-    left: 0;
-    border-radius: 8px 0 0 0;
-}
-
-.sdawchfo-swipe-hint-right {
-    right: 0;
-    border-radius: 0 8px 0 0;
-}
-
-.sdawchfo-swipe-hint.sdawchfo-hint-fade {
-    opacity: 0;
-}
-
-.sdawchfo-swipe-hint svg {
-    color: #fff;
-    filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.4));
-}
-
-.sdawchfo-swipe-hint-left .sdawchfo-swipe-hint-arrow {
-    animation: sdawchfoNudgeLeft 1s ease-in-out infinite alternate;
-}
-
-.sdawchfo-swipe-hint-right .sdawchfo-swipe-hint-arrow {
-    animation: sdawchfoNudgeRight 1s ease-in-out infinite alternate;
-}
-
-@keyframes sdawchfoNudgeLeft {
-    from { transform: translateX(0); }
-    to   { transform: translateX(-5px); }
-}
-
-@keyframes sdawchfoNudgeRight {
-    from { transform: translateX(0); }
-    to   { transform: translateX(5px); }
 }
 
 /* ========================================
@@ -1346,7 +1381,13 @@
         padding: 12px 18px;
     }
 
-    /* --- Bottom Sheet Lightbox --- */
+}
+
+/* --- Bottom Sheet Lightbox: phones, below 768px. An iPad held upright (768px)
+   gets the desktop lightbox, the same width at which the Auto player opens the
+   lightbox instead of playing in the card (1.6.2; the two rules used to disagree
+   by one pixel). --- */
+@media (max-width: 767px) {
     .sdawchfo-lightbox {
         align-items: flex-end;
     }
@@ -1369,7 +1410,8 @@
     .sdawchfo-lightbox-drag-handle {
         display: flex;
         justify-content: center;
-        padding: 10px 0 6px;
+        align-items: center;
+        height: 44px;
         cursor: grab;
         touch-action: none;
     }
@@ -1381,24 +1423,25 @@
         background: rgba(255, 255, 255, 0.35);
     }
 
-    /* Close button — circle overlay, fully inside the player's top-right
-       corner: 20px drag handle + 10px down, 12px sheet padding + 10px in.
-       (1.5.21: was 10px/10px, which put a third of the circle on the
-       sheet's dark background where it was invisible.) */
+    /* Close button — in the sheet's top bar, to the right of the drag pill and
+       above the video (1.6.2). As a circle inside the player's corner it covered
+       YouTube's settings button. */
     .sdawchfo-lightbox-close {
         position: absolute;
-        top: 30px;
-        right: 22px;
-        width: 36px;
-        height: 36px;
-        border-radius: 50%;
-        background: rgba(0, 0, 0, 0.6);
-        font-size: 22px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
+        top: 0;
+        right: 4px;
+        width: 44px;
+        height: 44px;
+        /* In the sheet's bar the cross stands alone: no circle around it. */
+        background: none;
+        border-color: transparent;
         z-index: 3;
         padding: 0;
+    }
+
+    .sdawchfo-lightbox-close:hover {
+        background: rgba(255, 255, 255, 0.14);
+        border-color: transparent;
     }
 
     /* Hide side arrows on mobile */
@@ -1504,11 +1547,6 @@
         justify-content: center;
     }
 
-    /* Expand button always visible on touch (no hover) */
-    .sdawchfo-expand-btn {
-        opacity: 0.85;
-    }
-
     /* Lightbox: fit player within short viewport */
     .sdawchfo-lightbox-content {
         width: 95%;
@@ -1529,13 +1567,32 @@
     }
 }
 
-/* Landscape, desktop-style lightbox only (wider than the bottom sheet):
-   lift the plain × close above the player. In sheet mode (≤768px) the
-   circle stays inside the player — 1.5.21: it used to be pushed 32px
-   above the sheet, i.e. off the top of a 360px-tall viewport. */
-@media (orientation: landscape) and (max-height: 500px) and (min-width: 769px) {
+/* Landscape, desktop-style lightbox only (wider than the bottom sheet): lift
+   the plain × close above the player, and keep the 88px on each side free for
+   the previous/next arrows — at 95% width the Next arrow lay on top of YouTube's
+   fullscreen button (1.6.2). */
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 768px) {
     .sdawchfo-lightbox-close {
-        top: -32px;
+        top: -36px;
+        width: 32px;
+        height: 32px;
+    }
+
+    .sdawchfo-lightbox-content {
+        width: calc(100% - 176px);
+    }
+}
+
+/* Landscape on a small phone (bottom sheet): the sheet must fit the screen.
+   At 70vh the player plus the top bar, title and buttons were taller than a
+   375px-high screen, and the top bar with the close button ended up above the
+   top edge (1.6.2). 184px = top bar 44 + title area 64 + buttons 54 + padding
+   and margins 22. */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 767px) {
+    .sdawchfo-lightbox-player {
+        height: calc(100vh - 184px);
+        height: calc(100dvh - 184px);
+        min-height: 120px;
     }
 }
 
@@ -1746,19 +1803,17 @@
    touch users nothing changes.
    - The slider is a keyboard stop (the script gives it tabindex="0" and arrow-key
      scrolling) but `.sdawchfo-slider { outline: none }` left it without a ring.
-   - The expand, inline-close and desktop mute buttons are opacity 0 until the
-     pointer hovers their parent; with the keyboard, focus landed on an invisible
-     button. The desktop mute rule also came after, and so cancelled, the mute
-     button's own :focus-visible rule. */
+   - The expand button is opacity 0 until the pointer hovers its parent; with the
+     keyboard, focus landed on an invisible button. */
 .sdawchfo-slider:focus-visible {
     outline: 2px solid currentColor;
     outline-offset: 2px;
 }
 
-.sdawchfo-expand-btn:focus-visible,
-.sdawchfo-inline-close:focus-visible,
-.sdawchfo-mute-toggle.sdawchfo-mute-desktop:focus-visible {
+.sdawchfo-inline-close:focus-visible {
     opacity: 1;
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
 }
 
 /* ==========================================================================
@@ -1767,6 +1822,17 @@
    plugin wrappers. Uses the 0.01ms pattern so any code waiting on
    animationend/transitionend still fires. WCAG 2.3.3. (1.4.38)
    ========================================================================== */
+/* Live section refresh (1.6.2): a card that is new or changed fades in instead
+   of popping up. Opacity only, so nothing moves under the pointer. */
+@keyframes sdawchfoCardFresh {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+.sdawchfo-card-fresh {
+    animation: sdawchfoCardFresh 0.3s ease-out;
+}
+
 @media (prefers-reduced-motion: reduce) {
     .sdawchfo-grid,
     .sdawchfo-grid *,

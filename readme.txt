@@ -4,7 +4,7 @@ Tags: youtube, video, channel, live stream, embed
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.6.1
+Stable tag: 1.6.2
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -70,7 +70,7 @@ The **YouTube Channel** block offers the same choices as the shortcodes – chan
 
 = Customisation =
 
-* 29 visitor-facing texts (buttons, badges, headings, screen-reader announcements) editable in Settings, in any language.
+* 27 visitor-facing texts (buttons, badges, headings, screen-reader announcements) editable in Settings, in any language.
 * Colours and styles for the play button, Load More button, live and upcoming badges, active tab and time texts, with colour pickers.
 * CSS variables for themes: `--sdawchfo-card-bg`, `--sdawchfo-surface`, `--sdawchfo-surface-alt`, `--sdawchfo-text`, `--sdawchfo-muted`, `--sdawchfo-border`, `--sdawchfo-accent`.
 * Developer hooks to change queries, card classes, thumbnail URLs, generated CSS and the REST payload, plus actions before and after a refresh and when a refresh fails. See `docs/hooks.md` in the plugin folder.
@@ -80,7 +80,7 @@ The **YouTube Channel** block offers the same choices as the shortcodes – chan
 
 * Visitor page views make no request to Google: everything is served from the local cache.
 * The plugin sets no cookies and sends no visitor data anywhere.
-* Thumbnails are loaded from YouTube's image servers (i.ytimg.com) with native lazy loading and responsive sizes; the player (youtube-nocookie.com) loads only when a visitor presses play.
+* Thumbnails are loaded from YouTube's image servers (i.ytimg.com) with native lazy loading and responsive sizes; the player (youtube-nocookie.com) loads only when a visitor presses play. The browser opens a connection to the player's server in advance, so the first video starts quickly.
 * A suggested privacy-policy text is provided under Settings → Privacy.
 * Works with page caches (WP Rocket, LiteSpeed, Cloudflare) and object caches (Redis, Memcached).
 
@@ -111,9 +111,9 @@ This plugin fetches public YouTube RSS feeds (`https://www.youtube.com/feeds/vid
 * [YouTube Terms of Service](https://www.youtube.com/t/terms)
 * [Google Privacy Policy](https://policies.google.com/privacy)
 
-= YouTube Thumbnails and Embeds =
+= YouTube Thumbnails, Channel Pictures and Embeds =
 
-Video thumbnails are loaded in the visitor's browser from YouTube's image servers (`i.ytimg.com`) when a page containing the plugin is shown. When a visitor clicks play, an iframe loads from YouTube's privacy-enhanced domain (`youtube-nocookie.com`). No embed loads until the visitor initiates playback.
+Video thumbnails are loaded in the visitor's browser from YouTube's image servers (`i.ytimg.com`), and channel profile pictures (avatars) from Google's image servers (the address YouTube gives for each channel, normally on `yt3.ggpht.com`), when a page containing the plugin is shown. So that the first video starts quickly, the browser also opens a connection (a preconnect hint) to YouTube's privacy-enhanced domain (`youtube-nocookie.com`) at that point: no video, cookies or page content are sent, but the server can see the visitor's IP address. When a visitor clicks play, an iframe loads from `youtube-nocookie.com`. No player or video loads until the visitor initiates playback.
 
 * Service provider: Google LLC (YouTube)
 * [YouTube Terms of Service](https://www.youtube.com/t/terms)
@@ -163,7 +163,7 @@ Add `define('DISABLE_WP_CRON', true);` to `wp-config.php` and create a cron job 
 
 = How does live-stream detection work? =
 
-Every 5 minutes the plugin asks YouTube about the videos that could be live: known live or upcoming streams, recent uploads, and anything new in the channel's RSS feed (which costs no quota). Live streams get a red LIVE badge with the viewer count; scheduled streams get a blue UPCOMING badge with a countdown. They are automatically excluded from the normal shortcodes and shown by `[sdawchfo_live]` or `live_only="true"`.
+Every 5 minutes the plugin asks YouTube about the videos that could be live: known live or upcoming streams, recent uploads, and anything new in the channel's RSS feed (which costs no quota). Live streams get a red LIVE badge with the viewer count; scheduled streams get a blue UPCOMING badge with a countdown. They are automatically excluded from the normal shortcodes and shown by `[sdawchfo_live]` or `live_only="true"`. A page with `[sdawchfo_live]` that is open in a browser takes over these changes by itself, about once a minute, by asking your own site.
 
 = What is Broadcast Boost? =
 
@@ -191,7 +191,7 @@ Set the CSS variables on your `body` or theme wrapper, for example `--sdawchfo-c
 
 = Can I change the texts shown to visitors? =
 
-Yes. Settings → Frontend Labels lets you edit all 29 texts, from the Load More button to the screen-reader announcements, in any language and without translation files.
+Yes. Settings → Frontend Labels lets you edit all 27 texts, from the Load More button to the screen-reader announcements, in any language and without translation files.
 
 = What happens to deleted or private videos? =
 
@@ -222,48 +222,33 @@ The plugin uses YouTube's privacy-enhanced domain (youtube-nocookie.com) and no 
 
 The most recent releases are listed here. The complete history is in changelog.txt in the plugin folder.
 
+= 1.6.2 =
+* New: Sound follows the visitor. When sound has been turned on in YouTube's player, the next video starts with sound too; it used to go silent again at every video.
+* New: A video playing in a card continues at the same second when it is opened in the lightbox, instead of starting over.
+* New: The browser's back button closes the lightbox. It used to leave the page.
+* New: Live pages keep themselves up to date. A page with `[sdawchfo_live]` now shows a stream that goes live, ends or is scheduled, and the current viewer number, without a reload: about once a minute, while the tab is visible, it asks your own site (never YouTube, so no API quota) for changes. A video that is playing is left alone, and a new or changed card fades in. Can be switched off under Settings → General → Live Page Updates. Developers: new filter `sdawchfo_live_refresh_seconds` (see docs/hooks.md).
+* New: The countdown to an upcoming stream and the "Live for …" time keep ticking in the browser, down to the second in the last minute. The time is written out in full ("2 hours 14 minutes") with words from the plugin's own translatable texts; a site can also set them itself under Settings → Labels.
+* Fix: On phones, parts of the plugin lay on top of YouTube's own fullscreen and settings buttons. Held sideways, a tap on fullscreen jumped to the next video; upright, most of the fullscreen button did not react; a tap on the settings gear closed the video. Nothing of the plugin's is placed on top of the video any more.
+* Changed: The plugin's own sound button in the lightbox is gone. YouTube's player has a sound button in the same corner, and the two could disagree about whether sound was on. The "Mute" and "Unmute" texts are removed from Settings → Frontend Labels (27 texts remain).
+* Changed: On phones the lightbox close button sits in the bar above the video. The stop button of the in-card player is a labelled button below the video and always visible (it was invisible on touch screens).
+* Changed: Swiping between videos works on the area around the video (title, sheet, background). The invisible strips over the video's edges are gone, and a swipe no longer skips a video.
+* Fix: A video playing in a card stops when the lightbox opens and when another channel tab is chosen. Two videos could play at once, one of them out of sight.
+* Fix: The in-card player asks iPhones to play in place (`playsinline`) and always starts muted.
+* Fix: The previous/next arrows no longer overlap the video on medium-wide screens, and the lightbox fits small phones held sideways.
+* Fix: Channels that fail on their own account (deleted, terminated or made private on YouTube) no longer keep the others from being refreshed. With three such channels, the scheduled refresh never reached the healthy ones; a broken channel is now set aside for two refresh rounds and the rest continue.
+* Changed: The lightbox close button on computers and tablets is a round button with a drawn cross, above the top-right corner of the video and clear of its frame. It was a bare × character that depended on the theme font.
+* Changed: The small buttons on a video thumbnail are tidied up. "Watch in lightbox" sits at the top right, shows its label on hover or keyboard focus and has a larger touch area. "Watch on YouTube" moved off the picture: it is a text link at the right of the line under the title (on cards without that line the YouTube icon stays on the thumbnail).
+* Changed: A screen exactly 768 px wide (a tablet held upright) gets the regular lightbox instead of the phone sheet.
+* Readme and privacy text: now state that channel profile pictures are loaded from Google's image servers, and that the browser opens an early connection to the player's server (youtube-nocookie.com) when the page loads.
+
 = 1.6.1 =
 * Tested with WordPress 7.2.
 * Housekeeping: the "Tested up to" line now lives only in readme.txt, as the plugin directory asks. Nothing changes in how the plugin works.
 
-= 1.6.0 =
-* New: Hide YouTube Shorts with `exclude_shorts="true"` on `[sdawchfo_channel]`, `[sdawchfo_channels]` and `[sdawchfo_feed]`, an "Exclude Shorts" switch in the block and a checkbox in the Shortcode Builder. Requested on the support forum.
-* New: The Dashboard shows the health of the YouTube connection (last successful call, last error explained in plain language), the plugin's own screens warn when the API has started failing, and Tools → Site Health gets a test and an info section.
-* New: Three more editable visitor texts: the screen-reader announcement after Load More and the Mute/Unmute button labels (they stayed English on translated sites), plus the "Watch on YouTube" link label.
-* New: Settings and Channels links on the Plugins screen; CSS variables for dark themes; a `sdawchfo_refresh_channel_failed` action for developers.
-* Improved: Live detection on sites with more than three channels — the live check silently dropped the RSS data of the fourth channel onwards; it now skips videos that cannot change any more and asks YouTube about the rest in batches.
-* Improved: Cache invalidation now works with Redis and Memcached object caches (new videos and settings changes used to stay invisible there for up to five minutes), and the live check no longer empties the rendering cache every five minutes when nothing changed.
-* Improved: Channel name, avatar and subscriber count are refreshed once a day by the scheduled job, and a new upload discovered by the live check gets its Shorts flag from the channel's Shorts list right away.
-* Improved: Thumbnails use native lazy loading with responsive sizes and priority for the first card; they now show without JavaScript and in the block editor preview. Grid columns follow the width of their container, not only the screen.
-* Improved: Block editor — styled, non-clickable preview; "Layout" has a "Site default" choice so the Default Layout setting applies to blocks; video count up to 100 with reset; "Show Description" and "Exclude Shorts" toggles.
-* Improved: Shortcode Builder — correct defaults per shortcode type (the live shortcode no longer gets attributes it ignores), uses the permanent channel id instead of the handle, new "Show description" and "Exclude Shorts" boxes, translatable descriptions.
-* Improved: Accessibility — tabs follow the keyboard pattern (arrow keys, Home/End), the lightbox is named after the current video, script-driven scrolling respects "reduce motion", inline players have a title.
-* Improved: Play links carry the real YouTube URL, so Ctrl/Cmd-click, middle-click and "open in new tab" work and the video is reachable without JavaScript. Editors see a note when a shortcode names a channel that does not exist.
-* Improved: The API key is no longer printed into the settings page; the field shows a masked hint. Leave it empty to keep the key or tick "Remove the saved key".
-* Fix: "Hide play button" survived an export/import; Broadcast Boost settings are exported too; colour and label changes saved for the very first time took up to a day to appear; the "Channel Name Truncation" row was visible when it should be hidden.
-* Fix: `count="0"` or `per_page="0"` no longer break a feed; import on hosts without direct filesystem access gives a clear message; Broadcast Boost refuses impossible times; Dashboard "Last refresh" times are read as UTC like the Channels list.
-* Fix: Legacy `youtube.com/user/NAME` URLs are looked up by username, `/c/` URLs get a clear hint, handles with non-Latin letters are accepted; counts round correctly (999,950 showed as "1000K") and use the site's decimal separator; screen readers hear the number of videos actually added.
-* Fix: Multisite — network activation sets up every site and uninstall cleans every site; a failing YouTube RSS feed is not retried for five minutes; a channel's error message is cleared after a successful refresh; status words are translatable.
-* Removed: the unused "refresh all" AJAX handler and the YouTube player part of API requests.
-* Note: Blocks that used the default Grid layout now follow the Default Layout setting; if that setting is Tabs or Slider, set the block's Layout to Grid explicitly to keep the old look.
-
-= 1.5.21 =
-* Fix: On phones, the round close button in the lightbox sat partly above and outside the video frame, on the dark sheet background, so it looked cut off. It now sits fully inside the top-right corner of the video. Desktop and tablet are unchanged.
-* Fix: On small phones held in landscape, the same close button was pushed above the top of the screen and could not be tapped. It now stays inside the video frame there too.
-
-= 1.5.20 =
-* Fix: The two scheduled jobs that fetch new videos and check for live streams were only set up when the plugin was activated. If they went missing — after cloning or migrating a site, after a cron clean-up tool, or on a multisite network where activation ran for one site only — the site silently stopped getting new videos until the plugin was deactivated and activated again. The plugin now puts missing jobs back when it is updated and when an administrator opens the dashboard. On a site where the jobs exist, nothing changes.
-* Fix: The "Auto" player was described the wrong way round in the plugin description, on the Overview screen and in the Shortcode Builder. What it does — and has always done — is open a lightbox on desktop and tablet and play inline on mobile phones. Only the texts changed.
-* Accessibility: In the lightbox, Tab and Shift+Tab could leave the dialog and move into the page behind it on the first video, on the last video, and whenever the list has a single video. Keyboard focus now stays inside the lightbox.
-* Accessibility: The slider now shows a focus ring when it has keyboard focus, and the expand, close and mute buttons — visible only on mouse hover — are now also shown when they have keyboard focus. Nothing changes for mouse and touch.
-* The complete version history has moved to changelog.txt in the plugin folder; this section lists the most recent releases.
-
-= 1.5.19 =
-* Fix: If YouTube (or a proxy in front of it) answered a refresh with something that was technically successful but not video data — an error page, an empty or cut-off response — the plugin read it as "this channel has no videos any more" and deleted every cached video of the channel, leaving an empty feed until the next good refresh. Such an answer is now treated as a failed refresh: the cached videos stay, the channel shows the error on the Channels page and is tried again later. The same applies when YouTube lists a channel's videos but returns details for none of them. Videos that are removed or made private are still cleaned up individually as before.
-* Fix: "Test API key" no longer reports success for an answer that is not YouTube data.
-* Fix: Videos added by "Load More" ignored the feed's display settings and were always rendered with the lightbox player, statistics and duration on, and no description. With player="link" the added videos did nothing when clicked (they tried to open a lightbox that is not on the page); with "auto" they behaved differently on phones from the videos above them; show_stats, show_duration, show_channel and show_description were ignored. Added videos now look and behave like the rest of the feed. Pages served from a page cache keep working as before until the cache is refreshed.
-
 == Upgrade Notice ==
+
+= 1.6.2 =
+Fixes the player on phones: the fullscreen and settings buttons of the YouTube player were partly covered. Sound is now set with the player itself, a video continues where it was when the lightbox opens, and each card has clearer buttons.
 
 = 1.6.1 =
 Tested with WordPress 7.2. A maintenance release: nothing changes in how the plugin works.
@@ -273,78 +258,3 @@ Adds an Exclude Shorts option, a YouTube connection health check, cache clearing
 
 = 1.5.21 =
 Fixes the lightbox close button on phones: it sat partly outside the video frame and looked cut off, and in landscape on small phones it was pushed off the top of the screen.
-
-= 1.5.20 =
-Restores the scheduled video refresh if its cron jobs have gone missing (site clone, cron clean-up, multisite), corrects the description of the Auto player, and fixes keyboard focus in the lightbox and slider.
-
-= 1.5.19 =
-Fixes a case where a bad answer from YouTube could empty a channel's feed until the next refresh, and makes videos added by "Load More" follow the feed's player and display settings.
-
-= 1.5.18 =
-Maintenance release: removes a Plugin Check warning introduced in 1.5.17. No change in behaviour.
-
-= 1.5.17 =
-Fixes the "Load More" button disappearing on sites with a page cache, and channels being refreshed far less often than the refresh-interval setting says (especially with more than three channels).
-
-= 1.5.16 =
-Shorts detection now uses the channel's Shorts list (YouTube's 3-minute Shorts were being missed and short regular videos mislabelled), and the "maxres" thumbnail setting now serves the real 1280×720 image. Run Refresh All to apply to cached videos.
-
-= 1.5.15 =
-Hides never-aired live broadcast placeholders that showed up as dead cards and opened to a YouTube "player configuration error" (Error 153) when clicked. Live and upcoming streams are unaffected.
-
-= 1.5.14 =
-Upcoming streams now drop off within an hour of their start time (was 6h) and no longer show a stale countdown. Also loads the stylesheet earlier to remove the flash of unstyled cards, plus admin polish.
-
-= 1.5.13 =
-Fixes Load More returning wrong videos on channels/feeds with live streams, keeps feed ids scoped when paginating, and stops sliders truncating when Load More is set.
-
-= 1.5.6 =
-Fixes lightbox video playback in Firefox, Vivaldi, and on iPad. The lightbox no longer loads YouTube's IFrame API script, which was being blocked by tracker protection in those browsers.
-
-= 1.4.26 =
-Fixes video playback not working on tablets (iPad) in portrait orientation when using the auto player mode.
-
-= 1.4.11 =
-Fixes lightbox not visible on themes with CSS transform on body (The7, Visual Composer). Lightbox now renders outside all theme containers.
-
-= 1.4.10 =
-Fixes lightbox player not appearing on themes with CSS transforms on content wrappers.
-
-= 1.4.9 =
-YouTube embeds now use the privacy-enhanced youtube-nocookie.com domain, fixing playback in Vivaldi and other privacy-focused browsers.
-
-= 1.4.8 =
-Fixes incorrect player default in admin shortcode reference. Adds Getting Started guide for new users on the Dashboard.
-
-= 1.4.7 =
-Maintenance release with minor internal improvements.
-
-= 1.4.6 =
-Fixes landscape mobile: play and lightbox buttons now work correctly on phones in landscape orientation.
-
-= 1.4.5 =
-Channel reorder SQL now passes Plugin Check security validation.
-
-= 1.4.4 =
-WordPress.org Plugin Review compliance: proper escaping, WP_Filesystem, directory silencers, block editor i18n, and license standardization.
-
-= 1.4.3 =
-Channel reorder optimized to a single database query.
-
-= 1.4.2 =
-Major quality update: fixes N+1 queries, timezone bugs, cache key collisions, and accessibility gaps. Adds REST API limits, Gutenberg slider layout, dark theme support, and timeout-safe batch refresh.
-
-= 1.4.1 =
-RSS feed results are now cached for 15 minutes, significantly reducing HTTP requests during frequent live status checks.
-
-= 1.4.0 =
-New Auto player adapts to screen size (lightbox on desktop, inline on mobile). Landscape mobile gets optimized layouts. Private/deleted videos are now automatically purged from cache. Also adds tab navigation modes, Live Broadcast Boost, server cron guidance, and avatar strip.
-
-= 1.3.1 =
-Smarter live stream ordering: streams closest to the current time now appear first, so imminent broadcasts are no longer buried below old or far-future scheduled streams.
-
-= 1.3.0 =
-Live stream support: automatic detection of live and upcoming broadcasts, dedicated [sdawchfo_live] shortcode, RSS feed discovery, and import/export for easy migration.
-
-= 1.2.0 =
-Mobile experience upgrade: bottom sheet player, better touch navigation, and thumbnail loading fix for tabbed layouts.

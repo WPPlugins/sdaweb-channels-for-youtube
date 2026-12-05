@@ -131,12 +131,19 @@ class SDAWCHFO_Shortcodes {
             'ajaxUrl'   => admin_url( 'admin-ajax.php' ),
             'restUrl'   => rest_url( 'sdawchfo/v1/' ),
             'restNonce' => wp_create_nonce( 'wp_rest' ),
+            /**
+             * Filter how often (in seconds) a page with live streams asks this site for
+             * changes: normally, and around the start time of an upcoming stream. Minimum 15.
+             *
+             * @since 1.6.2
+             * @param array $seconds array( 'interval' => 60, 'fast' => 30 ).
+             */
+            'liveRefresh' => array_map( 'absint', (array) apply_filters( 'sdawchfo_live_refresh_seconds', array( 'interval' => 60, 'fast' => 30 ) ) ),
+            'timeUnits' => sdawchfo_time_unit_tables(),
             'labels'    => array(
                 'loadMore'     => sdawchfo_label( 'load_more' ),
                 'loading'      => sdawchfo_label( 'loading' ),
                 'stopVideo'    => sdawchfo_label( 'stop_video' ),
-                'unmute'       => sdawchfo_label( 'unmute' ),
-                'mute'         => sdawchfo_label( 'mute' ),
                 'videosLoaded' => sdawchfo_label( 'videos_loaded' ),
             ),
         ) );
@@ -810,7 +817,27 @@ class SDAWCHFO_Shortcodes {
     public static function render_live( $atts ) {
         self::$has_shortcode = true;
 
-        $live_defaults = array(
+        $atts = shortcode_atts( self::live_defaults(), $atts, 'sdawchfo_live' );
+
+        // Flag the lightbox BEFORE the cache check — see render_channel for rationale.
+        // Default player for live is 'link' (no lightbox), but admins can override. (1.5.8)
+        if ( in_array( $atts['player'], array( 'auto', 'lightbox', 'inline' ), true ) ) {
+            self::flag_lightbox();
+        }
+
+        $payload = self::live_payload( $atts );
+
+        // The wrapper is built outside the 60-second cache: it carries what the
+        // browser needs to ask for a fresh copy of what is inside it (1.6.2).
+        // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- live_refresh_attributes() escapes every value.
+        return '<div class="sdawchfo-live-wrap"' . self::live_refresh_attributes( $atts, $payload['hash'] ) . '>' . $payload['html'] . '</div>';
+    }
+
+    /**
+     * Attributes of [sdawchfo_live] and their defaults.
+     */
+    private static function live_defaults() {
+        return array(
             'ids'              => '',
             'count'            => 12,
             'columns'          => 3,
@@ -822,18 +849,84 @@ class SDAWCHFO_Shortcodes {
             'empty_message'    => '',
             'layout'           => 'grid',
         );
-        $atts = shortcode_atts( $live_defaults, $atts, 'sdawchfo_live' );
+    }
 
-        // Flag the lightbox BEFORE the cache check — see render_channel for rationale.
-        // Default player for live is 'link' (no lightbox), but admins can override. (1.5.8)
-        if ( in_array( $atts['player'], array( 'auto', 'lightbox', 'inline' ), true ) ) {
-            self::flag_lightbox();
+    /**
+     * Is the automatic refresh of live sections switched on (Settings → General)?
+     */
+    public static function live_refresh_enabled() {
+        return '0' !== (string) get_option( 'sdawchfo_live_refresh', '1' );
+    }
+
+    /**
+     * Sign the attributes of one live section. The refresh route only answers
+     * for attribute sets this site has printed itself, so nobody can make it
+     * render (and cache) arbitrary combinations.
+     *
+     * @param string $encoded The attributes as printed in the page.
+     * @return string
+     */
+    private static function live_signature( $encoded ) {
+        return substr( hash_hmac( 'sha256', 'sdawchfo_live|' . $encoded, wp_salt( 'auth' ) ), 0, 32 );
+    }
+
+    /**
+     * The data attributes that let the browser refresh a live section.
+     *
+     * @param array  $atts Parsed shortcode attributes.
+     * @param string $hash Fingerprint of the content inside the section.
+     * @return string Escaped attributes with a leading space, or '' when the refresh is off.
+     */
+    private static function live_refresh_attributes( $atts, $hash ) {
+        if ( ! self::live_refresh_enabled() ) {
+            return '';
         }
+        $encoded = rawurlencode( wp_json_encode( $atts ) );
+        return sprintf(
+            ' data-sdawchfo-live="%1$s" data-sdawchfo-live-sig="%2$s" data-sdawchfo-live-hash="%3$s" data-sdawchfo-live-at="%4$d"',
+            esc_attr( $encoded ),
+            esc_attr( self::live_signature( $encoded ) ),
+            esc_attr( $hash ),
+            time()
+        );
+    }
 
+    /**
+     * Answer a refresh request from the browser (REST route /live, 1.6.2).
+     *
+     * @param string $encoded Attributes exactly as printed in data-sdawchfo-live.
+     * @param string $sig     Signature printed next to them.
+     * @return array|false    array( 'html' => string, 'hash' => string ), or false when the request is not ours.
+     */
+    public static function live_refresh_payload( $encoded, $sig ) {
+        if ( ! self::live_refresh_enabled() ) {
+            return false;
+        }
+        if ( ! is_string( $encoded ) || ! is_string( $sig ) || ! hash_equals( self::live_signature( $encoded ), $sig ) ) {
+            return false;
+        }
+        $atts = json_decode( rawurldecode( $encoded ), true );
+        if ( ! is_array( $atts ) ) {
+            return false;
+        }
+        return self::live_payload( shortcode_atts( self::live_defaults(), $atts ) );
+    }
+
+    /**
+     * What goes inside a live section, with a fingerprint of it.
+     *
+     * The fingerprint leaves out the "Starts in …" / "Live for …" texts: they
+     * change every minute and the browser keeps them ticking itself, so only a
+     * real change (a new stream, a status, a viewer number) counts as "changed".
+     *
+     * @param array $atts Parsed shortcode attributes.
+     * @return array array( 'html' => string, 'hash' => string )
+     */
+    private static function live_payload( $atts ) {
         // Check transient cache (60-second TTL for faster updates).
-        $cache_key = 'sdawchfo_sc_' . md5( SDAWCHFO_Cache::cache_version() . 'sdawchfo_live' . wp_json_encode( $atts ) );
+        $cache_key = 'sdawchfo_sc_' . md5( SDAWCHFO_Cache::cache_version() . 'sdawchfo_live_inner' . wp_json_encode( $atts ) );
         $cached    = get_transient( $cache_key );
-        if ( false !== $cached ) {
+        if ( is_array( $cached ) && isset( $cached['html'], $cached['hash'] ) ) {
             return $cached;
         }
 
@@ -853,7 +946,6 @@ class SDAWCHFO_Shortcodes {
 
         ob_start();
 
-        echo '<div class="sdawchfo-live-wrap">';
         if ( empty( $videos ) ) {
             $msg        = ! empty( $atts['empty_message'] ) ? $atts['empty_message'] : sdawchfo_label( 'no_live_videos' );
             // Skip the generic subtext when the admin supplied their own complete message.
@@ -916,14 +1008,18 @@ class SDAWCHFO_Shortcodes {
                 ) );
             }
         }
-        echo '</div>';
+        $html = ob_get_clean();
 
-        $output = ob_get_clean();
+        $stable  = preg_replace( '~(<span class="sdawchfo-(?:scheduled-time|live-since)"[^>]*>)[^<]*</span>~', '$1</span>', $html );
+        $payload = array(
+            'html' => $html,
+            'hash' => md5( (string) $stable ),
+        );
 
         // 60-second cache for live content.
-        set_transient( $cache_key, $output, 60 );
+        set_transient( $cache_key, $payload, 60 );
 
-        return $output;
+        return $payload;
     }
 
     /**

@@ -20,7 +20,11 @@ class SDAWCHFO_Cache {
     /** Channels refreshed per cron run — keeps a run inside PHP's time limit. */
     const REFRESH_BATCH = 3;
 
-    /** How long a channel whose refresh failed is left alone by cron. */
+    /**
+     * How long a channel whose refresh failed is left alone by cron — the short
+     * pause, for failures that may be over soon (quota, network). A channel that
+     * itself is the problem gets a longer one, see failure_backoff_seconds().
+     */
     const FAILURE_BACKOFF = 1800;
 
     const BACKOFF_TRANSIENT = 'sdawchfo_refresh_backoff';
@@ -201,16 +205,70 @@ class SDAWCHFO_Cache {
     }
 
     /**
+     * Is this failure about the one channel (deleted, terminated or made private
+     * on YouTube, no uploads playlist), as opposed to something that hits every
+     * channel alike (quota used up, key rejected, network down)?
+     *
+     * @since 1.6.2
+     * @param mixed $error The WP_Error a refresh returned.
+     * @return bool
+     */
+    public static function is_channel_error( $error ) {
+        if ( ! is_wp_error( $error ) ) {
+            return false;
+        }
+        $codes = array(
+            'sdawchfo_not_found',
+            'sdawchfo_no_playlist',
+            'sdawchfo_no_video_details',
+            'sdawchfo_api_error_playlistNotFound',
+            'sdawchfo_api_error_channelNotFound',
+            'sdawchfo_api_error_videoNotFound',
+            'sdawchfo_api_error_notFound',
+        );
+        if ( in_array( $error->get_error_code(), $codes, true ) ) {
+            return true;
+        }
+        $data = $error->get_error_data();
+        return is_array( $data ) && isset( $data['status'] ) && 404 === (int) $data['status'];
+    }
+
+    /**
+     * How long cron leaves a channel alone after this failure.
+     *
+     * The short pause (30 minutes) is always over before the next regular run —
+     * the shortest refresh interval is one hour. That is right for a failure that
+     * may have passed by then, but a channel that is itself broken came back as
+     * the oldest in the queue at every run: three of them filled every batch and
+     * no other channel was refreshed again (the 1.5.17 back-off did not prevent
+     * this; audit 2026-12-05, B1). Such a channel now sits out two regular runs
+     * and is tried again at every third. A manual Refresh is not affected.
+     *
+     * @since 1.6.2
+     * @param mixed $error          The WP_Error the refresh returned.
+     * @param int   $interval_hours The "refresh interval" setting.
+     * @return int Seconds.
+     */
+    public static function failure_backoff_seconds( $error, $interval_hours ) {
+        if ( ! self::is_channel_error( $error ) ) {
+            return self::FAILURE_BACKOFF;
+        }
+        $interval_hours = max( 1, (int) $interval_hours );
+        return max( self::FAILURE_BACKOFF, (int) ( 2.5 * $interval_hours * HOUR_IN_SECONDS ) );
+    }
+
+    /**
      * Record the outcome of a refresh for the cron back-off list.
      *
      * @param string $yt_channel_id YouTube channel ID.
      * @param bool   $failed        Whether the refresh failed.
+     * @param int    $seconds       How long to leave the channel alone after a failure.
      */
-    private static function note_refresh_outcome( $yt_channel_id, $failed ) {
+    private static function note_refresh_outcome( $yt_channel_id, $failed, $seconds = self::FAILURE_BACKOFF ) {
         $backoff = self::get_backoff();
         $known   = isset( $backoff[ $yt_channel_id ] );
         if ( $failed ) {
-            $backoff[ $yt_channel_id ] = time() + self::FAILURE_BACKOFF;
+            $backoff[ $yt_channel_id ] = time() + max( 60, (int) $seconds );
         } elseif ( $known ) {
             unset( $backoff[ $yt_channel_id ] );
         } else {
@@ -219,7 +277,8 @@ class SDAWCHFO_Cache {
         if ( empty( $backoff ) ) {
             delete_transient( self::BACKOFF_TRANSIENT );
         } else {
-            set_transient( self::BACKOFF_TRANSIENT, $backoff, 2 * self::FAILURE_BACKOFF );
+            // Keep the list until its longest pause is over (plus a margin).
+            set_transient( self::BACKOFF_TRANSIENT, $backoff, max( $backoff ) - time() + HOUR_IN_SECONDS );
         }
     }
 
@@ -273,19 +332,22 @@ class SDAWCHFO_Cache {
         $more_waiting   = count( $stale_channels ) > self::REFRESH_BATCH;
         $stale_channels = array_slice( $stale_channels, 0, self::REFRESH_BATCH );
 
-        $succeeded = 0;
+        $site_wide_failure = false;
         foreach ( $stale_channels as $channel_meta ) {
             self::maybe_refresh_channel_info( $channel_meta->channel_id );
             $result = self::refresh_channel( $channel_meta->channel_id );
-            if ( ! is_wp_error( $result ) ) {
-                $succeeded++;
+            if ( is_wp_error( $result ) && ! self::is_channel_error( $result ) ) {
+                $site_wide_failure = true;
             }
         }
 
-        // Only continue while refreshes actually work: when YouTube rejects
-        // everything (quota used up, key revoked) a chain of follow-ups would
-        // just repeat the failing calls every minute.
-        if ( $more_waiting && $succeeded > 0 && ! wp_next_scheduled( self::FOLLOWUP_HOOK ) ) {
+        // Stop when YouTube rejects everything (quota used up, key revoked,
+        // network down): a chain of follow-ups would just repeat the failing
+        // calls every minute. A channel that failed on its own account does not
+        // stop the chain (1.6.2) — until now a batch of three broken channels
+        // meant "nothing succeeded", no follow-up, and the healthy channels
+        // behind them were never reached.
+        if ( $more_waiting && ! $site_wide_failure && ! wp_next_scheduled( self::FOLLOWUP_HOOK ) ) {
             wp_schedule_single_event( time() + MINUTE_IN_SECONDS, self::FOLLOWUP_HOOK );
         }
     }
@@ -363,7 +425,11 @@ class SDAWCHFO_Cache {
 
         if ( is_wp_error( $result ) ) {
             self::update_cache_meta( $yt_channel_id, 'error', $result->get_error_message() );
-            self::note_refresh_outcome( $yt_channel_id, true );
+            self::note_refresh_outcome(
+                $yt_channel_id,
+                true,
+                self::failure_backoff_seconds( $result, (int) get_option( 'sdawchfo_cache_interval', 6 ) )
+            );
 
             /**
              * Fires when a channel refresh fails. The cached videos are untouched.

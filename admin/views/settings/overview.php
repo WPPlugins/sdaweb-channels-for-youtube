@@ -164,7 +164,7 @@ if ( ! defined( 'ABSPATH' ) ) {
                         <span class="dashicons dashicons-translation"></span>
                         <div>
                             <strong><?php esc_html_e( 'Frontend Labels', 'sdaweb-channels-for-youtube' ); ?></strong>
-                            <span><?php esc_html_e( '29 customizable text strings — buttons, badges, headings, announcements and status messages. Full translation support via .pot file.', 'sdaweb-channels-for-youtube' ); ?></span>
+                            <span><?php esc_html_e( '27 customizable text strings — buttons, badges, headings, announcements and status messages. Full translation support via .pot file.', 'sdaweb-channels-for-youtube' ); ?></span>
                         </div>
                     </div>
                     <div class="sdawchfo-feature sdawchfo-feature-rich">

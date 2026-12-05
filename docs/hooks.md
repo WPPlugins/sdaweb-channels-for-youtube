@@ -10,7 +10,7 @@ If you find yourself needing a hook that isn't listed here, please open an
 issue or feature request — adding new hooks is cheap and we'd rather support
 your use case than have you fork the plugin.
 
-All hooks are introduced in **version 1.5.0** unless otherwise noted. `sdawchfo_refresh_channel_failed` was added in 1.6.0.
+All hooks are introduced in **version 1.5.0** unless otherwise noted. `sdawchfo_refresh_channel_failed` was added in 1.6.0, `sdawchfo_live_refresh_seconds` in 1.6.2.
 
 ---
 
@@ -201,6 +201,34 @@ add_filter( 'sdawchfo_rest_videos_response', function( $payload ) {
         ? $payload['videos'][0]->published_at
         : null;
     return $payload;
+} );
+```
+
+---
+
+### `sdawchfo_live_refresh_seconds`
+
+*Since 1.6.2.* Filter how often a page with `[sdawchfo_live]` asks this site
+whether its live and upcoming streams have changed. The page asks the site's
+own REST route (`GET /sdawchfo/v1/live`), which answers from a short cache;
+YouTube is not contacted, so this does not affect API quota. The refresh as a
+whole is switched on and off under Settings → General → Live Page Updates.
+
+**Arguments:**
+- `array $seconds` — `interval`: seconds between requests normally (default
+  `60`). `fast`: seconds between requests from two minutes before to ten
+  minutes after the start time of an upcoming stream (default `30`).
+
+**Returns:** The (possibly modified) array. Values are made whole numbers, and
+the script in the browser never asks more often than every 15 seconds.
+
+**Example — ask less often on a busy site:**
+
+```php
+add_filter( 'sdawchfo_live_refresh_seconds', function( $seconds ) {
+    $seconds['interval'] = 120;
+    $seconds['fast']     = 60;
+    return $seconds;
 } );
 ```
 

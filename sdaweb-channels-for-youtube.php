@@ -2,7 +2,7 @@
 /**
  * Plugin Name: SDAweb Channels for YouTube
  * Description: Curate YouTube channels and display their videos on your site with grids, tabs, and lightbox playback.
- * Version:     1.6.1
+ * Version:     1.6.2
  * Author:      SDAweb - Rune Stake Stavdal, Vinjar Romsvik, Christer Andvik
  * Author URI:  https://sdaweb.no
  * License:     GPL-2.0-or-later
@@ -72,8 +72,6 @@ function sdawchfo_label( $key ) {
             'watching_now'   => __( '{count} watching now', 'sdaweb-channels-for-youtube' ),
             /* translators: %d is replaced with the number of videos that were just loaded. */
             'videos_loaded'  => __( '%d more videos loaded', 'sdaweb-channels-for-youtube' ),
-            'mute'           => __( 'Mute', 'sdaweb-channels-for-youtube' ),
-            'unmute'         => __( 'Unmute', 'sdaweb-channels-for-youtube' ),
         );
         $saved  = get_option( 'sdawchfo_labels', array() );
         $labels = array_merge( $defaults, array_filter( (array) $saved, function( $v ) { return '' !== $v; } ) );
@@ -125,6 +123,127 @@ function sdawchfo_style( $key ) {
  */
 function sdawchfo() {
     return SDAWCHFO_Plugin::instance();
+}
+
+/**
+ * Turn a "Starts in" / "Live for" label into a template with one {time}
+ * placeholder, for the clock that keeps ticking in the browser (1.6.2).
+ * Labels may carry {time} or %s, or neither (the time is then appended).
+ *
+ * @param string $label The label as set under Labels.
+ * @return string
+ */
+function sdawchfo_clock_template( $label ) {
+    $label = (string) $label;
+    if ( false !== strpos( $label, '{time}' ) ) {
+        return $label;
+    }
+    if ( false !== strpos( $label, '%s' ) ) {
+        return str_replace( '%s', '{time}', $label );
+    }
+    return $label . ' {time}';
+}
+
+/**
+ * A number of seconds, minutes, hours or days in words (1.6.2), returned with
+ * the %d still in place. A site can set its own words under Settings → Labels
+ * (one field for "1", one for every other number); otherwise the English
+ * default goes through the plugin's translations, with full plural support.
+ *
+ * @param string $unit second|minute|hour|day.
+ * @param int    $n    The number, for the plural form.
+ * @return string
+ */
+function sdawchfo_time_unit( $unit, $n ) {
+    if ( ! in_array( $unit, array( 'second', 'minute', 'hour', 'day' ), true ) ) {
+        $unit = 'day';
+    }
+    $saved = (array) get_option( 'sdawchfo_labels', array() );
+    $key   = 'unit_' . $unit . ( 1 === (int) $n ? '' : 's' );
+    if ( isset( $saved[ $key ] ) && '' !== trim( (string) $saved[ $key ] ) ) {
+        $own = trim( (string) $saved[ $key ] );
+        // Just the word ("minutter") is fine too: the number then goes in front.
+        return false === strpos( $own, '%d' ) ? '%d ' . $own : $own;
+    }
+
+    switch ( $unit ) {
+        case 'second':
+            /* translators: %d: number of seconds. */
+            return _n( '%d second', '%d seconds', $n, 'sdaweb-channels-for-youtube' );
+        case 'minute':
+            /* translators: %d: number of minutes. */
+            return _n( '%d minute', '%d minutes', $n, 'sdaweb-channels-for-youtube' );
+        case 'hour':
+            /* translators: %d: number of hours. */
+            return _n( '%d hour', '%d hours', $n, 'sdaweb-channels-for-youtube' );
+        default:
+            /* translators: %d: number of days. */
+            return _n( '%d day', '%d days', $n, 'sdaweb-channels-for-youtube' );
+    }
+}
+
+/**
+ * A time span in words: "45 seconds", "14 minutes", "2 hours 14 minutes",
+ * "3 days 5 hours". A countdown is rounded up, time already passed is rounded
+ * down. The script in the browser builds the same texts (formatSpan).
+ *
+ * @param int  $seconds   Length of the span.
+ * @param bool $countdown True for "starts in", false for "live for".
+ * @return string
+ */
+function sdawchfo_time_span( $seconds, $countdown ) {
+    $seconds = max( 0, (int) $seconds );
+    if ( $countdown && $seconds < 60 ) {
+        $n = max( 1, $seconds );
+        return str_replace( '%d', (string) $n, sdawchfo_time_unit( 'second', $n ) );
+    }
+    $mins = max( 1, $countdown ? (int) ceil( $seconds / 60 ) : (int) floor( $seconds / 60 ) );
+    if ( $mins < 60 ) {
+        return str_replace( '%d', (string) $mins, sdawchfo_time_unit( 'minute', $mins ) );
+    }
+    if ( $mins < 1440 ) {
+        $big   = array( 'hour', (int) floor( $mins / 60 ) );
+        $small = array( 'minute', $mins % 60 );
+    } else {
+        $hours = (int) floor( $mins / 60 );
+        $big   = array( 'day', (int) floor( $hours / 24 ) );
+        $small = array( 'hour', $hours % 24 );
+    }
+    $out = str_replace( '%d', (string) $big[1], sdawchfo_time_unit( $big[0], $big[1] ) );
+    if ( $small[1] > 0 ) {
+        $out .= ' ' . str_replace( '%d', (string) $small[1], sdawchfo_time_unit( $small[0], $small[1] ) );
+    }
+    return $out;
+}
+
+/**
+ * The unit words for the browser, with the plural rules of the site language
+ * already applied: per unit the distinct forms ('f') and, for each number from
+ * 1 up, which form it takes ('i', one digit per number). Small, and right for
+ * languages with more than two plural forms.
+ *
+ * @return array
+ */
+function sdawchfo_time_unit_tables() {
+    $tables = array();
+    foreach ( array( 'second' => 59, 'minute' => 59, 'hour' => 23, 'day' => 100 ) as $unit => $max ) {
+        $forms = array();
+        $index = '';
+        for ( $n = 1; $n <= $max; $n++ ) {
+            $form = sdawchfo_time_unit( $unit, $n );
+            $pos  = array_search( $form, $forms, true );
+            if ( false === $pos ) {
+                $forms[] = $form;
+                $pos     = count( $forms ) - 1;
+            }
+            $index .= (string) min( 9, $pos );
+        }
+        $tables[ $unit ] = array(
+            'f' => $forms,
+            'i' => $index,
+        );
+    }
+    return $tables;
 }
 
 /**

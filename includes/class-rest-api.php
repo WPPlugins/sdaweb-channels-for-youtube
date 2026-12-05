@@ -19,6 +19,30 @@ class SDAWCHFO_REST_API {
             'permission_callback' => '__return_true', // Public read-only endpoint — serves cached channel data, no data modification
         ) );
 
+        // GET /sdawchfo/v1/live — the current content of one live section (public, read-only, 1.6.2).
+        register_rest_route( self::REST_NAMESPACE, '/live', array(
+            'methods'             => WP_REST_Server::READABLE,
+            'callback'            => array( __CLASS__, 'get_live' ),
+            'permission_callback' => '__return_true', // Public read-only endpoint — serves the same cached HTML the page itself shows, and only for attribute sets signed by this site.
+            'args'                => array(
+                'a' => array(
+                    'required'          => true,
+                    'type'              => 'string',
+                    'validate_callback' => array( __CLASS__, 'validate_live_token' ),
+                ),
+                's' => array(
+                    'required'          => true,
+                    'type'              => 'string',
+                    'sanitize_callback' => 'sanitize_key',
+                ),
+                'h' => array(
+                    'type'              => 'string',
+                    'default'           => '',
+                    'sanitize_callback' => 'sanitize_key',
+                ),
+            ),
+        ) );
+
         // GET /sdawchfo/v1/videos — query videos (public, read-only).
         register_rest_route( self::REST_NAMESPACE, '/videos', array(
             'methods'             => WP_REST_Server::READABLE,
@@ -351,5 +375,51 @@ class SDAWCHFO_REST_API {
         return rest_ensure_response( array(
             'message' => __( 'Order updated.', 'sdaweb-channels-for-youtube' ),
         ) );
+    }
+
+    /**
+     * The attribute token of a live section: URL-encoded JSON, nothing else.
+     *
+     * @param mixed $value Request value.
+     * @return bool
+     */
+    public static function validate_live_token( $value ) {
+        return is_string( $value ) && strlen( $value ) <= 4000 && 1 === preg_match( '/^[A-Za-z0-9%._~-]+$/', $value );
+    }
+
+    /**
+     * GET /live — what a live section should show right now (1.6.2).
+     *
+     * Answers from the same 60-second cache as the page, never from YouTube,
+     * so it costs no API quota. When the browser already has this content
+     * (same fingerprint) the HTML is left out.
+     *
+     * @param WP_REST_Request $request Request.
+     * @return WP_REST_Response|WP_Error
+     */
+    public static function get_live( $request ) {
+        $payload = SDAWCHFO_Shortcodes::live_refresh_payload( $request->get_param( 'a' ), $request->get_param( 's' ) );
+
+        if ( false === $payload ) {
+            return new WP_Error(
+                'sdawchfo_live_refresh_refused',
+                __( 'This live section cannot be refreshed.', 'sdaweb-channels-for-youtube' ),
+                array( 'status' => 403 )
+            );
+        }
+
+        $data = array(
+            'hash' => $payload['hash'],
+            'now'  => time(),
+        );
+        if ( $payload['hash'] !== $request->get_param( 'h' ) ) {
+            $data['html'] = $payload['html'];
+        }
+
+        $response = rest_ensure_response( $data );
+        // Browsers and page caches may reuse the answer for a short while.
+        $response->header( 'Cache-Control', 'public, max-age=20' );
+
+        return $response;
     }
 }
